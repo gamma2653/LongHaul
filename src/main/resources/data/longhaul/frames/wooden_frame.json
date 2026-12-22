@@ -1,0 +1,9 @@
+{
+  "item": "longhaul:wooden_frame",
+  "stats": {
+    "height": 8,
+    "rating": 280,
+    "stability": 0.5,
+    "auto_steady": 0
+  }
+}

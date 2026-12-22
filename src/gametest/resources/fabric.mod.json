@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "longhaul-test",
+  "version": "1.0.0",
+  "name": "Long Haul tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["net.longhaul.test.LongHaulGameTest"],
+    "fabric-client-gametest": ["net.longhaul.test.LongHaulClientGameTest"]
+  }
+}

@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+Guidance for Claude Code working in this repository.
+
+## Project
+
+Long Haul is a Fabric mod for Minecraft Java Edition. Its core idea: your inventory is a visible, weighted load on your back that you have to keep balanced while crossing terrain. Deliveries between outposts come later. The full design is in `docs/DESIGN.md`. Read it before starting.
+
+## Current state
+
+Milestones 1 to 6 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). Next is milestone 7, which needs the user.
+
+- **Java 25.** The machine's JDK 17 only launches Gradle. `gradle/gradle-daemon-jvm.properties` makes Gradle download and use its own JDK 25. Don't change the system Java.
+- **The pack is stored in the 27 vanilla main slots** (inventory slots 9 to 35, bottom to top). `PackLoad` is a snapshot of them. This keeps chests, crafting, saving, death drops and uninstalling safe. `PackSlots` decides how many are usable, from the worn frame's height.
+- **Decided with the user:** all 27 main slots blocked except as pack space; Q/E lean while a load is on and don't drop or open the inventory then. B opens the pack, and the pack screen has a button to the vanilla inventory.
+- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`.
+
+## Commands
+
+- `./gradlew build`: compile, unit tests (`src/test`) and server game tests (`src/gametest`).
+- `./gradlew runClientGameTest`: plays through the features in a real client and saves screenshots to `build/run/clientGameTest/screenshots`. Look at them after changing anything visual.
+- `./gradlew runClient`: play it.
+- `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
+- `python tools/gen_assets.py`: redraw item textures.
+
+## Milestones
+
+1. **Pack data.** A `PackLoad` component on the player: an ordered stack of item stacks, each with a weight. Persists across save/load and death (dropped on death). Synced server to client. Weight table in a data-driven JSON (`data/longhaul/weights/*.json`) with sensible defaults by item tag.
+2. **Pack screen.** Replace or extend the inventory screen with a side-view pack grid. Moving items in and out of the pack. The vanilla main inventory is either disabled or kept as a small "belt" (decide with the user; default: keep hotbar and offhand, block the 27 main slots behind the pack).
+3. **Weight effects.** Movement speed, jump height, fall damage and sprint/ladder limits scale with total weight versus the frame's rating. Server-authoritative.
+4. **Balance.** A balance value per player, pushed by slope, water, damage, stack height and speed. Lean keybinds (client sends input, server simulates). Past the threshold, the top items fall off as item entities. Small HUD meter.
+5. **Rendering.** Draw the stacked items on the player's back (feature renderer), in first and third person.
+6. **Frames.** Craftable sack, wooden frame, reinforced frame and redstone frame items worn in the chest slot (or a dedicated slot), each with capacity, height limit and a stability bonus.
+7. Later (don't start without the user): outposts and orders, cargo condition, haul network, shared player structures.
+
+## Conventions
+
+- Java, Fabric API, official Mojang mappings unless the template defaults to Yarn for that version (follow the template).
+- Server-authoritative gameplay. The client only renders and sends input.
+- Tunable numbers live in a config or data JSON, not hard-coded.
+- Player-facing text goes in `assets/longhaul/lang/en_us.json`.
+- Keep README.md current: what works, how to build, how to install.

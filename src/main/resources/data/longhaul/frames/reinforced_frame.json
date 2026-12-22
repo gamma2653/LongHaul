@@ -1,0 +1,9 @@
+{
+  "item": "longhaul:reinforced_frame",
+  "stats": {
+    "height": 12,
+    "rating": 560,
+    "stability": 0.55,
+    "auto_steady": 0
+  }
+}

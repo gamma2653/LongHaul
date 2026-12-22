@@ -1,0 +1,41 @@
+package net.longhaul;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
+import net.longhaul.balance.BalanceSystem;
+import net.longhaul.data.HaulDataLoader;
+import net.longhaul.data.Settings;
+import net.longhaul.item.ModItems;
+import net.longhaul.menu.ModMenus;
+import net.longhaul.net.ModNetworking;
+import net.longhaul.pack.PackAttachments;
+import net.longhaul.pack.PackSystem;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Common entrypoint: registries, networking, server-side systems. */
+public class LongHaul implements ModInitializer {
+    public static final String MOD_ID = "longhaul";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        ModItems.init();
+        ModMenus.init();
+        PackAttachments.init();
+        ModNetworking.init();
+
+        DataResourceLoader.get().registerReloadListener(HaulDataLoader.ID, new HaulDataLoader());
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
+                (client ? Settings.client() : Settings.server()).weights().clearCache());
+
+        PackSystem.init();
+        BalanceSystem.init();
+    }
+}

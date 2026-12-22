@@ -1,0 +1,58 @@
+package net.longhaul.config;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import net.longhaul.balance.BalanceModel;
+import net.longhaul.data.FrameStats;
+
+/** Writes a complete config file. Codecs leave out fields that hold their default, which makes a poor starting point to edit. */
+final class ConfigTemplate {
+    private ConfigTemplate() {
+    }
+
+    static JsonElement write(LongHaulConfig c) {
+        JsonObject root = new JsonObject();
+        root.addProperty("block_main_inventory", c.blockMainInventory());
+        root.add("no_frame", FrameStats.CODEC.encodeStart(JsonOps.INSTANCE, c.noFrame()).getOrThrow());
+
+        JsonArray tiers = new JsonArray();
+        for (LongHaulConfig.LoadTier t : c.loadTiers()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("above", t.above());
+            o.addProperty("speed", t.speed());
+            o.addProperty("jump_height", t.jump());
+            o.addProperty("fall_damage", t.fallDamage());
+            o.addProperty("can_sprint", t.sprint());
+            o.addProperty("can_sprint_uphill", t.sprintUphill());
+            o.addProperty("can_climb", t.climb());
+            tiers.add(o);
+        }
+        root.add("load_tiers", tiers);
+
+        BalanceModel.Params b = c.balance();
+        JsonObject balance = new JsonObject();
+        balance.addProperty("topple", b.topple());
+        balance.addProperty("grip", b.grip());
+        balance.addProperty("steady", b.steady());
+        balance.addProperty("damping", b.damping());
+        balance.addProperty("slope", b.slope());
+        balance.addProperty("turn", b.turn());
+        balance.addProperty("sway", b.sway());
+        balance.addProperty("water", b.water());
+        balance.addProperty("lean", b.lean());
+        balance.addProperty("hit", b.hit());
+        balance.addProperty("auto_steady", b.autoSteady());
+        root.add("balance", balance);
+
+        JsonObject stumble = new JsonObject();
+        stumble.addProperty("min_slots", c.stumble().minSlots());
+        stumble.addProperty("max_slots", c.stumble().maxSlots());
+        stumble.addProperty("fragile_break_chance", c.stumble().fragileBreakChance());
+        stumble.addProperty("grace_ticks", c.stumble().graceTicks());
+        root.add("stumble", stumble);
+        root.addProperty("seconds_per_redstone", c.secondsPerRedstone());
+        return root;
+    }
+}

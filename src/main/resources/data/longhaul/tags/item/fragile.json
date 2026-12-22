@@ -1,0 +1,15 @@
+{
+  "values": [
+    { "id": "#c:glass_blocks", "required": false },
+    { "id": "#c:glass_panes", "required": false },
+    { "id": "#c:potions", "required": false },
+    "#minecraft:eggs",
+    "minecraft:glass_bottle",
+    "minecraft:experience_bottle",
+    "minecraft:turtle_egg",
+    "minecraft:sniffer_egg",
+    "minecraft:end_crystal",
+    "minecraft:flower_pot",
+    "minecraft:decorated_pot"
+  ]
+}

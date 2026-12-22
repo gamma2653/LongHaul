@@ -1,0 +1,46 @@
+package net.longhaul.client;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.longhaul.LongHaul;
+import net.longhaul.client.hud.BalanceHud;
+import net.longhaul.client.hud.LoadHud;
+import net.longhaul.client.render.BackLoad;
+import net.longhaul.client.render.BackLoadLayer;
+import net.longhaul.client.screen.PackScreen;
+import net.longhaul.data.Settings;
+import net.longhaul.menu.ModMenus;
+import net.longhaul.net.SettingsPayload;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.core.WritableRegistry;
+
+/** Client entrypoint: keybinds, HUD, pack screen, back-load rendering. */
+public class LongHaulClient implements ClientModInitializer {
+    @Override
+    @SuppressWarnings("unchecked")
+    public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(SettingsPayload.TYPE,
+                (payload, context) -> Settings.setClient(payload.settings()));
+
+        PackKeys.init();
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+                ModMenus.PACK, PackScreen::new);
+        ItemTooltipCallback.EVENT.register(HaulTooltips::append);
+
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LongHaul.id("balance"), BalanceHud::extract);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LongHaul.id("load"), LoadHud::extract);
+
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatarRenderer) {
+                BackLoad.setResolver(context.getItemModelResolver());
+                helper.register(new BackLoadLayer(avatarRenderer));
+            }
+        });
+    }
+}

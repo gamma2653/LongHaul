@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "minecraft:redstone",
+    "P": "minecraft:piston",
+    "F": "longhaul:reinforced_frame"
+  },
+  "pattern": [
+    "RPR",
+    "RFR",
+    "RPR"
+  ],
+  "result": {
+    "id": "longhaul:redstone_frame"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "K": "minecraft:stick",
+    "P": "#minecraft:planks",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "KPK",
+    "KLK",
+    "KPK"
+  ],
+  "result": {
+    "id": "longhaul:wooden_frame"
+  }
+}

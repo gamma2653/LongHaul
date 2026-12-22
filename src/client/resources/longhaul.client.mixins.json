@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "net.longhaul.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarRendererMixin",
+    "SlotWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "item": "longhaul:sack",
+  "stats": {
+    "height": 4,
+    "rating": 120,
+    "stability": 0.3,
+    "auto_steady": 0
+  }
+}
