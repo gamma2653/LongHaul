@@ -60,6 +60,20 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest` for an automated play-through with screenshots.
 
+### Checks
+
+| Command | What it does |
+|---|---|
+| `./gradlew spotlessApply` | fixes formatting, which `build` checks |
+| `python tools/gen_assets.py` | redraws the item textures from the pixel art in the script |
+| `python tools/check_resources.py` | finds missing translations, recipes, models and textures |
+
+GitHub Actions runs all of these, the tests and the client play-through on every pull request, and keeps the jar and screenshots as downloads.
+
+### Release
+
+Set `mod_version` in `gradle.properties`, merge it, then push a matching tag such as `v0.1.0`. A workflow builds it and publishes a GitHub release with the jar.
+
 ## Not yet
 
 Outposts with delivery orders, cargo condition, a haul network between outposts, and structures shared between players.
