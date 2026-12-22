@@ -1,5 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.diffplug.spotless' version '8.12.0'
 }
 
 version = project.mod_version
@@ -40,6 +41,25 @@ fabricApi {
 
 test {
 	useJUnitPlatform()
+}
+
+// Formatting. "build" checks it; "spotlessApply" fixes it.
+spotless {
+	lineEndings = com.diffplug.spotless.LineEnding.UNIX
+
+	java {
+		target 'src/*/java/**/*.java'
+		importOrder()
+		removeUnusedImports()
+		leadingTabsToSpaces(4)
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+	format 'text', {
+		target '*.gradle', '*.md', 'docs/**/*.md', 'src/**/*.json', 'tools/**/*.py', '.github/**/*.yml'
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
 }
 
 processResources {

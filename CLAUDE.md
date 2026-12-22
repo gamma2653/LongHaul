@@ -21,7 +21,11 @@ Milestones 1 to 6 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - `./gradlew runClientGameTest`: plays through the features in a real client and saves screenshots to `build/run/clientGameTest/screenshots`. Look at them after changing anything visual.
 - `./gradlew runClient`: play it.
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
-- `python tools/gen_assets.py`: redraw item textures.
+- `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.
+- `python tools/gen_assets.py`: redraw item textures. Edit the art in the script, not the PNGs. CI fails if they differ.
+- `python tools/check_resources.py`: find missing or unused translations and missing frame files.
+
+CI (`.github/workflows/build.yml`) runs all of these on pull requests. A tag `v<mod_version>` publishes a release.
 
 ## Milestones
 
