@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    "III",
+    "P P",
+    "SSS"
+  ],
+  "result": {
+    "id": "longhaul:road_paver"
+  }
+}

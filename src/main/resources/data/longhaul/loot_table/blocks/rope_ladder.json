@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "longhaul:rope_ladder",
+        "state": {
+          "top": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "longhaul:rope_ladder"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

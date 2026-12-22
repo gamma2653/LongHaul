@@ -4,6 +4,7 @@ import net.longhaul.LongHaul;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
 import net.longhaul.pack.PackLoad;
+import net.longhaul.road.Parcel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 /** Losing balance: the top of the load goes over the side. */
 public final class Stumble {
     public static final TagKey<Item> FRAGILE = TagKey.create(Registries.ITEM, LongHaul.id("fragile"));
+    /** Condition a parcel loses by falling off. */
+    private static final int PARCEL_WEAR = 12;
 
     private Stumble() {
     }
@@ -53,6 +56,7 @@ public final class Stumble {
                 stack.shrink(lost);
                 broken += lost;
             }
+            Parcel.wear(stack, PARCEL_WEAR);
             if (!stack.isEmpty()) {
                 toss(player, stack, side);
             }

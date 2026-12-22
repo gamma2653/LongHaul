@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.longhaul.road.Parcel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -63,6 +64,10 @@ public final class WeightTable {
     public float weigh(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
+        }
+        Parcel parcel = Parcel.of(stack);
+        if (parcel != null) {
+            return parcel.weight() * stack.getCount();
         }
         float each = unitWeight(stack);
         ItemContainerContents container = stack.get(DataComponents.CONTAINER);

@@ -2,8 +2,13 @@ package net.longhaul.item;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.longhaul.LongHaul;
+import net.longhaul.road.Parcel;
+import net.longhaul.works.BridgeKitItem;
+import net.longhaul.works.ModBlocks;
+import net.longhaul.works.RopeLadderItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,10 +17,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Pack frames. Their stats are data: see {@code data/longhaul/frames}. */
+/** Pack frames, whose stats are data (see {@code data/longhaul/frames}), parcels and road tools. */
 public final class ModItems {
     /** Seconds of power left in a frame. */
     public static final DataComponentType<Integer> CHARGE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("charge"),
@@ -27,7 +33,33 @@ public final class ModItems {
     public static final Item REDSTONE_FRAME = frame("redstone_frame");
     public static final List<Item> FRAMES = List.of(SACK, WOODEN_FRAME, REINFORCED_FRAME, REDSTONE_FRAME);
 
+    /** What makes a {@link #PARCEL} somebody's cargo. */
+    public static final DataComponentType<Parcel> PARCEL_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("parcel"),
+            DataComponentType.<Parcel>builder().persistent(Parcel.CODEC).networkSynchronized(ByteBufCodecs.fromCodecTrusted(Parcel.CODEC)).build());
+    public static final Item PARCEL = item("parcel", properties -> new Item(properties) {
+        @Override
+        public boolean canFitInsideContainerItems() {
+            return false;
+        }
+    }, new Item.Properties().stacksTo(1).fireResistant());
+
+    public static final Item ROAD = item("road", properties -> new BlockItem(ModBlocks.ROAD, properties), blockItem());
+    public static final Item ROAD_PAVER = item("road_paver", properties -> new BlockItem(ModBlocks.ROAD_PAVER, properties), blockItem());
+    public static final Item ROPE_LADDER = item("rope_ladder", RopeLadderItem::new, blockItem());
+    public static final Item BRIDGE_KIT = item("bridge_kit", BridgeKitItem::new, new Item.Properties());
+    public static final Item ZIPLINE_ANCHOR = item("zipline_anchor", properties -> new BlockItem(ModBlocks.ZIPLINE_ANCHOR, properties), blockItem());
+    public static final List<Item> TOOLS = List.of(ROAD_PAVER, ROAD, ROPE_LADDER, BRIDGE_KIT, ZIPLINE_ANCHOR);
+
     private ModItems() {
+    }
+
+    private static Item.Properties blockItem() {
+        return new Item.Properties().useBlockDescriptionPrefix();
+    }
+
+    private static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, LongHaul.id(name));
+        return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
     }
 
     private static Item frame(String name) {
@@ -40,7 +72,10 @@ public final class ModItems {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, LongHaul.id("main"), FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.longhaul"))
                 .icon(() -> new ItemStack(WOODEN_FRAME))
-                .displayItems((parameters, output) -> FRAMES.forEach(output::accept))
+                .displayItems((parameters, output) -> {
+                    FRAMES.forEach(output::accept);
+                    TOOLS.forEach(output::accept);
+                })
                 .build());
     }
 }

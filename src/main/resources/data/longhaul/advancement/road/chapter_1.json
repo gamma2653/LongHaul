@@ -1,0 +1,20 @@
+{
+  "parent": "longhaul:road/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancement.longhaul.chapter_1"
+    },
+    "description": {
+      "translate": "advancement.longhaul.chapter_1.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "order": 5,
+  "chapter": 2,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:farmer\",type:\"minecraft:jungle\",level:3}}"
+  },
+  "decor": [
+    "minecraft:composter",
+    "minecraft:beehive",
+    "minecraft:torchflower"
+  ],
+  "effort": 560,
+  "grade": 0.14,
+  "xp": 130,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.sniffer_egg",
+      "item": "minecraft:sniffer_egg",
+      "weight": 70,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.warm_moss",
+      "item": "minecraft:moss_block",
+      "weight": 16,
+      "count": 4
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 12
+    },
+    {
+      "item": "minecraft:torchflower_seeds",
+      "count": 4
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:pitcher_pod",
+      "count": 2
+    }
+  ]
+}

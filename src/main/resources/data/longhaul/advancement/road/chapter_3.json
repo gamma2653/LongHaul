@@ -1,0 +1,20 @@
+{
+  "parent": "longhaul:road/chapter_2",
+  "display": {
+    "icon": {
+      "id": "minecraft:note_block"
+    },
+    "title": {
+      "translate": "advancement.longhaul.chapter_3"
+    },
+    "description": {
+      "translate": "advancement.longhaul.chapter_3.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_redstone",
+    "item": "minecraft:redstone_block",
+    "weight": 35
+  },
+  "min": 2,
+  "max": 5,
+  "pay": 1.1,
+  "reason": "order.longhaul.redstone"
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "longhaul:road/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancement.longhaul.orders_10"
+    },
+    "description": {
+      "translate": "advancement.longhaul.orders_10.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

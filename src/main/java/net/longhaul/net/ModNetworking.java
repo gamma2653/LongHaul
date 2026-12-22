@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.longhaul.balance.BalanceSystem;
 import net.longhaul.data.Settings;
 import net.longhaul.menu.ModMenus;
+import net.longhaul.road.Deliveries;
+import net.longhaul.road.OutpostView;
 
 public final class ModNetworking {
     private ModNetworking() {
@@ -13,6 +15,8 @@ public final class ModNetworking {
 
     public static void init() {
         PayloadTypeRegistry.clientboundPlay().register(SettingsPayload.TYPE, SettingsPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(OutpostView.TYPE, OutpostView.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(OutpostActionPayload.TYPE, OutpostActionPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(LeanPayload.TYPE, LeanPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenPackPayload.TYPE, OpenPackPayload.CODEC);
 
@@ -25,5 +29,7 @@ public final class ModNetworking {
                 (payload, context) -> BalanceSystem.setLean(context.player(), payload.direction()));
         ServerPlayNetworking.registerGlobalReceiver(OpenPackPayload.TYPE,
                 (payload, context) -> ModMenus.openPack(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(OutpostActionPayload.TYPE,
+                (payload, context) -> Deliveries.act(context.player(), payload));
     }
 }

@@ -2,8 +2,9 @@
 
     python tools/check_resources.py
 
-Checks that every JSON file parses, every translation key in the code exists and is used, and every frame has
-its stats, recipe, recipe unlock, model, texture and name. Standard library only.
+Checks that every JSON file parses, every translation key in the code exists and is used, every frame and block has its
+files and name, and every delivery on the road has its text, a possible load, and is harder than the one before.
+Standard library only.
 """
 import json
 import re
@@ -16,9 +17,9 @@ ASSETS = RESOURCES / "assets/longhaul"
 DATA = RESOURCES / "data/longhaul"
 
 # Keys the game builds itself, from registry names.
-IMPLICIT = re.compile(r"^(item\.longhaul\.|key\.category\.longhaul\.)")
+IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement)\.longhaul\.|key\.category\.longhaul\.)")
 # Any quoted string that looks like one of our keys. One ending in a dot is a prefix completed at run time.
-KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message)\.longhaul(?:\.[a-z_]*)*)"')
+KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message|standing|rank|chapter)\.longhaul(?:\.[a-z_]*)*)"')
 
 
 def main():
@@ -54,6 +55,49 @@ def main():
                 problems.append(f"{frame} has no {path.relative_to(RESOURCES)}")
         if f"item.longhaul.{frame}" not in lang:
             problems.append(f"{frame} has no name in en_us.json")
+
+    blocks = re.findall(r'= block\("(\w+)"', (ROOT / "src/main/java/net/longhaul/works/ModBlocks.java").read_text(encoding="utf-8"))
+    if not blocks:
+        problems.append("Found no blocks in ModBlocks.java; has the registration code changed?")
+    for block in blocks:
+        if not (ASSETS / f"blockstates/{block}.json").exists():
+            problems.append(f"{block} has no block state file")
+        if f"block.longhaul.{block}" not in lang:
+            problems.append(f"{block} has no name in en_us.json")
+    return problems + check_road(lang) + check_translate(lang)
+
+
+def check_translate(lang):
+    """Text named in data files: advancements and orders."""
+    problems = []
+    for path in sorted(DATA.rglob("*.json")):
+        for key in re.findall(r'"((?:advancement|cargo|order)\.longhaul\.[\w.]+)"', path.read_text(encoding="utf-8")):
+            if key not in lang:
+                problems.append(f"No translation for {key}, used in {path.relative_to(DATA)}")
+    return problems
+
+
+def check_road(lang):
+    problems = []
+    tallest = max(json.loads(p.read_text(encoding="utf-8"))["stats"]["height"] for p in (DATA / "frames").glob("*.json"))
+    stops = sorted(((json.loads(p.read_text(encoding="utf-8")), p.stem) for p in (DATA / "road").glob("*.json")), key=lambda s: s[0]["order"])
+    if [s["order"] for s, _ in stops] != list(range(len(stops))):
+        problems.append("The stops of the road should be numbered 0, 1, 2 and so on")
+    hardest = 0
+    for stop, name in stops:
+        needed = ["name", "after"] + (["title", "reason", "lesson", "offer.1", "arrive.1"] if stop["order"] else [])
+        problems += [f"No translation for road.longhaul.{name}.{part}" for part in needed if f"road.longhaul.{name}.{part}" not in lang]
+        if not stop["order"]:
+            continue
+        parcels = sum(c.get("count", 1) for c in stop["cargo"])
+        weight = sum(c.get("count", 1) * c["weight"] for c in stop["cargo"])
+        if not 0 < parcels <= tallest:
+            problems.append(f"{name}: {parcels} parcels don't fit any frame")
+        # Same sum as Cargo.loadFactor.
+        difficulty = stop["effort"] * (1 + weight / 1000 + parcels * 0.03)
+        if difficulty <= hardest:
+            problems.append(f"{name}: no harder than the delivery before it ({difficulty:.0f} after {hardest:.0f})")
+        hardest = difficulty
     return problems
 
 

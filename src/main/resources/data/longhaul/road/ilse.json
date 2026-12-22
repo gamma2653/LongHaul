@@ -1,0 +1,51 @@
+{
+  "order": 4,
+  "chapter": 2,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:librarian\",type:\"minecraft:desert\",level:4}}"
+  },
+  "decor": [
+    "minecraft:chiseled_bookshelf",
+    "minecraft:suspicious_gravel",
+    "minecraft:decorated_pot"
+  ],
+  "effort": 440,
+  "grade": 0.12,
+  "xp": 100,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.sherds",
+      "item": "minecraft:decorated_pot",
+      "weight": 22,
+      "count": 5,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.brushes",
+      "item": "minecraft:brush",
+      "weight": 6
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 10
+    },
+    {
+      "item": "minecraft:spyglass",
+      "count": 1
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:friend_pottery_sherd",
+      "count": 1
+    },
+    {
+      "item": "minecraft:heart_pottery_sherd",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "longhaul:sack"
+    },
+    "title": {
+      "translate": "advancement.longhaul.root"
+    },
+    "description": {
+      "translate": "advancement.longhaul.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:gui/advancements/backgrounds/adventure"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

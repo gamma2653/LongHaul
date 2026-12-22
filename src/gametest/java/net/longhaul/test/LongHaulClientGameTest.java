@@ -23,6 +23,9 @@ public class LongHaulClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
+            return; // Another run is doing this one.
+        }
         TestWorldSave save;
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             save = game.getWorldSave();

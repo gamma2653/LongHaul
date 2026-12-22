@@ -4,26 +4,29 @@ Guidance for Claude Code working in this repository.
 
 ## Project
 
-Long Haul is a Fabric mod for Minecraft Java Edition. Its core idea: your inventory is a visible, weighted load on your back that you have to keep balanced while crossing terrain. Deliveries between outposts come later. The full design is in `docs/DESIGN.md`. Read it before starting.
+Long Haul is a Fabric mod for Minecraft Java Edition. Its core idea: your inventory is a visible, weighted load on your back that you have to keep balanced while crossing terrain. A story road of deliveries, and outposts with orders, give you reasons to cross it. The full design is in `docs/DESIGN.md`. Read it before starting.
 
 ## Current state
 
-Milestones 1 to 6 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). Next is milestone 7, which needs the user.
+Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). What's left in the design (haul helpers, hazards) needs the user.
 
 - **Java 25.** The machine's JDK 17 only launches Gradle. `gradle/gradle-daemon-jvm.properties` makes Gradle download and use its own JDK 25. Don't change the system Java.
 - **The pack is stored in the 27 vanilla main slots** (inventory slots 9 to 35, bottom to top). `PackLoad` is a snapshot of them. This keeps chests, crafting, saving, death drops and uninstalling safe. `PackSlots` decides how many are usable, from the worn frame's height.
 - **Decided with the user:** all 27 main slots blocked except as pack space; Q/E lean while a load is on and don't drop or open the inventory then. B opens the pack, and the pack screen has a button to the vanilla inventory.
-- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`.
+- **The road** (`road/`): one shared chain of stops per world, from `data/longhaul/road/*.json`. A stop's file holds its keeper and the delivery that leads to it, and its text is `road.longhaul.<id>.*`. `RoutePlanner` picks each destination in the background from the world generator's terrain. Every delivery must be harder than the last (`OutpostSystem.minimumEffort`, `tools/check_resources.py`).
+- **Land** (`works/Territories`): decided with the user. Players build with vanilla blocks around outposts, with a limit that rises with standing and ends at the top tier. Long Haul's own structures don't count.
+- **Lockers ship, they don't share:** sending things between outposts takes time, so carrying still matters.
+- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, orders in `data/longhaul/orders`.
 
 ## Commands
 
 - `./gradlew build`: compile, unit tests (`src/test`) and server game tests (`src/gametest`).
-- `./gradlew runClientGameTest`: plays through the features in a real client and saves screenshots to `build/run/clientGameTest/screenshots`. Look at them after changing anything visual.
+- `./gradlew runClientGameTest runRoadClientGameTest`: play through the pack and the road in real clients, side by side, and save screenshots to `build/run/<run>/screenshots`. They can run together with `build`. Look at them after changing anything visual.
 - `./gradlew runClient`: play it.
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
 - `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.
-- `python tools/gen_assets.py`: redraw item textures. Edit the art in the script, not the PNGs. CI fails if they differ.
-- `python tools/check_resources.py`: find missing or unused translations and missing frame files.
+- `python tools/gen_assets.py`: redraw textures and write their models and block states. Edit the script, not the output. CI fails if they differ.
+- `python tools/check_resources.py`: find missing or unused translations, missing frame, block and road files, and deliveries out of order of difficulty.
 
 CI (`.github/workflows/build.yml`) runs all of these on pull requests. A tag `v<mod_version>` publishes a release.
 
@@ -35,7 +38,8 @@ CI (`.github/workflows/build.yml`) runs all of these on pull requests. A tag `v<
 4. **Balance.** A balance value per player, pushed by slope, water, damage, stack height and speed. Lean keybinds (client sends input, server simulates). Past the threshold, the top items fall off as item entities. Small HUD meter.
 5. **Rendering.** Draw the stacked items on the player's back (feature renderer), in first and third person.
 6. **Frames.** Craftable sack, wooden frame, reinforced frame and redstone frame items worn in the chest slot (or a dedicated slot), each with capacity, height limit and a stability bonus.
-7. Later (don't start without the user): outposts and orders, cargo condition, haul network, shared player structures.
+7. **Deliveries.** The story road, outposts and orders, cargo condition, haul network, land and standing, shared player structures.
+8. Later (don't start without the user): haul helpers and hazards, see `docs/DESIGN.md`.
 
 ## Conventions
 

@@ -53,6 +53,30 @@ final class ConfigTemplate {
         stumble.addProperty("grace_ticks", c.stumble().graceTicks());
         root.add("stumble", stumble);
         root.addProperty("seconds_per_redstone", c.secondsPerRedstone());
+        root.addProperty("road", c.road());
+
+        JsonArray ranks = new JsonArray();
+        for (LongHaulConfig.Rank r : c.ranks()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("deliveries", r.deliveries());
+            o.addProperty("rating", r.rating());
+            o.addProperty("stability", r.stability());
+            ranks.add(o);
+        }
+        root.add("ranks", ranks);
+
+        JsonObject territory = new JsonObject();
+        territory.addProperty("enabled", c.territory().enabled());
+        territory.addProperty("radius_chunks", c.territory().radius());
+        JsonArray allowances = new JsonArray();
+        for (LongHaulConfig.Allowance a : c.territory().tiers()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("standing", a.standing());
+            o.addProperty("blocks", a.blocks());
+            allowances.add(o);
+        }
+        territory.add("tiers", allowances);
+        root.add("territory", territory);
         return root;
     }
 }

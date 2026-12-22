@@ -1,0 +1,53 @@
+{
+  "order": 11,
+  "chapter": 4,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:armorer\",type:\"minecraft:savanna\",level:5}}"
+  },
+  "decor": [
+    "minecraft:iron_block",
+    "minecraft:sea_lantern",
+    "minecraft:blast_furnace"
+  ],
+  "effort": 1600,
+  "grade": 0.28,
+  "xp": 420,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.beacon_base",
+      "item": "minecraft:iron_block",
+      "weight": 78,
+      "count": 8
+    },
+    {
+      "name": "cargo.longhaul.beacon_glass",
+      "item": "minecraft:glass",
+      "weight": 15,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.nether_star",
+      "item": "minecraft:nether_star",
+      "weight": 25,
+      "fragile": true
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 32
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:beacon",
+      "count": 1
+    }
+  ]
+}

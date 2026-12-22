@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_letters",
+    "item": "minecraft:paper",
+    "weight": 4
+  },
+  "min": 1,
+  "max": 2,
+  "pay": 1.2,
+  "reason": "order.longhaul.letters"
+}

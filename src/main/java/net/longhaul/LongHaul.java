@@ -11,6 +11,12 @@ import net.longhaul.menu.ModMenus;
 import net.longhaul.net.ModNetworking;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackSystem;
+import net.longhaul.road.Journey;
+import net.longhaul.road.OutpostSystem;
+import net.longhaul.works.ModBlocks;
+import net.longhaul.works.Territories;
+import net.longhaul.works.Thanks;
+import net.longhaul.works.Ziplines;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,9 +32,11 @@ public class LongHaul implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModBlocks.init();
         ModItems.init();
         ModMenus.init();
         PackAttachments.init();
+        Journey.init();
         ModNetworking.init();
 
         DataResourceLoader.get().registerReloadListener(HaulDataLoader.ID, new HaulDataLoader());
@@ -37,5 +45,9 @@ public class LongHaul implements ModInitializer {
 
         PackSystem.init();
         BalanceSystem.init();
+        OutpostSystem.init();
+        Territories.init();
+        Thanks.init();
+        Ziplines.init();
     }
 }

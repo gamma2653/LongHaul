@@ -20,7 +20,56 @@ import net.longhaul.data.FrameStats;
  * sent to clients. Every field is optional, so an old or partial file keeps working.
  */
 public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
-                             BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone) {
+                             BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
+                             boolean road, List<Rank> ranks, Territory territory) {
+
+    /** What finished story deliveries do for a carrier: more rated weight (0.1 is 10%) and stability from any frame. */
+    public record Rank(int deliveries, float rating, float stability) {
+        public static final Codec<Rank> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 1000).fieldOf("deliveries").forGetter(Rank::deliveries),
+                Codec.floatRange(0, 10).optionalFieldOf("rating", 0F).forGetter(Rank::rating),
+                Codec.floatRange(0, 1).optionalFieldOf("stability", 0F).forGetter(Rank::stability)
+        ).apply(i, Rank::new));
+    }
+
+    /** From this much standing, this many blocks may be placed around an outpost. -1 is no limit. */
+    public record Allowance(int standing, int blocks) {
+        public static final Codec<Allowance> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 1_000_000).fieldOf("standing").forGetter(Allowance::standing),
+                Codec.intRange(-1, 1_000_000).fieldOf("blocks").forGetter(Allowance::blocks)
+        ).apply(i, Allowance::new));
+    }
+
+    /**
+     * The land an outpost looks after: a square of chunks around it, {@code 2 * radius + 1} to a side.
+     *
+     * @param tiers in rising order of standing
+     */
+    public record Territory(boolean enabled, int radius, List<Allowance> tiers) {
+        public static final Territory DEFAULT = new Territory(true, 3, List.of(
+                new Allowance(0, 32), new Allowance(10, 128), new Allowance(30, 512), new Allowance(60, 2048), new Allowance(100, -1)));
+        public static final Codec<Territory> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Territory::enabled),
+                Codec.intRange(0, 32).optionalFieldOf("radius_chunks", DEFAULT.radius).forGetter(Territory::radius),
+                Allowance.CODEC.listOf().optionalFieldOf("tiers", DEFAULT.tiers).forGetter(Territory::tiers)
+        ).apply(i, Territory::new));
+
+        /** Index of the best tier this standing reaches. */
+        public int tier(int standing) {
+            int best = 0;
+            for (int i = 0; i < tiers.size(); i++) {
+                if (standing >= tiers.get(i).standing) {
+                    best = i;
+                }
+            }
+            return best;
+        }
+
+        /** Blocks allowed at this standing, or -1 for no limit. */
+        public int blocks(int standing) {
+            return !enabled || tiers.isEmpty() ? -1 : tiers.get(tier(standing)).blocks;
+        }
+    }
 
     /** What a load does to its carrier once weight / rating goes above {@code above}. */
     public record LoadTier(float above, float speed, float jump, float fallDamage,
@@ -57,7 +106,10 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
                     new LoadTier(1.0F, -0.50F, -1.00F, 0.25F, false, false, false)),
             BalanceModel.Params.DEFAULT,
             Stumble.DEFAULT,
-            60);
+            60,
+            true,
+            List.of(new Rank(3, 0.15F, 0.04F), new Rank(6, 0.30F, 0.08F), new Rank(9, 0.45F, 0.12F), new Rank(12, 0.60F, 0.16F)),
+            Territory.DEFAULT);
 
     public static final Codec<LongHaulConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.BOOL.optionalFieldOf("block_main_inventory", DEFAULT.blockMainInventory).forGetter(LongHaulConfig::blockMainInventory),
@@ -65,7 +117,10 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
             LoadTier.CODEC.listOf().optionalFieldOf("load_tiers", DEFAULT.loadTiers).forGetter(LongHaulConfig::loadTiers),
             BalanceModel.Params.CODEC.optionalFieldOf("balance", DEFAULT.balance).forGetter(LongHaulConfig::balance),
             Stumble.CODEC.optionalFieldOf("stumble", DEFAULT.stumble).forGetter(LongHaulConfig::stumble),
-            Codec.intRange(1, 86400).optionalFieldOf("seconds_per_redstone", DEFAULT.secondsPerRedstone).forGetter(LongHaulConfig::secondsPerRedstone)
+            Codec.intRange(1, 86400).optionalFieldOf("seconds_per_redstone", DEFAULT.secondsPerRedstone).forGetter(LongHaulConfig::secondsPerRedstone),
+            Codec.BOOL.optionalFieldOf("road", DEFAULT.road).forGetter(LongHaulConfig::road),
+            Rank.CODEC.listOf().optionalFieldOf("ranks", DEFAULT.ranks).forGetter(LongHaulConfig::ranks),
+            Territory.CODEC.optionalFieldOf("territory", DEFAULT.territory).forGetter(LongHaulConfig::territory)
     ).apply(i, LongHaulConfig::new));
 
     /** The heaviest tier whose limit the ratio has passed. */

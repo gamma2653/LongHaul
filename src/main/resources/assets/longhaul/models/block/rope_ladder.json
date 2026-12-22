@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "texture": "longhaul:block/rope_ladder",
+    "particle": "longhaul:block/rope_ladder"
+  }
+}

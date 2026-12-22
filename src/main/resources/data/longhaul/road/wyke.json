@@ -1,0 +1,47 @@
+{
+  "order": 6,
+  "chapter": 2,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:fisherman\",type:\"minecraft:swamp\",level:4}}"
+  },
+  "decor": [
+    "minecraft:barrel",
+    "minecraft:sea_lantern",
+    "minecraft:prismarine_bricks"
+  ],
+  "effort": 700,
+  "grade": 0.16,
+  "xp": 160,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.prismarine",
+      "item": "minecraft:prismarine",
+      "weight": 26,
+      "count": 5
+    },
+    {
+      "name": "cargo.longhaul.heart_of_the_sea",
+      "item": "minecraft:heart_of_the_sea",
+      "weight": 20,
+      "fragile": true
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "longhaul:reinforced_frame",
+      "count": 1
+    },
+    {
+      "item": "minecraft:emerald",
+      "count": 14
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:nautilus_shell",
+      "count": 3
+    }
+  ]
+}
