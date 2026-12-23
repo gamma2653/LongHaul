@@ -11,6 +11,7 @@ import net.longhaul.data.HaulDataLoader;
 import net.longhaul.data.Settings;
 import net.longhaul.item.AttachmentSystem;
 import net.longhaul.item.ModItems;
+import net.longhaul.kit.CampKits;
 import net.longhaul.map.MapSystem;
 import net.longhaul.menu.ModMenus;
 import net.longhaul.net.ModNetworking;
@@ -61,5 +62,6 @@ public class LongHaul implements ModInitializer {
         Ziplines.init();
         AttachmentSystem.init();
         Rain.init();
+        CampKits.init();
     }
 }

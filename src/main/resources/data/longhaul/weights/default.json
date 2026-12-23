@@ -44,6 +44,7 @@
     { "match": "#minecraft:boats", "weight": 5 },
 
     { "match": "longhaul:bedroll", "weight": 1.5 },
+    { "match": "longhaul:camp_kit", "weight": 40 },
     { "match": "longhaul:crate", "weight": 1 },
     { "match": "longhaul:cairn", "weight": 3 },
     { "match": "longhaul:canvas", "weight": 0.1 },

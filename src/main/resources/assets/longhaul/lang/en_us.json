@@ -451,5 +451,18 @@
   "tooltip.longhaul.attachment.safe_fall": "You can fall %s blocks further unhurt",
   "tooltip.longhaul.attachment.boost": "Press %s to be blown forward and up. Uses a wind charge",
   "tooltip.longhaul.attachment.crafting": "Craft on the move, from the pack screen",
-  "tooltip.longhaul.attachment.smelting": "Smelts while you walk, if you give it fuel"
+  "tooltip.longhaul.attachment.smelting": "Smelts while you walk, if you give it fuel",
+  "item.longhaul.camp_kit": "Camp Kit",
+  "block.longhaul.kit_canvas_stairs": "Camp Kit Canvas",
+  "block.longhaul.kit_canvas_slab": "Camp Kit Ridge",
+  "block.longhaul.kit_bedroll": "Camp Kit Bedroll",
+  "block.longhaul.kit_crafting_table": "Camp Kit Crafting Table",
+  "block.longhaul.kit_campfire": "Camp Kit Fire",
+  "tooltip.longhaul.camp_kit": "Use on open ground. Sneak and use it to pack up",
+  "tooltip.longhaul.camp_kit_unsafe": "Doesn't keep monsters away",
+  "message.longhaul.kit_no_room": "There's no room here. It takes dry, fairly level ground, three blocks wide and five deep",
+  "message.longhaul.kit_in_camp": "There's a camp here already. Sit down at the fire",
+  "message.longhaul.kit_near_builds": "Too close to what somebody else has built",
+  "message.longhaul.kit_overworld": "Camp kits only unfold in the Overworld",
+  "message.longhaul.kit_owner": "This camp belongs to %s"
 }

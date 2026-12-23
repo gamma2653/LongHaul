@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "longhaul:canvas",
+    "B": "longhaul:bedroll",
+    "F": "minecraft:campfire",
+    "T": "minecraft:crafting_table"
+  },
+  "pattern": [
+    "CCC",
+    "CCC",
+    "BFT"
+  ],
+  "result": {
+    "id": "longhaul:camp_kit",
+    "count": 1
+  }
+}
