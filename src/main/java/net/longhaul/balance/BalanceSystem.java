@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.longhaul.boat.BoatBalance;
+import net.longhaul.boat.BoatSystem;
 import net.longhaul.data.Settings;
 import net.longhaul.item.FramePower;
 import net.longhaul.pack.PackAttachments;
@@ -15,12 +17,14 @@ import net.longhaul.pack.PackSlots;
 import net.longhaul.works.ModBlocks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.Vec3;
 
 /** Runs {@link BalanceModel} for every loaded player on the server. Clients only send which way they lean. */
 public final class BalanceSystem {
     private static final class Carrier {
         final BalanceModel.State state = new BalanceModel.State();
+        final BoatBalance boat = new BoatBalance();
         Vec3 lastPos;
         float lastYaw;
         float noise;
@@ -72,10 +76,10 @@ public final class BalanceSystem {
         push(player, player.getRandom().nextBoolean() ? shove : -shove);
     }
 
-    /** Whether balance applies: carrying something, on foot, and not exempt. */
+    /** Whether balance applies: carrying something, on foot or in a boat, and not exempt. */
     private static boolean isBalancing(ServerPlayer player, PackLoad load) {
         return !load.isEmpty() && player.isAlive() && !PackSlots.isExempt(player)
-                && !player.isPassenger() && !player.isSleeping() && !player.getAbilities().flying;
+                && (!player.isPassenger() || player.getVehicle() instanceof AbstractBoat) && !player.isSleeping() && !player.getAbilities().flying;
     }
 
     public static void tick(ServerPlayer player) {
@@ -85,6 +89,9 @@ public final class BalanceSystem {
         float turn = c.lastPos == null ? 0 : Mth.wrapDegrees(player.getYRot() - c.lastYaw);
         c.lastPos = pos;
         c.lastYaw = player.getYRot();
+
+        AbstractBoat boat = player.getVehicle() instanceof AbstractBoat b ? b : null;
+        c.boat.track(boat);
 
         PackLoad load = PackLoad.of(player);
         if (!isBalancing(player, load) || moved.lengthSqr() > TELEPORT * TELEPORT) {
@@ -98,13 +105,19 @@ public final class BalanceSystem {
             }
             c.noise += (c.noiseTarget - c.noise) * 0.08F;
 
-            float speed = (float) moved.horizontalDistance();
-            boolean road = ModBlocks.onRoad(player);
-            float slope = player.onGround() ? Terrain.sideSlope(player) * (road ? ON_ROAD : 1) : 0;
             float steady = FramePower.steadying(player, load, Math.abs(c.state.balance) > 0.05F);
-            BalanceModel.step(c.state,
-                    new BalanceModel.Input(load.instability(), slope, speed, turn, water(player, speed), c.lean, c.noise * (road ? ON_ROAD : 1), steady),
-                    Settings.of(player).config().balance());
+            BalanceModel.Input input;
+            if (boat != null) {
+                input = c.boat.input(load.instability(), BoatSystem.roughness(boat), c.lean, c.noise, steady);
+                float shove = c.boat.shove(boat, load.instability(), Settings.of(player).config().boats().sea().bankShove());
+                c.state.velocity += shove != 0 && player.getRandom().nextBoolean() ? -shove : shove;
+            } else {
+                float speed = (float) moved.horizontalDistance();
+                boolean road = ModBlocks.onRoad(player);
+                float slope = player.onGround() ? Terrain.sideSlope(player) * (road ? ON_ROAD : 1) : 0;
+                input = new BalanceModel.Input(load.instability(), slope, speed, turn, water(player, speed), c.lean, c.noise * (road ? ON_ROAD : 1), steady);
+            }
+            BalanceModel.step(c.state, input, Settings.of(player).config().balance());
             if (c.state.fallen()) {
                 float side = Math.signum(c.state.balance);
                 c.state.reset();

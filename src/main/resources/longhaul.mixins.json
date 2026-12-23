@@ -3,9 +3,12 @@
   "package": "net.longhaul.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractBoatMixin",
     "AbstractContainerMenuMixin",
     "BlockItemMixin",
     "InventoryMixin",
+    "ItemEntityAccessor",
+    "ItemEntityMixin",
     "LivingEntityMixin",
     "MobMixin",
     "MonsterMixin",

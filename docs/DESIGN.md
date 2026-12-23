@@ -30,12 +30,15 @@ Minecraft lets you carry a chest's worth of stone up a cliff without noticing. L
 | 80–100% | walk -25%, no sprint, jump -30%, fall damage +25% |
 | over 100% | walk -50%, can't climb ladders or vines, can't jump |
 
+In a boat the same ratio, over everyone aboard and a chest boat's hold, sets the boat's speed: full up to 50%, about walking pace at 100%, and less beyond that. Over 100% the boat takes on water, faster the worse it is, and sinks. A loaded boat has no advantage on ice. Without a load a boat is vanilla.
+
 ### Balance
 
 - A balance value from -1 (falling left) to +1 (falling right), with 0 steady. Also forward/back if it feels good in testing.
 - Pushed by: slope under the player, moving water, taking damage, sharp turns at speed, and load height times instability.
+- In a boat, pushed by sharp turns, hitting the bank and rough water instead. Rivers are calm. Elsewhere waves grow with the distance from shore, and in rain and thunder, so hugging the coast is slower but safer. Rough water also throws spray over fragile cargo that has no rain cover.
 - Pulled back by the lean keys (default Q/E while carrying a load, rebindable) and by standing still.
-- Past the threshold the player stumbles: the top 1–3 slots drop as item entities with a small scatter. Fragile items (glass, eggs, potions) may break.
+- Past the threshold the player stumbles: the top 1–3 slots drop as item entities with a small scatter. Fragile items (glass, eggs, potions) may break. What falls into water floats where it fell, unbroken, and can be fetched.
 - A HUD arc shows balance only when it isn't near 0.
 
 ### Frames
@@ -61,7 +64,7 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 
 - A story of twelve deliveries, the same road for everyone in a world. Whoever receives one hands over the next.
 - **Theme:** a burden is what ties people to each other. Every delivery has a reason that starts from something in the game (iron golems, zombie villagers, trail ruins, illagers, piglins, the deep dark, endermen) and a lesson about carrying. The story's reading of that lore is ours, not official.
-- **Difficulty** = effort of the easiest route x load. Effort counts distance, climbs (steeper is much worse), descents and water. The load factor grows with weight and number of parcels. Each delivery is at least 5% harder than the one before.
+- **Difficulty** = effort of the easiest route x load. Effort counts distance, climbs (steeper is much worse) and descents. Water near land is easier than walking, open water harder the further out it is, and every change between land and water adds a fixed cost. Legs that are partly by boat are preferred, but some carrying always remains, and a leg never ends in water. The load factor grows with weight and number of parcels. Each delivery is at least 5% harder than the one before.
 - Ranks for every three deliveries raise rated weight and stability and teach tool recipes. Frames are given along the way, so the story can be finished without crafting.
 - **Tools are handed over before they help:** rope ladders and a road paver at Anselm, bridge kits at Wyke, a zipline at Halden, each just after the rank that teaches them. The leg that follows has a `crossing` (cliff, canyon, drop): it goes where one use of the tool saves at least 15% of the walk and 60 metres of effort, if the land has such a place. The route, and the difficulty, are still those of walking. A ladder counts for cliffs 8 to 24 down, or 12 up, because it only unrolls downwards and two are given.
 - Keepers say what a load needs in slots and weight before it's taken on, for the story and for orders.

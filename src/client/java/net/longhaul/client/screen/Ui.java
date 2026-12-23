@@ -131,6 +131,10 @@ final class Ui {
         profile(graphics, route, x, y, width, 26);
         y += 29;
         y = text(graphics, font, Component.translatable("screen.longhaul.route", route.distance(), route.climb(), route.grade(), route.steepest()), x, y, width, TEXT);
-        return text(graphics, font, Component.translatable("screen.longhaul.difficulty", Math.round(route.effort() * Cargo.loadFactor(cargo))), x, y, width, GOLD);
+        int difficulty = Math.round(route.effort() * Cargo.loadFactor(cargo));
+        // On one line, because the offer has none to spare.
+        Component summary = route.water() == 0 ? Component.translatable("screen.longhaul.difficulty", difficulty)
+                : Component.translatable("screen.longhaul.difficulty_water", difficulty, route.water());
+        return text(graphics, font, summary, x, y, width, GOLD);
     }
 }

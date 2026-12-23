@@ -12,10 +12,11 @@ import net.minecraft.core.BlockPos;
  * @param distance length in blocks
  * @param climb    blocks gained in total
  * @param steepest steepest climb between two points, in percent
- * @param effort   what it takes to walk, in metres of flat ground
+ * @param effort   what it takes, in metres of walking over flat ground
  * @param works    places off this route where a road tool makes a shorter way
+ * @param water    how much of the distance is by water
  */
-public record Route(List<BlockPos> path, int distance, int climb, int steepest, int effort, List<Work> works) {
+public record Route(List<BlockPos> path, int distance, int climb, int steepest, int effort, List<Work> works, int water) {
     /**
      * A crossing that a road tool can make.
      *
@@ -50,22 +51,29 @@ public record Route(List<BlockPos> path, int distance, int climb, int steepest, 
             Codec.INT.fieldOf("climb").forGetter(Route::climb),
             Codec.INT.fieldOf("steepest").forGetter(Route::steepest),
             Codec.INT.fieldOf("effort").forGetter(Route::effort),
-            Work.CODEC.listOf().optionalFieldOf("works", List.of()).forGetter(Route::works)
+            Work.CODEC.listOf().optionalFieldOf("works", List.of()).forGetter(Route::works),
+            Codec.INT.optionalFieldOf("water", 0).forGetter(Route::water)
     ).apply(i, Route::new));
 
+    /** A route on dry land. */
     public Route(List<BlockPos> path, int distance, int climb, int steepest, int effort) {
         this(path, distance, climb, steepest, effort, List.of());
+    }
+
+    /** A route on dry land, with places for a road tool. */
+    public Route(List<BlockPos> path, int distance, int climb, int steepest, int effort, List<Work> works) {
+        this(path, distance, climb, steepest, effort, works, 0);
     }
 
     /** The same route, ending at a spot a few steps from where it did. */
     public Route endingAt(BlockPos end) {
         List<BlockPos> moved = new java.util.ArrayList<>(path);
         moved.set(moved.size() - 1, end);
-        return new Route(List.copyOf(moved), distance, climb, steepest, effort, works);
+        return new Route(List.copyOf(moved), distance, climb, steepest, effort, works, water);
     }
 
     public Route withWorks(List<Work> newWorks) {
-        return new Route(path, distance, climb, steepest, effort, newWorks);
+        return new Route(path, distance, climb, steepest, effort, newWorks, water);
     }
 
     public BlockPos end() {

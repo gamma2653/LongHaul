@@ -280,11 +280,12 @@ public final class OutpostSystem {
     private static Leg nextLeg(ServerLevel level, List<BlockPos> visited, List<BlockPos> known, float minimum, Stop stop) {
         BlockPos from = visited.getLast();
         var border = level.getWorldBorder();
-        int reach = (int) (RoutePlanner.aim(minimum, stop.effort()) * 1.15F);
+        var boats = Settings.server().config().boats();
+        int reach = (int) (RoutePlanner.aim(minimum, stop.effort()) * 1.15F / boats.crossing().cheapest());
         List<BlockPos> camps = CampSites.around(level, from, reach).stream()
                 .filter(c -> known.stream().noneMatch(k -> Math.hypot(k.getX() - c.getX(), k.getZ() - c.getZ()) < SAME_CAMP)).toList();
         Route route = RoutePlanner.choose(ground(level), (x, z) -> border.isWithinBounds(x, z), from, minimum, stop.effort(), stop.grade(), visited, camps,
-                stop.crossing().orElse(null));
+                stop.crossing().orElse(null), boats);
         if (route == null) {
             return null;
         }
@@ -335,8 +336,9 @@ public final class OutpostSystem {
         var border = level.getWorldBorder();
         BlockPos start = from.pos();
         BlockPos end = to.pos();
+        var boats = Settings.server().config().boats();
         CompletableFuture
-                .supplyAsync(() -> RoutePlanner.between(ground, (x, z) -> border.isWithinBounds(x, z), start, end), Util.backgroundExecutor())
+                .supplyAsync(() -> RoutePlanner.between(ground, (x, z) -> border.isWithinBounds(x, z), start, end, boats), Util.backgroundExecutor())
                 .thenAcceptAsync(route -> {
                     Journey journey = Journey.of(player);
                     if (route != null && journey.order().filter(o -> o.run() == run).isPresent()) {
