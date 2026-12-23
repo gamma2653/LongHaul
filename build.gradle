@@ -49,6 +49,15 @@ loom.runs {
 		property 'longhaul.clientTest', 'road'
 		runDir 'build/run/roadClientGameTest'
 	}
+	// Not a test: takes the README's pictures. -Pshots=bridge,camp takes only those.
+	readmeScreenshots {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'readme'
+		if (project.hasProperty('shots')) {
+			property 'longhaul.shots', project.property('shots')
+		}
+		runDir 'build/run/readmeScreenshots'
+	}
 }
 
 test {

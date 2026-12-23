@@ -26,6 +26,7 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
 - `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.
 - `python tools/gen_assets.py`: redraw textures and write their models and block states. Edit the script, not the output. CI fails if they differ.
+- `./gradlew runReadmeScreenshots` (`-Pshots=bridge,camp` for some), then `python tools/readme_images.py`: retake the README's pictures (`ReadmeScreenshots`). Not part of CI. Look at them before committing.
 - `python tools/check_resources.py`: find missing or unused translations, missing frame, block and road files, and deliveries out of order of difficulty.
 
 CI (`.github/workflows/build.yml`) runs all of these on pull requests. A tag `v<mod_version>` publishes a release.

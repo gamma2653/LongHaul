@@ -65,6 +65,7 @@ public final class OutpostSystem {
     private static final int VILLAGE_PEOPLE = 3;
     private static final int VILLAGE_NAMES = 10;
 
+    /** The search under way, or the last one. Never cleared by the search itself: it can be over before this is even set. */
     private static CompletableFuture<?> planning;
     private static final Map<UUID, Integer> LAST_LAND = new HashMap<>();
 
@@ -160,7 +161,7 @@ public final class OutpostSystem {
         List<Stop> road = Settings.server().road();
         List<Outpost> stations = outposts.stations();
         int furthest = players.stream().mapToInt(p -> Journey.of(p).done().size()).max().orElse(0);
-        if (planning != null || road.isEmpty() || stations.size() >= Math.min(road.size(), furthest + 3)) {
+        if (planning != null && !planning.isDone() || road.isEmpty() || stations.size() >= Math.min(road.size(), furthest + 3)) {
             return;
         }
         RoutePlanner.Ground ground = ground(level);
@@ -177,7 +178,6 @@ public final class OutpostSystem {
                 .supplyAsync(() -> index == 0 ? trailhead(ground, spawn)
                         : RoutePlanner.choose(ground, (x, z) -> border.isWithinBounds(x, z), from, minimum, stop.effort(), stop.grade(), visited), Util.backgroundExecutor())
                 .handleAsync((route, error) -> {
-                    planning = null;
                     if (error != null || route == null) {
                         LongHaul.LOGGER.error("Could not find a place for {}", stop.id(), error);
                         return null;
