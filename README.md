@@ -2,6 +2,15 @@
 
 Long Haul is a Fabric mod about carrying things across hard country. Your inventory is a load strapped to your back: you can see it, it has weight, and if you lose your balance it falls off.
 
+![Four porters with loaded packs cross a long wooden bridge over a badlands canyon at sunrise](docs/images/bridge.jpg)
+
+| | |
+|---|---|
+| ![A porter climbs a rope ladder up a wall of ice with a stack of cargo on their back](docs/images/ladder.jpg) | ![A porter rides a zipline down a green hillside beside the water](docs/images/zipline.jpg) |
+| **The short way up.** Rope ladders hold under any load. | **The quick way down.** Tie a lead between two anchors and ride. |
+| ![Hay and wool go over the side of a hill, away from a player who lost their balance](docs/images/stumble.jpg) | ![A loaded porter talks to Tobin the Shepherd beside a campfire at dusk](docs/images/camp.jpg) |
+| **Mind the slope.** Lose your balance and the top of the stack goes without you. | **Someone is waiting.** Every delivery ends at a fire, with a reason it mattered. |
+
 The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## What works
@@ -11,6 +20,8 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - **Weight.** Every item has a weight, shown in its tooltip. Shulker boxes and bundles count what's inside.
 - **Balance.** Side slopes, water, hits and sharp turns tip you. Lean against it, or stand still to recover. If you fall, the top one to three stacks go over the side, and fragile things may break.
 - **Frames.** Four craftable frames, worn in the chest slot.
+
+![The pack screen: the stack on your back, its weight, height and stability](docs/images/pack.jpg)
 
 | Load, compared with the frame's rating | Effect |
 |---|---|
@@ -36,6 +47,8 @@ Creative and spectator players are exempt.
 A story in twelve deliveries, told by the people you carry for. Near spawn, Maren the Carter has a bell that needs to go to a shepherd. Each person you reach has a reason for wanting what you brought, and something of their own to send on.
 
 - **Each delivery is harder than the last.** Destinations are picked by working out the easiest walkable route over the real terrain, counting distance, climbs, descents and water, and then the weight of the load. The offer shows the route's profile and a difficulty number. The first is a short stroll, the last a long haul.
+
+  ![Maren's offer: a bell for Tobin, with the route's profile, distance, climb and difficulty](docs/images/offer.jpg)
 - **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route.
 - **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
 - **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The road also gives you every frame you need.
@@ -107,6 +120,7 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 |---|---|
 | `./gradlew spotlessApply` | fixes formatting, which `build` checks |
 | `python tools/gen_assets.py` | redraws the textures and writes the models |
+| `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | retakes the pictures above in the real game (needs Pillow). Most porters in them are posed stand-ins |
 | `python tools/check_resources.py` | finds missing translations, recipes, models and textures, and deliveries that are no harder than the one before |
 
 GitHub Actions runs all of these, the tests and the client play-throughs on every pull request, and keeps the jar and screenshots as downloads.

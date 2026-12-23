@@ -72,7 +72,7 @@ public class RoadClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private static void waitForStations(ClientGameTestContext context, TestSingleplayerContext game, int count) {
+    static void waitForStations(ClientGameTestContext context, TestSingleplayerContext game, int count) {
         for (int i = 0; i < 120; i++) {
             if (game.getServer().computeOnServer(s -> Outposts.get(s).stations().size()) >= count) {
                 return;
@@ -83,7 +83,7 @@ public class RoadClientGameTest implements FabricClientGameTest {
     }
 
     /** Puts the player in front of a keeper, facing them. */
-    private static void visit(ClientGameTestContext context, TestSingleplayerContext game, int station) {
+    static void visit(ClientGameTestContext context, TestSingleplayerContext game, int station) {
         BlockPos planned = game.getServer().computeOnServer(s -> Outposts.get(s).stations().get(station).pos());
         game.getServer().runCommand("effect give @a minecraft:slow_falling 60 0 true");
         game.getServer().runCommand("tp @a %d %d %d".formatted(planned.getX(), planned.getY() + 20, planned.getZ()));
@@ -274,7 +274,7 @@ public class RoadClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("road-structures");
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
+    static ServerPlayer player(MinecraftServer server) {
         return server.getPlayerList().getPlayers().getFirst();
     }
 
