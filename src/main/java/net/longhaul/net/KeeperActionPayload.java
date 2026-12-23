@@ -18,7 +18,9 @@ public record KeeperActionPayload(int outpost, Action action, int argument) impl
         /** Buy a lot of the good at this place in the list. */
         BUY,
         /** Collect what is ready of the job with this id, and take back the rest as it is. */
-        TAKE_BACK
+        TAKE_BACK,
+        /** Hand over what the keeper asked for. The argument is how many requests are finished already. */
+        HAND_IN
     }
 
     /** Ore and raw food. */

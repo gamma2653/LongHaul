@@ -1,0 +1,12 @@
+{
+  "want": "#longhaul:iron",
+  "count": 24,
+  "kind": "mine",
+  "pay": {
+    "camp": true,
+    "attachment": "longhaul:pack_furnace",
+    "emeralds": 4,
+    "xp": 40,
+    "standing": 10
+  }
+}

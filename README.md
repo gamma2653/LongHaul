@@ -44,7 +44,7 @@ Creative and spectator players are exempt.
 
 ## Attachments
 
-Frames have slots for attachments, next to the frame in the pack screen. They hang at the sides of your pack, add a little weight, and stay on the frame when you take it off, drop it or build a better frame out of it. No two of the same kind fit on one frame.
+Frames have slots for attachments, next to the frame in the pack screen. They hang at the sides of your pack, add a little weight, and stay on the frame when you take it off, drop it or build a better frame out of it. No two of the same kind fit on one frame. Besides the sources below, keepers pay with them for [requests](#outposts).
 
 | Attachment | What it does | Where from |
 |---|---|---|
@@ -120,6 +120,7 @@ Every camp is an outpost. A village becomes one when you use its bell, if at lea
 - **Lockers.** Once you've delivered to an outpost or taken on a delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance.
 - **Minding.** Keepers you've worked with look after things while you walk. Leave up to three stacks of ore or raw food, and collect them smelted or cooked later. Once the camp has grown they cook twice as fast, and grow seeds and other crops too. It goes on however far away you are, and you can take back what isn't finished.
 - **Trade.** Every keeper, stranger or not, sells three or four things from their own land for emeralds: berries in the taiga, kelp on the coast, packed ice in the snow. Each has a small stock for you that is filled up every day.
+- **Requests.** About two in three keepers off the story road, and the story's keepers once you've brought them their delivery, ask for something you have to mine, farm or hunt for: iron, wool, string. They say so when you talk to them, and the *Asks* tab under *Keeper* shows what it is and what you get. The pay is an attachment for your frame or a step of growth for their camp, plus a few emeralds and some standing. Bring it and they ask for the next thing, about six in all. Everybody has their own requests, but a grown camp is grown for everybody. A camp that can't grow any further pays with an attachment instead.
 
 ## Road tools
 
@@ -169,8 +170,8 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
-- Item weights, frames, attachments, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell) and what keepers can grow are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders`, `lands` and `growing` under `data/longhaul` in `src/main/resources`.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast, and how many of them ask for how much (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- Item weights, frames, attachments, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell), what keepers can grow and what they ask for are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders`, `lands`, `growing` and `requests` under `data/longhaul` in `src/main/resources`.
 
 ## Build
 
@@ -188,7 +189,7 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 | `python tools/gen_assets.py` | redraws the textures and writes the models |
 | `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | retakes the pictures above in the real game (needs Pillow). Most porters in them are posed stand-ins |
 | `node tools/sync_version.mjs --check` | finds a `mod_version` that differs from the version in `package.json` |
-| `python tools/check_resources.py` | finds missing translations, recipes, models and textures, name patterns that can't be filled in, and deliveries that are no harder than the one before |
+| `python tools/check_resources.py` | finds missing translations, recipes, models and textures, name patterns that can't be filled in, requests without text or pay, and deliveries that are no harder than the one before |
 
 GitHub Actions runs all of these, the tests and the client play-throughs on every pull request, and keeps the jar and screenshots as downloads.
 

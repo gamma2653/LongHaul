@@ -210,14 +210,23 @@ public final class Outposts extends SavedData {
 
     /** Lets a camp grow once more, as if enough had been delivered there. False if it is as big as it gets, or no camp at all. */
     public boolean promote(Outpost camp) {
-        List<Integer> growth = Settings.server().config().camps().growth().stream().sorted().toList();
-        int stage = Math.max(camp.stage, Settings.server().config().camps().stage(camp.deliveries));
-        if (camp.isVillage() || stage >= Math.min(growth.size(), TOP_STAGE)) {
+        if (!canGrow(camp)) {
             return false;
         }
-        camp.deliveries = Math.max(camp.deliveries, growth.get(stage));
+        List<Integer> growth = Settings.server().config().camps().growth().stream().sorted().toList();
+        camp.deliveries = Math.max(camp.deliveries, growth.get(stageAhead(camp)));
         setDirty();
         return true;
+    }
+
+    /** Whether {@link #promote} would do anything. */
+    public boolean canGrow(Outpost camp) {
+        return !camp.isVillage() && stageAhead(camp) < Math.min(Settings.server().config().camps().growth().size(), TOP_STAGE);
+    }
+
+    /** The stage a camp has earned. It gets there the next time somebody looks after it. */
+    private static int stageAhead(Outpost camp) {
+        return Math.max(camp.stage, Settings.server().config().camps().stage(camp.deliveries));
     }
 
     /** The nearest built camp no further away than this, or null. Villages aren't camps. {@code radius} is at most {@value #CELL}. */

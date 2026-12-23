@@ -1,0 +1,12 @@
+{
+  "want": "#minecraft:wool",
+  "count": 16,
+  "kind": "farm",
+  "pay": {
+    "camp": true,
+    "attachment": "longhaul:rain_cover",
+    "emeralds": 4,
+    "xp": 40,
+    "standing": 10
+  }
+}

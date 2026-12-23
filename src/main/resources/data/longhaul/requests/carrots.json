@@ -1,0 +1,11 @@
+{
+  "want": "minecraft:carrot",
+  "count": 32,
+  "kind": "farm",
+  "pay": {
+    "attachment": "longhaul:side_pouch",
+    "emeralds": 2,
+    "xp": 30,
+    "standing": 8
+  }
+}

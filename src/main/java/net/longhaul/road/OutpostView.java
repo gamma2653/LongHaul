@@ -17,9 +17,15 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param stop  id of the {@link Stop} the talk is about, or empty
  * @param value depends on the talk: parcels missing, condition in percent, emeralds paid
  * @param limit blocks the player may place here, or -1
+ * @param asks  whether the keeper is waiting for something the player could bring
  */
 public record OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
-                          List<Offer> offers, List<Target> targets, int lockerStacks, Route route) implements CustomPacketPayload {
+                          List<Offer> offers, List<Target> targets, int lockerStacks, Route route, boolean asks) implements CustomPacketPayload {
+    public OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
+                       List<Offer> offers, List<Target> targets, int lockerStacks, Route route) {
+        this(outpost, name, other, talk, stop, value, land, offers, targets, lockerStacks, route, false);
+    }
+
     public enum Talk {
         /** Here is the next delivery. */
         OFFER,
@@ -86,7 +92,8 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
             Offer.CODEC.listOf().fieldOf("offers").forGetter(OutpostView::offers),
             Target.CODEC.listOf().fieldOf("targets").forGetter(OutpostView::targets),
             Codec.INT.fieldOf("locker").forGetter(OutpostView::lockerStacks),
-            Route.CODEC.fieldOf("route").forGetter(OutpostView::route)
+            Route.CODEC.fieldOf("route").forGetter(OutpostView::route),
+            Codec.BOOL.optionalFieldOf("asks", false).forGetter(OutpostView::asks)
     ).apply(i, OutpostView::new));
 
     public static final Type<OutpostView> TYPE = new Type<>(LongHaul.id("outpost"));

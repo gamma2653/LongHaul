@@ -1,0 +1,11 @@
+{
+  "want": "minecraft:string",
+  "count": 16,
+  "kind": "hunt",
+  "pay": {
+    "attachment": "longhaul:spring",
+    "emeralds": 2,
+    "xp": 40,
+    "standing": 8
+  }
+}

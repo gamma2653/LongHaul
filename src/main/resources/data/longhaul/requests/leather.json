@@ -1,0 +1,11 @@
+{
+  "want": "minecraft:leather",
+  "count": 12,
+  "kind": "hunt",
+  "pay": {
+    "attachment": "longhaul:rain_cover",
+    "emeralds": 2,
+    "xp": 30,
+    "standing": 8
+  }
+}

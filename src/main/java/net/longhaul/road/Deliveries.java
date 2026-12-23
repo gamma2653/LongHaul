@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.longhaul.LongHaul;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
+import net.longhaul.keeper.Requests;
 import net.longhaul.net.OutpostActionPayload;
 import net.longhaul.road.OutpostView.Talk;
 import net.longhaul.road.Outposts.Outpost;
@@ -135,7 +136,8 @@ public final class Deliveries {
         }
         int stacks = (int) outposts.locker(here.id, player.getUUID()).stream().filter(s -> !s.isEmpty()).count();
         ServerPlayNetworking.send(player, new OutpostView(here.id, here.name, here.isStation() ? here.place() : here.person, talk, stop, value, land(player, here),
-                journey.order().isPresent() ? List.of() : offers(player, here), targets, stacks, route));
+                journey.order().isPresent() ? List.of() : offers(player, here), targets, stacks, route,
+                Requests.progress(player, here).open().isPresent()));
     }
 
     public static OutpostView.Land land(ServerPlayer player, Outpost here) {

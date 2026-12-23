@@ -1,0 +1,12 @@
+{
+  "want": "minecraft:cooked_mutton",
+  "count": 12,
+  "kind": "hunt",
+  "pay": {
+    "camp": true,
+    "attachment": "longhaul:pack_lantern",
+    "emeralds": 4,
+    "xp": 40,
+    "standing": 10
+  }
+}

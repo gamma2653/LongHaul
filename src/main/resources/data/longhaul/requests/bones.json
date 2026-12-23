@@ -1,0 +1,13 @@
+{
+  "want": "minecraft:bone",
+  "count": 16,
+  "kind": "hunt",
+  "stage": 1,
+  "pay": {
+    "camp": true,
+    "attachment": "longhaul:spring",
+    "emeralds": 5,
+    "xp": 50,
+    "standing": 10
+  }
+}

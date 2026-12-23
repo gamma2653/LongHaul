@@ -1,5 +1,6 @@
 package net.longhaul.client.screen;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,6 +8,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.keeper.KeeperStore.Job;
 import net.longhaul.keeper.KeeperView;
 import net.longhaul.keeper.KeeperView.Sale;
+import net.longhaul.keeper.Request;
 import net.longhaul.net.KeeperActionPayload;
 import net.longhaul.net.KeeperActionPayload.Action;
 import net.longhaul.net.OutpostActionPayload;
@@ -15,14 +17,15 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** A keeper's other business: what they are minding for you, and what they sell. */
+/** A keeper's other business: what they are minding for you, what they sell, and what they ask for. */
 public class KeeperScreen extends Screen {
     private enum Section {
-        MIND("mind"), TRADE("trade");
+        MIND("mind"), TRADE("trade"), ASKS("asks");
 
         /** Of its tab. */
         final String key;
@@ -42,11 +45,18 @@ public class KeeperScreen extends Screen {
     private static final int GOODS = BODY + 16;
     private static final int GOOD_ROW = 26;
 
+    private static final int WANTED = BODY + 48;
+    private static final int PAY = WANTED + 34;
+
     private KeeperView view;
     private Section section = Section.MIND;
     private int jobPage;
     private int left;
     private int top;
+    /** The screen shows the keeper's thanks until the player has read them. */
+    private boolean thanked;
+    private Request thanks;
+    private Button handOver;
     /** By job. They light up when something is done. */
     private final Map<Job, Button> collect = new HashMap<>();
 
@@ -60,6 +70,8 @@ public class KeeperScreen extends Screen {
     public static void receive(Minecraft client, KeeperView view) {
         if (client.gui.screen() instanceof KeeperScreen open && open.view.outpost() == view.outpost()) {
             open.view = view;
+            open.thanked |= view.asks().thanks().isPresent();
+            open.thanks = view.asks().thanks().orElse(open.thanks);
             open.rebuildWidgets();
         } else if (!view.update()) {
             client.gui.setScreen(new KeeperScreen(view));
@@ -100,8 +112,12 @@ public class KeeperScreen extends Screen {
         int y = top + HEIGHT - 24;
         int right = left + WIDTH - PAD;
         collect.clear();
+        handOver = null;
 
         for (Section s : Section.values()) {
+            if (s == Section.ASKS && view.asks().all() == 0) {
+                continue; // Not every keeper does.
+            }
             button(s.key, Ui.tabX(left, WIDTH, s.ordinal()), top - Ui.TAB_HEIGHT, Ui.tabWidth(WIDTH), () -> {
                 section = s;
                 rebuildWidgets();
@@ -112,6 +128,7 @@ public class KeeperScreen extends Screen {
         switch (section) {
             case MIND -> mindButtons(right, y);
             case TRADE -> tradeButtons(right);
+            case ASKS -> askButtons(y);
         }
         tick();
     }
@@ -149,8 +166,22 @@ public class KeeperScreen extends Screen {
         }
     }
 
+    private void askButtons(int y) {
+        if (thanked) {
+            button("continue", left + PAD, y, 60, () -> {
+                thanked = false;
+                rebuildWidgets();
+            });
+        } else if (view.asks().open().isPresent()) {
+            handOver = button("hand_over", left + PAD, y, 72, () -> send(Action.HAND_IN, view.asks().done()));
+        }
+    }
+
     @Override
     public void tick() {
+        if (handOver != null) {
+            handOver.active = view.asks().open().filter(r -> r.carried(minecraft.player) >= r.count()).isPresent();
+        }
         collect.forEach((job, button) -> button.active = job.ready(now()) > 0);
     }
 
@@ -169,6 +200,7 @@ public class KeeperScreen extends Screen {
         switch (section) {
             case MIND -> mind(graphics, x, inner);
             case TRADE -> trade(graphics, x, inner);
+            case ASKS -> asks(graphics, x, inner);
         }
     }
 
@@ -212,6 +244,62 @@ public class KeeperScreen extends Screen {
                     sale.left() > 0 ? Ui.TEXT : Ui.DIM, false);
             y += GOOD_ROW;
         }
+    }
+
+    private void asks(GuiGraphicsExtractor graphics, int x, int inner) {
+        if (thanked) {
+            Ui.text(graphics, font, Component.translatable(thanks.key("thanks")), x, top + BODY, inner, Ui.TEXT);
+            return;
+        }
+        KeeperView.Asks asks = view.asks();
+        Request request = asks.open().orElse(null);
+        if (request == null) {
+            Ui.text(graphics, font, Component.translatable(asks.done() < asks.all() ? "screen.longhaul.keeper_asks_later" : "screen.longhaul.keeper_asks_none"),
+                    x, top + BODY, inner, Ui.TEXT);
+            return;
+        }
+        Ui.text(graphics, font, Component.translatable(request.key("ask")), x, top + BODY, inner, Ui.TEXT);
+
+        int y = top + WANTED;
+        graphics.text(font, Component.translatable("screen.longhaul.keeper_wants." + request.kind().getSerializedName()), x, y, Ui.DIM, false);
+        ItemStack icon = icon(request);
+        graphics.item(icon, x, y + 12);
+        Component name = request.want().tag() ? Component.translatable(request.key("want")) : icon.getHoverName();
+        Ui.line(graphics, font, Component.translatable("screen.longhaul.keeper_good", request.count(), name), x + 24, y + 11, inner - 24, Ui.GOLD);
+        int carried = request.carried(minecraft.player);
+        graphics.text(font, Component.translatable("screen.longhaul.keeper_carried", Math.min(carried, request.count()), request.count()), x + 24, y + 21,
+                carried >= request.count() ? Ui.GOOD : Ui.TEXT, false);
+
+        y = top + PAY;
+        graphics.text(font, Component.translatable("screen.longhaul.keeper_pays"), x, y, Ui.DIM, false);
+        Request.Pay pay = request.pay();
+        int at = x;
+        if (pay.camp() && asks.grows()) {
+            at = pay(graphics, new ItemStack(Items.CAMPFIRE), Component.translatable("screen.longhaul.keeper_pays_camp"), at, y + 11);
+        } else if (pay.attachment().isPresent()) {
+            ItemStack item = new ItemStack(BuiltInRegistries.ITEM.getValue(pay.attachment().get()));
+            at = pay(graphics, item, item.getHoverName(), at, y + 11);
+        }
+        if (pay.emeralds() > 0) {
+            pay(graphics, new ItemStack(Items.EMERALD), Component.translatable("screen.longhaul.keeper_pays_emeralds", pay.emeralds()), at, y + 11);
+        }
+    }
+
+    /** Returns where the next one goes. */
+    private int pay(GuiGraphicsExtractor graphics, ItemStack icon, Component text, int x, int y) {
+        graphics.item(icon, x, y);
+        graphics.text(font, text, x + 20, y + 5, Ui.GOLD, false);
+        return x + 32 + font.width(text);
+    }
+
+    /** The items of a tag take turns, a second each. */
+    private ItemStack icon(Request request) {
+        if (!request.want().tag()) {
+            return new ItemStack(BuiltInRegistries.ITEM.getValue(request.want().id()));
+        }
+        List<ItemStack> any = new ArrayList<>();
+        BuiltInRegistries.ITEM.getTagOrEmpty(request.tag()).forEach(item -> any.add(new ItemStack(item)));
+        return any.isEmpty() ? ItemStack.EMPTY : any.get((int) (now() / 20 % any.size()));
     }
 
     private void stack(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {

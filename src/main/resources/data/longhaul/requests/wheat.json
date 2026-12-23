@@ -1,0 +1,12 @@
+{
+  "want": "minecraft:wheat",
+  "count": 32,
+  "kind": "farm",
+  "pay": {
+    "camp": true,
+    "attachment": "longhaul:side_pouch",
+    "emeralds": 4,
+    "xp": 40,
+    "standing": 10
+  }
+}

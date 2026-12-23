@@ -1,0 +1,17 @@
+{
+  "want": "#minecraft:fishes",
+  "count": 12,
+  "kind": "hunt",
+  "lands": [
+    "coast",
+    "ocean",
+    "river",
+    "snow"
+  ],
+  "pay": {
+    "attachment": "longhaul:crafting_board",
+    "emeralds": 2,
+    "xp": 30,
+    "standing": 8
+  }
+}
