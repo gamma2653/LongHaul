@@ -18,7 +18,8 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - **Map** (`map/`): one `Atlas` per player, sent as tiles while the map is open.
 - **Land** (`works/Territories`): decided with the user. Players build with vanilla blocks around outposts, with a limit that rises with standing and ends at the top tier. Long Haul's own structures don't count.
 - **Lockers ship, they don't share:** sending things between outposts takes time, so carrying still matters.
-- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, orders in `data/longhaul/orders`, lands in `data/longhaul/lands`.
+- **Attachments** (`item/Attachments`): kept in a component on the frame item, at most its `attachments` slots. `AttachmentSystem` runs them. Anything that keeps cargo dry registers a `pack/CargoCover`, and anything that wets it calls `Exposure.wet`.
+- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, attachments in `data/longhaul/attachments`, orders in `data/longhaul/orders`, lands in `data/longhaul/lands`.
 
 ## Commands
 

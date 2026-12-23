@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.longhaul.balance.BalanceSystem;
 import net.longhaul.data.Settings;
+import net.longhaul.item.WindVent;
 import net.longhaul.map.MapRequestPayload;
 import net.longhaul.map.MapSystem;
 import net.longhaul.map.MapTilePayload;
@@ -26,6 +27,7 @@ public final class ModNetworking {
         PayloadTypeRegistry.serverboundPlay().register(OutpostActionPayload.TYPE, OutpostActionPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(LeanPayload.TYPE, LeanPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenPackPayload.TYPE, OpenPackPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AttachmentPayload.TYPE, AttachmentPayload.CODEC);
 
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
             if (ServerPlayNetworking.canSend(player, SettingsPayload.TYPE)) {
@@ -40,5 +42,12 @@ public final class ModNetworking {
                 (payload, context) -> MapSystem.send(context.player(), payload.all()));
         ServerPlayNetworking.registerGlobalReceiver(OutpostActionPayload.TYPE,
                 (payload, context) -> Deliveries.act(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(AttachmentPayload.TYPE, (payload, context) -> {
+            switch (payload.action()) {
+                case BLOW -> WindVent.blow(context.player());
+                case CRAFT -> ModMenus.openCrafting(context.player());
+                case SMELT -> ModMenus.openFurnace(context.player());
+            }
+        });
     }
 }

@@ -2,9 +2,12 @@ package net.longhaul.client;
 
 import java.util.List;
 import java.util.Locale;
+import net.longhaul.data.AttachmentStats;
 import net.longhaul.data.FrameStats;
 import net.longhaul.data.Settings;
+import net.longhaul.item.Attachments;
 import net.longhaul.item.ModItems;
+import net.longhaul.item.PackFurnace;
 import net.longhaul.road.Parcel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -12,7 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-/** Adds weights to every item, and stats to frames. */
+/** Adds weights to every item, and stats to frames and attachments. */
 public final class HaulTooltips {
     private HaulTooltips() {
     }
@@ -36,6 +39,14 @@ public final class HaulTooltips {
                 }
             }
         }
+        if (settings.isFrame(stack) && Attachments.slots(settings, stack) > 0) {
+            List<ItemStack> fitted = Attachments.fitted(stack);
+            add(lines, "tooltip.longhaul.frame_attachments", fitted.size(), Attachments.slots(settings, stack));
+            fitted.forEach(attachment -> add(lines, "tooltip.longhaul.frame_fitted", attachment.getHoverName()));
+        }
+        if (settings.isAttachment(stack)) {
+            attachment(settings.attachment(stack.getItem()), stack, lines);
+        }
         Parcel parcel = Parcel.of(stack);
         if (parcel != null) {
             add(lines, "tooltip.longhaul.parcel", parcel.condition());
@@ -58,6 +69,36 @@ public final class HaulTooltips {
         } else {
             add(lines, "tooltip.longhaul.weight", number(total));
         }
+    }
+
+    private static void attachment(AttachmentStats stats, ItemStack stack, List<Component> lines) {
+        if (stats.light() > 0) {
+            add(lines, "tooltip.longhaul.attachment.light");
+        }
+        if (stats.covers()) {
+            add(lines, "tooltip.longhaul.attachment.covers");
+        }
+        if (stats.extraHeight() > 0) {
+            add(lines, "tooltip.longhaul.attachment.room", stats.extraHeight());
+        }
+        if (stats.fallDamage() < 0) {
+            add(lines, "tooltip.longhaul.attachment.fall_damage", Math.round(-stats.fallDamage() * 100));
+        }
+        if (stats.safeFall() > 0) {
+            add(lines, "tooltip.longhaul.attachment.safe_fall", number(stats.safeFall()));
+        }
+        if (stats.boost().isPresent()) {
+            add(lines, "tooltip.longhaul.attachment.boost", Component.keybind("key.longhaul.vent"));
+        }
+        if (stats.crafting()) {
+            add(lines, "tooltip.longhaul.attachment.crafting");
+        }
+        if (stats.smeltTicks() > 0) {
+            add(lines, "tooltip.longhaul.attachment.smelting");
+            stack.getOrDefault(ModItems.FURNACE, PackFurnace.State.EMPTY).items().nonEmptyItemCopyStream()
+                    .forEach(inside -> add(lines, "item.container.item_count", inside.getHoverName(), inside.getCount()));
+        }
+        add(lines, "tooltip.longhaul.attachment.fits");
     }
 
     private static void add(List<Component> lines, String key, Object... args) {

@@ -1,0 +1,8 @@
+{
+  "item": "longhaul:spring",
+  "stats": {
+    "weight": 3,
+    "fall_damage": -0.4,
+    "safe_fall": 3
+  }
+}

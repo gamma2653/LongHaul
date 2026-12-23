@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "H": "minecraft:honeycomb",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "LLL",
+    "LHL",
+    "S S"
+  ],
+  "result": {
+    "id": "longhaul:rain_cover"
+  }
+}

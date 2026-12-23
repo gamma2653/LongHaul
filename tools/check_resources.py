@@ -2,7 +2,7 @@
 
     python tools/check_resources.py
 
-Checks that every JSON file parses, every translation key in the code exists and is used, every frame and block has its
+Checks that every JSON file parses, every translation key in the code exists and is used, every frame, attachment and block has its
 files and name, every land can make all its names, and every delivery on the road has its text, a possible load, and is harder than the one before.
 Standard library only.
 """
@@ -55,6 +55,18 @@ def main():
                 problems.append(f"{frame} has no {path.relative_to(RESOURCES)}")
         if f"item.longhaul.{frame}" not in lang:
             problems.append(f"{frame} has no name in en_us.json")
+
+    attachments = re.findall(r'= attachment\("(\w+)"\)', code)
+    if not attachments:
+        problems.append("Found no attachments in ModItems.java; has the registration code changed?")
+    items = {json.loads(p.read_text(encoding="utf-8"))["item"] for p in (DATA / "attachments").glob("*.json")}
+    problems += [f"{name} has no file in attachments" for name in attachments if f"longhaul:{name}" not in items]
+    for item in sorted(i.split(":")[1] for i in items if i.startswith("longhaul:")):
+        for path in (ASSETS / f"items/{item}.json", ASSETS / f"models/item/{item}.json", ASSETS / f"textures/item/{item}.png"):
+            if not path.exists():
+                problems.append(f"{item} has no {path.relative_to(RESOURCES)}")
+        if f"item.longhaul.{item}" not in lang:
+            problems.append(f"{item} has no name in en_us.json")
 
     blocks = re.findall(r'= block\("(\w+)"', (ROOT / "src/main/java/net/longhaul/works/ModBlocks.java").read_text(encoding="utf-8"))
     if not blocks:

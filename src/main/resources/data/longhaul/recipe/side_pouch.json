@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "SLS",
+    "LCL",
+    " L "
+  ],
+  "result": {
+    "id": "longhaul:side_pouch"
+  }
+}

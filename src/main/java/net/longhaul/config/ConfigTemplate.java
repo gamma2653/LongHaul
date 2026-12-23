@@ -88,6 +88,7 @@ final class ConfigTemplate {
         camps.addProperty("stew_per_day", c.camps().stewPerDay());
         root.add("camps", camps);
         root.addProperty("map_radius_chunks", c.mapRadius());
+        root.add("exposure", c.exposure().write());
         return root;
     }
 }

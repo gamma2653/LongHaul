@@ -44,7 +44,11 @@ public final class PackLoad {
                 items.add(stack);
             }
         }
-        return of(items, settings, Journey.practised(player, settings.frame(player.getItemBySlot(EquipmentSlot.CHEST))));
+        ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
+        PackLoad load = of(items, settings, Journey.practised(player, settings.frame(worn)));
+        // Fitted things hang at the sides: they weigh, but they don't make the stack any taller or tippier.
+        float fitted = settings.isFrame(worn) ? settings.weights().fitted(worn) : 0;
+        return fitted == 0 ? load : new PackLoad(load.items, load.weight + fitted, load.centre, load.frame);
     }
 
     public static PackLoad of(List<ItemStack> items, Settings settings, FrameStats frame) {

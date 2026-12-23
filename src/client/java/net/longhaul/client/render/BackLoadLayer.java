@@ -18,6 +18,7 @@ public class BackLoadLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final float PIECE = 0.17F;
     private static final float LAYER_HEIGHT = 0.175F;
     private static final float MAX_TILT = 22;
+    private static final float SIDE = 0.45F;
 
     public BackLoadLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
@@ -37,6 +38,15 @@ public class BackLoadLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             pose.translate(0, 0.38F, BACK + 0.03F);
             pose.scale(0.72F, -0.72F, -0.72F);
             load.frame().submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            pose.popPose();
+        }
+
+        // One hangs from each side of the frame, clear of the arms and of the stack.
+        for (int i = 0; i < load.attachments().size(); i++) {
+            pose.pushPose();
+            pose.translate(i == 0 ? SIDE : -SIDE, 0.46F, BACK + 0.2F);
+            pose.scale(0.4F, -0.4F, -0.4F);
+            load.attachments().get(i).submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             pose.popPose();
         }
 

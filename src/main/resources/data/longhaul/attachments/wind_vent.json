@@ -1,0 +1,11 @@
+{
+  "item": "longhaul:wind_vent",
+  "stats": {
+    "weight": 4,
+    "boost": {
+      "strength": 0.8,
+      "lift": 0.7,
+      "cooldown": 60
+    }
+  }
+}

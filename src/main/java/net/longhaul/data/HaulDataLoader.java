@@ -23,7 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** Loads {@code data/<namespace>/weights/*.json} frames, road, orders and lands the same way, plus the config file. */
+/** Loads {@code data/<namespace>/weights/*.json} frames, attachments, road, orders and lands the same way, plus the config file. */
 public final class HaulDataLoader extends SimpleReloadListener<Settings> {
     public static final Identifier ID = LongHaul.id("haul_data");
 
@@ -33,6 +33,7 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
     private static final FileToIdConverter ORDERS = FileToIdConverter.json("orders");
 
     private static final FileToIdConverter LANDS = FileToIdConverter.json("lands");
+    private static final FileToIdConverter ATTACHMENTS = FileToIdConverter.json("attachments");
 
     private record WeightFile(int priority, Optional<Float> defaultWeight, List<WeightTable.Rule> rules) {
         static final Codec<WeightFile> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -49,17 +50,29 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
         ).apply(i, FrameFile::new));
     }
 
+    private record AttachmentFile(Identifier item, AttachmentStats stats) {
+        static final Codec<AttachmentFile> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Identifier.CODEC.fieldOf("item").forGetter(AttachmentFile::item),
+                AttachmentStats.CODEC.optionalFieldOf("stats", AttachmentStats.NONE).forGetter(AttachmentFile::stats)
+        ).apply(i, AttachmentFile::new));
+    }
+
     @Override
     protected Settings prepare(SharedState state) {
         ResourceManager manager = state.resourceManager();
 
         List<WeightFile> files = new ArrayList<>(read(manager, WEIGHTS, WeightFile.CODEC).values());
         files.sort(Comparator.comparingInt(WeightFile::priority).reversed());
-        List<WeightTable.Rule> rules = files.stream().flatMap(f -> f.rules.stream()).toList();
+        List<WeightTable.Rule> rules = new ArrayList<>(files.stream().flatMap(f -> f.rules.stream()).toList());
         float fallback = files.stream().flatMap(f -> f.defaultWeight.stream()).findFirst().orElse(WeightTable.FALLBACK);
 
         Map<Identifier, FrameStats> frames = new HashMap<>();
         read(manager, FRAMES, FrameFile.CODEC).values().forEach(f -> frames.put(f.item, f.stats));
+
+        // An attachment's own file says what it weighs, unless a weights file names it.
+        Map<Identifier, AttachmentStats> attachments = new HashMap<>();
+        read(manager, ATTACHMENTS, AttachmentFile.CODEC).values().forEach(f -> attachments.put(f.item, f.stats));
+        attachments.forEach((item, stats) -> rules.add(new WeightTable.Rule(item.toString(), stats.weight())));
 
         List<Stop> road = read(manager, ROAD, Stop.CODEC).entrySet().stream()
                 .map(e -> e.getValue().withId(ROAD.fileToId(e.getKey()).getPath()))
@@ -74,7 +87,7 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
                 .toList();
 
         return new Settings(LongHaulConfig.load(), new WeightTable(fallback, rules), Map.copyOf(frames),
-                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()), lands);
+                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()), lands, Map.copyOf(attachments));
     }
 
     @Override

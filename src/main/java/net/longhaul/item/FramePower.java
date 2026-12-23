@@ -5,6 +5,7 @@ import net.longhaul.pack.PackLoad;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -26,7 +27,7 @@ public final class FramePower {
         ItemStack frame = player.getItemBySlot(EquipmentSlot.CHEST);
         int charge = frame.getOrDefault(ModItems.CHARGE, 0);
         if (charge <= 0) {
-            if (!takeDust(player.getInventory())) {
+            if (!take(player.getInventory(), Items.REDSTONE)) {
                 return 0;
             }
             charge = Settings.of(player).config().secondsPerRedstone();
@@ -37,9 +38,10 @@ public final class FramePower {
         return strength;
     }
 
-    private static boolean takeDust(Inventory inventory) {
+    /** Uses up one of an item from anywhere in the inventory. */
+    static boolean take(Inventory inventory, Item item) {
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
-            if (inventory.getItem(slot).is(Items.REDSTONE)) {
+            if (inventory.getItem(slot).is(item)) {
                 inventory.removeItem(slot, 1);
                 return true;
             }
