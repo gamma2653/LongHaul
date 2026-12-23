@@ -1,0 +1,16 @@
+{
+  "want": "#longhaul:gold",
+  "count": 12,
+  "kind": "mine",
+  "lands": [
+    "badlands",
+    "desert",
+    "mountain"
+  ],
+  "pay": {
+    "attachment": "longhaul:wind_vent",
+    "emeralds": 3,
+    "xp": 50,
+    "standing": 10
+  }
+}

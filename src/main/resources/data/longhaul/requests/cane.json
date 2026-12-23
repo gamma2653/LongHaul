@@ -1,0 +1,19 @@
+{
+  "want": "minecraft:sugar_cane",
+  "count": 24,
+  "kind": "farm",
+  "lands": [
+    "coast",
+    "desert",
+    "jungle",
+    "river",
+    "savanna",
+    "swamp"
+  ],
+  "pay": {
+    "attachment": "longhaul:crafting_board",
+    "emeralds": 2,
+    "xp": 30,
+    "standing": 8
+  }
+}

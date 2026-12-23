@@ -2,6 +2,7 @@ package net.longhaul.keeper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.longhaul.camp.Lands;
 import net.longhaul.config.Keepers;
@@ -27,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 
-/** What keepers do besides deliveries: they mind things for people, and sell what their land has. */
+/** What keepers do besides deliveries: they mind things for people, sell what their land has, and some ask for things. */
 public final class KeeperBusiness {
     private KeeperBusiness() {
     }
@@ -54,6 +55,7 @@ public final class KeeperBusiness {
                 buy(player, here, request.argument(), now);
                 show(player, here, true);
             }
+            case HAND_IN -> show(player, here, true, Requests.handIn(player, here, request.argument()));
         }
     }
 
@@ -68,6 +70,11 @@ public final class KeeperBusiness {
 
     /** @param update only bring the screen up to date if it is still open */
     public static void show(ServerPlayer player, Outpost here, boolean update) {
+        show(player, here, update, null);
+    }
+
+    /** @param thanks the request that was finished just now, or null */
+    private static void show(ServerPlayer player, Outpost here, boolean update, Request thanks) {
         if (player.connection == null || !ServerPlayNetworking.canSend(player, KeeperView.TYPE)) {
             return;
         }
@@ -77,8 +84,10 @@ public final class KeeperBusiness {
         KeeperView.Mind mind = new KeeperView.Mind(minds(player, here), Minding.canGrow(here.stage()), config.jobs(), store.jobs(here.id, player.getUUID()));
         List<KeeperView.Sale> goods = goods(here).stream().map(good -> new KeeperView.Sale(lot(good), good.price(),
                 Math.max(0, good.stock() - store.bought(here.id, player.getUUID(), good.item(), day)))).toList();
+        Requests.Progress asks = Requests.progress(player, here);
         ServerPlayNetworking.send(player, new KeeperView(here.id, here.isStation() ? here.name : here.person, here.isStation() ? here.place() : here.name,
-                update, mind, new KeeperView.Shop(goods)));
+                update, mind, new KeeperView.Shop(goods),
+                new KeeperView.Asks(asks.open(), Outposts.get(player.level().getServer()).canGrow(here), asks.done(), asks.all(), Optional.ofNullable(thanks))));
     }
 
     // Minding

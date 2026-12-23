@@ -1,0 +1,11 @@
+{
+  "want": "minecraft:coal",
+  "count": 32,
+  "kind": "mine",
+  "pay": {
+    "attachment": "longhaul:pack_lantern",
+    "emeralds": 2,
+    "xp": 30,
+    "standing": 8
+  }
+}

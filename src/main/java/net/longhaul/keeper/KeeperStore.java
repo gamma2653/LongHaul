@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** What every player has left with every keeper, and bought from them today. In the Overworld, like the outposts. */
+/** What every player has left with every keeper, bought from them today, and done for them. In the Overworld, like the outposts. */
 public final class KeeperStore extends SavedData {
     /**
      * A stack that a keeper is working through, one item after another.
@@ -64,13 +64,15 @@ public final class KeeperStore extends SavedData {
      *
      * @param day    the day {@code bought} is about
      * @param bought how many lots of each good
+     * @param requests ids of the {@link Request}s that are finished
      */
-    private record Account(List<Job> jobs, long day, Map<Identifier, Integer> bought) {
-        static final Account EMPTY = new Account(List.of(), 0, Map.of());
+    private record Account(List<Job> jobs, long day, Map<Identifier, Integer> bought, List<String> requests) {
+        static final Account EMPTY = new Account(List.of(), 0, Map.of(), List.of());
         static final Codec<Account> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Job.CODEC.listOf().optionalFieldOf("jobs", List.of()).forGetter(Account::jobs),
                 Codec.LONG.optionalFieldOf("day", 0L).forGetter(Account::day),
-                Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("bought", Map.of()).forGetter(Account::bought)
+                Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("bought", Map.of()).forGetter(Account::bought),
+                Codec.STRING.listOf().optionalFieldOf("requests", List.of()).forGetter(Account::requests)
         ).apply(i, Account::new));
     }
 
@@ -98,7 +100,7 @@ public final class KeeperStore extends SavedData {
     }
 
     private void save(int outpost, UUID player, Account account) {
-        if (account.jobs.isEmpty() && account.bought.isEmpty()) {
+        if (account.jobs.isEmpty() && account.bought.isEmpty() && account.requests.isEmpty()) {
             accounts.remove(outpost + "/" + player);
         } else {
             accounts.put(outpost + "/" + player, account);
@@ -113,7 +115,7 @@ public final class KeeperStore extends SavedData {
 
     public void setJobs(int outpost, UUID player, List<Job> jobs) {
         Account old = account(outpost, player);
-        save(outpost, player, new Account(List.copyOf(jobs), old.day, old.bought));
+        save(outpost, player, new Account(List.copyOf(jobs), old.day, old.bought, old.requests));
     }
 
     void addJob(int outpost, UUID player, Minding.Plan plan, ItemStackTemplate input, long now) {
@@ -133,6 +135,18 @@ public final class KeeperStore extends SavedData {
         Account old = account(outpost, player);
         Map<Identifier, Integer> bought = new HashMap<>(old.day == day ? old.bought : Map.of());
         bought.merge(item, 1, Integer::sum);
-        save(outpost, player, new Account(old.jobs, day, Map.copyOf(bought)));
+        save(outpost, player, new Account(old.jobs, day, Map.copyOf(bought), old.requests));
+    }
+
+    /** Ids of the requests this player has finished here, oldest first. */
+    public List<String> requests(int outpost, UUID player) {
+        return account(outpost, player).requests;
+    }
+
+    void addRequest(int outpost, UUID player, String request) {
+        Account old = account(outpost, player);
+        List<String> requests = new ArrayList<>(old.requests);
+        requests.add(request);
+        save(outpost, player, new Account(old.jobs, old.day, old.bought, List.copyOf(requests)));
     }
 }

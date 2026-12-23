@@ -2,7 +2,9 @@ package net.longhaul.keeper;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.longhaul.LongHaul;
@@ -42,12 +44,18 @@ public record Growing(Identifier seed, Identifier crop, int yield, float minutes
         return Math.max(1, Math.round(minutes * 1200));
     }
 
-    public static final class Loader extends SimpleReloadListener<Map<Identifier, Growing>> {
+    /** Everything about keepers that is in data files of its own. */
+    record Loaded(Map<Identifier, Growing> growing, List<Request> requests) {
+    }
+
+    /** Also loads the {@link Requests}. */
+    public static final class Loader extends SimpleReloadListener<Loaded> {
         public static final Identifier ID = LongHaul.id("growing");
         private static final FileToIdConverter FILES = FileToIdConverter.json("growing");
+        private static final FileToIdConverter REQUESTS = FileToIdConverter.json("requests");
 
         @Override
-        protected Map<Identifier, Growing> prepare(SharedState state) {
+        protected Loaded prepare(SharedState state) {
             Map<Identifier, Growing> out = new HashMap<>();
             HaulDataLoader.read(state.resourceManager(), FILES, CODEC).forEach((file, growing) -> {
                 if (BuiltInRegistries.ITEM.containsKey(growing.seed) && BuiltInRegistries.ITEM.containsKey(growing.crop)) {
@@ -56,12 +64,23 @@ public record Growing(Identifier seed, Identifier crop, int yield, float minutes
                     LongHaul.LOGGER.error("Skipping {}: there is no {} or no {}", file, growing.seed, growing.crop);
                 }
             });
-            return Map.copyOf(out);
+            List<Request> requests = new ArrayList<>();
+            HaulDataLoader.read(state.resourceManager(), REQUESTS, Request.CODEC).forEach((file, request) -> {
+                boolean real = (request.want().tag() || BuiltInRegistries.ITEM.containsKey(request.want().id()))
+                        && request.pay().attachment().stream().allMatch(BuiltInRegistries.ITEM::containsKey);
+                if (real) {
+                    requests.add(request.withId(REQUESTS.fileToId(file).getPath()));
+                } else {
+                    LongHaul.LOGGER.error("Skipping {}: it wants or pays with an item that doesn't exist", file);
+                }
+            });
+            return new Loaded(Map.copyOf(out), List.copyOf(requests));
         }
 
         @Override
-        protected void apply(Map<Identifier, Growing> prepared, SharedState state) {
-            table = prepared;
+        protected void apply(Loaded prepared, SharedState state) {
+            table = prepared.growing;
+            Requests.set(prepared.requests);
         }
     }
 }

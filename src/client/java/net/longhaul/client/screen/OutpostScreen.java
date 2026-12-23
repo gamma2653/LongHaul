@@ -271,9 +271,13 @@ public class OutpostScreen extends Screen {
                 y = Ui.text(graphics, font, Component.translatable("screen.longhaul.delivered", Component.translatable(stop.key("title")), view.value()), x, y, inner, Ui.GOLD);
                 Ui.text(graphics, font, Component.translatable(stop.key("lesson")).withStyle(s -> s.withItalic(true)), x, y + 8, inner, Ui.TEXT);
             }
-            case AFTER -> Ui.text(graphics, font, Component.translatable(stop.key("after")), x, y, inner, Ui.TEXT);
-            case CAMP -> Ui.text(graphics, font, Component.translatable("screen.longhaul.talk.camp." + view.value()), x, y, inner, Ui.TEXT);
-            default -> Ui.text(graphics, font, Component.translatable("screen.longhaul.talk." + view.talk().name().toLowerCase(java.util.Locale.ROOT), view.value()), x, y, inner, Ui.TEXT);
+            case AFTER -> y = Ui.text(graphics, font, Component.translatable(stop.key("after")), x, y, inner, Ui.TEXT);
+            case CAMP -> y = Ui.text(graphics, font, Component.translatable("screen.longhaul.talk.camp." + view.value()), x, y, inner, Ui.TEXT);
+            default -> y = Ui.text(graphics, font, Component.translatable("screen.longhaul.talk." + view.talk().name().toLowerCase(java.util.Locale.ROOT), view.value()), x, y, inner, Ui.TEXT);
+        }
+        // An offer and a delivery fill the page. This can wait until they are dealt with.
+        if (view.asks() && view.talk() != Talk.OFFER && view.talk() != Talk.DELIVERED) {
+            Ui.text(graphics, font, Component.translatable("screen.longhaul.keeper_asks"), x, y + 8, inner, Ui.GOLD);
         }
     }
 

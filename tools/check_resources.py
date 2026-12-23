@@ -3,7 +3,7 @@
     python tools/check_resources.py
 
 Checks that every JSON file parses, every translation key in the code exists and is used, every frame, attachment and block has its
-files and name, every land can make all its names and has goods to sell, and every delivery on the road has its text, a possible load, and is harder than the one before.
+files and name, every land can make all its names and has goods to sell, every request has its text and pay, and every delivery on the road has its text, a possible load, and is harder than the one before.
 Standard library only.
 """
 import json
@@ -17,7 +17,7 @@ ASSETS = RESOURCES / "assets/longhaul"
 DATA = RESOURCES / "data/longhaul"
 
 # Keys the game builds itself, from registry names.
-IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement)\.longhaul\.|key\.category\.longhaul\.)")
+IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement|request)\.longhaul\.|key\.category\.longhaul\.)")
 # Any quoted string that looks like one of our keys. One ending in a dot is a prefix completed at run time.
 KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message|standing|rank|chapter)\.longhaul(?:\.[a-z_]*)*)"')
 
@@ -76,7 +76,7 @@ def main():
             problems.append(f"{block} has no block state file")
         if f"block.longhaul.{block}" not in lang:
             problems.append(f"{block} has no name in en_us.json")
-    return problems + check_lands() + check_growing() + check_road(lang) + check_translate(lang)
+    return problems + check_lands() + check_growing() + check_requests(lang) + check_road(lang) + check_translate(lang)
 
 
 def check_translate(lang):
@@ -117,6 +117,24 @@ def check_lands():
 def check_growing():
     seeds = [json.loads(p.read_text(encoding="utf-8"))["seed"] for p in sorted((DATA / "growing").glob("*.json"))]
     return [f"More than one file says how to grow {seed}" for seed in sorted(set(seeds)) if seeds.count(seed) > 1]
+
+
+def check_requests(lang):
+    problems = []
+    lands = {p.stem for p in (DATA / "lands").glob("*.json")}
+    attachments = {json.loads(p.read_text(encoding="utf-8"))["item"] for p in (DATA / "attachments").glob("*.json")}
+    requests = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "requests").glob("*.json"))}
+    for name, request in requests.items():
+        # An item has a name of its own, a tag doesn't.
+        needed = ["ask", "thanks"] + (["want"] if request["want"].startswith("#") else [])
+        problems += [f"No translation for request.longhaul.{name}.{part}" for part in needed if f"request.longhaul.{name}.{part}" not in lang]
+        problems += [f"Request {name}: there is no land called {land}" for land in request.get("lands", []) if land not in lands]
+        if request["pay"].get("attachment") not in attachments:
+            problems.append(f"Request {name}: has to pay with an attachment, if only for when the camp can't grow any more")
+    problems += [f"Unused translation {key}" for key in sorted(lang) if key.startswith("request.longhaul.") and key.split(".")[2] not in requests]
+    problems += [f"Fewer than three requests to {kind} for" for kind in ("mine", "farm", "hunt")
+                 if sum(r["kind"] == kind for r in requests.values()) < 3]
+    return problems
 
 
 def check_road(lang):

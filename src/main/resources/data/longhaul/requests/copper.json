@@ -1,0 +1,12 @@
+{
+  "want": "#longhaul:copper",
+  "count": 32,
+  "kind": "mine",
+  "stage": 1,
+  "pay": {
+    "attachment": "longhaul:pack_furnace",
+    "emeralds": 2,
+    "xp": 40,
+    "standing": 8
+  }
+}
