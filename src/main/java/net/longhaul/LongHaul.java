@@ -9,12 +9,14 @@ import net.longhaul.camp.Meals;
 import net.longhaul.camp.SafeCamps;
 import net.longhaul.data.HaulDataLoader;
 import net.longhaul.data.Settings;
+import net.longhaul.item.AttachmentSystem;
 import net.longhaul.item.ModItems;
 import net.longhaul.map.MapSystem;
 import net.longhaul.menu.ModMenus;
 import net.longhaul.net.ModNetworking;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackSystem;
+import net.longhaul.pack.Rain;
 import net.longhaul.road.Journey;
 import net.longhaul.road.OutpostSystem;
 import net.longhaul.works.ModBlocks;
@@ -57,5 +59,7 @@ public class LongHaul implements ModInitializer {
         Territories.init();
         Thanks.init();
         Ziplines.init();
+        AttachmentSystem.init();
+        Rain.init();
     }
 }

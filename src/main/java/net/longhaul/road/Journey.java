@@ -123,6 +123,6 @@ public record Journey(List<Integer> done, Optional<Haul> story, Optional<Haul> o
             return frame;
         }
         LongHaulConfig.Rank r = config.ranks().get(rank - 1);
-        return new FrameStats(frame.height(), frame.rating() * (1 + r.rating()), Math.min(1, frame.stability() + r.stability()), frame.autoSteady());
+        return new FrameStats(frame.height(), frame.rating() * (1 + r.rating()), Math.min(1, frame.stability() + r.stability()), frame.autoSteady(), frame.attachments());
     }
 }

@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.longhaul.item.ModItems;
+import net.longhaul.item.PackFurnace;
 import net.longhaul.road.Parcel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -60,7 +62,7 @@ public final class WeightTable {
         return cache.computeIfAbsent(stack.getItem(), item -> resolve(stack));
     }
 
-    /** The weight of the whole stack, including the contents of shulker boxes and bundles. */
+    /** The weight of the whole stack, including the contents of shulker boxes and bundles, and what is fitted to a frame. */
     public float weigh(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
@@ -78,7 +80,18 @@ public final class WeightTable {
         if (bundle != null) {
             each += (float) bundle.itemCopies().mapToDouble(this::weigh).sum();
         }
+        each += fitted(stack);
+        PackFurnace.State furnace = stack.get(ModItems.FURNACE);
+        if (furnace != null) {
+            each += (float) furnace.items().nonEmptyItemCopyStream().mapToDouble(this::weigh).sum();
+        }
         return each * stack.getCount();
+    }
+
+    /** The weight of what is fitted to a frame, without the frame. */
+    public float fitted(ItemStack frame) {
+        ItemContainerContents attachments = frame.get(ModItems.FITTED);
+        return attachments == null ? 0 : (float) attachments.nonEmptyItemCopyStream().mapToDouble(this::weigh).sum();
     }
 
     private float resolve(ItemStack stack) {

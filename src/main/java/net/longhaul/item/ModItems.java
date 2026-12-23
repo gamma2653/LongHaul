@@ -20,9 +20,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 
-/** Pack frames, whose stats are data (see {@code data/longhaul/frames}), parcels and road tools. */
+/** Pack frames and attachments, whose stats are data (see {@code data/longhaul/frames} and {@code attachments}), parcels and road tools. */
 public final class ModItems {
     /** Seconds of power left in a frame. */
     public static final DataComponentType<Integer> CHARGE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("charge"),
@@ -33,6 +34,23 @@ public final class ModItems {
     public static final Item REINFORCED_FRAME = frame("reinforced_frame");
     public static final Item REDSTONE_FRAME = frame("redstone_frame");
     public static final List<Item> FRAMES = List.of(SACK, WOODEN_FRAME, REINFORCED_FRAME, REDSTONE_FRAME);
+
+    /** What is fitted to a frame, by slot. See {@link Attachments}. */
+    public static final DataComponentType<ItemContainerContents> FITTED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("attachments"),
+            DataComponentType.<ItemContainerContents>builder().persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build());
+    /** What is in a {@link #PACK_FURNACE} and how far along it is. */
+    public static final DataComponentType<PackFurnace.State> FURNACE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("furnace"),
+            DataComponentType.<PackFurnace.State>builder().persistent(PackFurnace.State.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistriesTrusted(PackFurnace.State.CODEC)).build());
+
+    public static final Item PACK_LANTERN = attachment("pack_lantern");
+    public static final Item RAIN_COVER = attachment("rain_cover");
+    public static final Item SIDE_POUCH = attachment("side_pouch");
+    public static final Item SPRING = attachment("spring");
+    public static final Item WIND_VENT = attachment("wind_vent");
+    public static final Item CRAFTING_BOARD = attachment("crafting_board");
+    public static final Item PACK_FURNACE = attachment("pack_furnace");
+    public static final List<Item> ATTACHMENTS = List.of(PACK_LANTERN, RAIN_COVER, SIDE_POUCH, SPRING, WIND_VENT, CRAFTING_BOARD, PACK_FURNACE);
 
     /** What makes a {@link #PARCEL} somebody's cargo. */
     public static final DataComponentType<Parcel> PARCEL_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("parcel"),
@@ -74,6 +92,10 @@ public final class ModItems {
         return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
     }
 
+    private static Item attachment(String name) {
+        return item(name, Item::new, new Item.Properties().stacksTo(1));
+    }
+
     private static Item frame(String name) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, LongHaul.id(name));
         return Registry.register(BuiltInRegistries.ITEM, key,
@@ -88,6 +110,7 @@ public final class ModItems {
                     FRAMES.forEach(output::accept);
                     TOOLS.forEach(output::accept);
                     CAMP.forEach(output::accept);
+                    ATTACHMENTS.forEach(output::accept);
                 })
                 .build());
     }

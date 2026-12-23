@@ -35,6 +35,10 @@
     {
       "item": "minecraft:emerald",
       "count": 5
+    },
+    {
+      "item": "longhaul:crafting_board",
+      "count": 1
     }
   ],
   "bonus": [

@@ -41,6 +41,10 @@
     {
       "item": "minecraft:jukebox",
       "count": 1
+    },
+    {
+      "item": "longhaul:spring",
+      "count": 1
     }
   ],
   "bonus": [

@@ -10,7 +10,8 @@
     "MobMixin",
     "MonsterMixin",
     "NaturalSpawnerMixin",
-    "PlayerMixin"
+    "PlayerMixin",
+    "ShapedRecipeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

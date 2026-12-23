@@ -2,6 +2,7 @@ package net.longhaul.pack;
 
 import net.longhaul.data.FrameStats;
 import net.longhaul.data.Settings;
+import net.longhaul.item.Attachments;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +29,7 @@ public final class PackSlots {
             return PackLoad.SLOT_COUNT;
         }
         FrameStats frame = settings.frame(player.getItemBySlot(EquipmentSlot.CHEST));
-        return Math.min(frame.height(), PackLoad.SLOT_COUNT);
+        return Math.min(frame.height() + Attachments.stats(player).extraHeight(), PackLoad.SLOT_COUNT);
     }
 
     /** False only for main slots above the frame's height. */

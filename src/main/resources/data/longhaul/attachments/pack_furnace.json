@@ -1,0 +1,7 @@
+{
+  "item": "longhaul:pack_furnace",
+  "stats": {
+    "weight": 8,
+    "smelt_ticks": 200
+  }
+}

@@ -1,6 +1,8 @@
 package net.longhaul.menu;
 
 import net.longhaul.LongHaul;
+import net.longhaul.item.Attachments;
+import net.longhaul.item.PackFurnace;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -24,6 +26,20 @@ public final class ModMenus {
         if (player.isAlive() && !player.isSpectator()) {
             player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PackMenu(id, inventory),
                     Component.translatable("container.longhaul.pack")));
+        }
+    }
+
+    public static void openCrafting(ServerPlayer player) {
+        if (player.isAlive() && !player.isSpectator() && Attachments.stats(player).crafting()) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BoardMenu(id, inventory), Component.translatable("container.longhaul.crafting_board")));
+        }
+    }
+
+    public static void openFurnace(ServerPlayer player) {
+        // Looked up when the menu is made: closing the last one can still change what is in it.
+        if (player.isAlive() && !player.isSpectator() && Attachments.stats(player).smeltTicks() > 0) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PackFurnaceMenu(id, inventory, PackFurnace.of(player)),
+                    Component.translatable("container.longhaul.pack_furnace")));
         }
     }
 }
