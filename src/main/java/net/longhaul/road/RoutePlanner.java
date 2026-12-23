@@ -6,18 +6,20 @@ import java.util.Collection;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.function.BiPredicate;
+import net.longhaul.config.BoatsConfig;
 import net.minecraft.core.BlockPos;
 
 /**
- * Finds the easiest walk over the terrain, and uses it to choose where deliveries go.
+ * Finds the easiest way over the terrain, and uses it to choose where deliveries go.
  *
  * <p>Works on a grid of {@value #STEP} blocks. Each step costs its length, more for climbing, more still for steep
- * climbing, a little for going down, and more for water. The search spreads out from the start, so it knows the cheapest
- * way to everywhere in reach, and a destination can be picked by how hard its best route really is.
+ * climbing, and a little for going down. Water near land is easier than walking, because there it's calm enough for a
+ * loaded boat, and it gets harder further out. Getting into and out of the boat costs something too. The search spreads
+ * out from the start, so it knows the cheapest way to everywhere in reach, and a destination can be picked by how hard
+ * its best route really is.
  */
 public final class RoutePlanner {
     public static final int STEP = 16;
-    private static final float WATER = 2.5F;
     private static final int MAX_CELLS = 120_000;
     private static final int MAX_POINTS = 96;
     private static final float CAMP_BONUS = 0.35F;
@@ -49,6 +51,9 @@ public final class RoutePlanner {
         float length;
         float climb;
         float steepest;
+        float water;
+        /** What a block of this ground costs next to walking, or 0 while not worked out. */
+        float ease;
         boolean settled;
         /** The easiest way here that uses one tool, and what it crosses. */
         float toolCost = Float.MAX_VALUE;
@@ -63,6 +68,11 @@ public final class RoutePlanner {
         float grade() {
             return length == 0 ? 0 : climb / length;
         }
+
+        /** How much of the way here is by water. */
+        float share() {
+            return length == 0 ? 0 : water / length;
+        }
     }
 
     private record Entry(Cell cell, float priority) {
@@ -75,24 +85,74 @@ public final class RoutePlanner {
     private final Ground ground;
     private final BiPredicate<Integer, Integer> allowed;
     private final BlockPos start;
+    private final BoatsConfig boats;
     private final Long2ObjectOpenHashMap<Cell> cells = new Long2ObjectOpenHashMap<>();
 
-    private RoutePlanner(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start) {
+    private RoutePlanner(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start, BoatsConfig boats) {
         this.ground = ground;
         this.allowed = allowed;
         this.start = start;
+        this.boats = boats;
     }
 
-    /** What one step costs. {@code rise} is negative going down. */
-    static float stepCost(float length, float rise, boolean water) {
+    /** What one step costs on foot. {@code rise} is negative going down. */
+    static float stepCost(float length, float rise) {
         float grade = Math.abs(rise) / length;
         float slope = rise > 0 ? 1 + 4 * grade + 4 * grade * grade : 1 + grade + 2 * grade * grade;
-        return length * slope * (water ? WATER : 1);
+        return length * slope;
+    }
+
+    /** What a block of this ground costs next to walking on the flat: 1 on land, and by the distance to land on water. */
+    private float ease(Cell cell) {
+        if (cell.ease == 0) {
+            cell.ease = cell.ground.water ? waterCost(shore(cell), boats) : 1;
+        }
+        return cell.ease;
+    }
+
+    /** @param shore cells to the nearest land, 1 for water right beside it */
+    static float waterCost(int shore, BoatsConfig boats) {
+        BoatsConfig.Crossing c = boats.crossing();
+        int far = reach(boats);
+        float out = far <= 1 ? 0 : Math.clamp((shore - 1F) / (far - 1), 0F, 1F);
+        return c.calmCost() + (c.openCost() - c.calmCost()) * out;
+    }
+
+    /** Cells from land at which water is as open as it gets. */
+    private static int reach(BoatsConfig boats) {
+        return Math.ceilDiv(boats.sea().farShore(), STEP);
+    }
+
+    private int shore(Cell cell) {
+        int far = reach(boats);
+        for (int ring = 1; ring < far; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    Cell near = Math.max(Math.abs(dx), Math.abs(dz)) == ring ? cell(cell.cx + dx, cell.cz + dz) : null;
+                    if (near != null && !near.ground.water) {
+                        return ring;
+                    }
+                }
+            }
+        }
+        return far;
+    }
+
+    /** Getting into the boat, or out of it. */
+    private float portage(Cell from, Cell to) {
+        return from.ground.water == to.ground.water ? 0 : boats.crossing().portageCost();
+    }
+
+    /** 0 for a leg that is partly by boat, up to {@code share_weight} for one that is all on foot or all afloat. */
+    static float shareScore(float share, BoatsConfig.Crossing c) {
+        float off = share < c.minShare() ? 1 - share / c.minShare()
+                : share > c.maxShare() ? (share - c.maxShare()) / (1 - c.maxShare()) : 0;
+        return c.shareWeight() * off;
     }
 
     public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start,
                                float minEffort, float target, float grade, Collection<BlockPos> visited) {
-        return choose(ground, allowed, start, minEffort, target, grade, visited, List.of());
+        return choose(ground, allowed, start, minEffort, target, grade, visited, List.of(), null, BoatsConfig.DEFAULT);
     }
 
     /** How hard a delivery will be aimed at being. */
@@ -100,8 +160,17 @@ public final class RoutePlanner {
         return Math.max(target, minEffort * 1.05F);
     }
 
+    /** The same with the usual costs for water. */
+    public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start, float minEffort, float target, float grade,
+                               Collection<BlockPos> visited, Collection<BlockPos> camps, Crossings.Kind crossing) {
+        return choose(ground, allowed, start, minEffort, target, grade, visited, camps, crossing, BoatsConfig.DEFAULT);
+    }
+
     /**
      * Picks the destination for a delivery.
+     *
+     * <p>With a crossing, looks for a way that a road tool would make much shorter. The route is still the one without the
+     * tool, and {@link Route#works} says where the tool goes. It's empty if there is no such place in reach.
      *
      * @param minEffort the route must be at least this hard
      * @param target    how hard it should be
@@ -109,22 +178,13 @@ public final class RoutePlanner {
      * @param visited   places to keep away from, so the road leads somewhere new
      * @param camps     places where there will be a camp anyway. One of these is taken if it's about as good, and
      *                  otherwise somewhere well away from all of them
-     */
-    public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start,
-                               float minEffort, float target, float grade, Collection<BlockPos> visited, Collection<BlockPos> camps) {
-        return choose(ground, allowed, start, minEffort, target, grade, visited, camps, null);
-    }
-
-    /**
-     * The same, but looks for a walk that a road tool would make much shorter. The route is still the one on foot, and
-     * {@link Route#works} says where the tool goes. It's empty if there is no such place in reach.
-     *
-     * @param crossing what should lie across the straight way, or null
+     * @param crossing  what should lie across the straight way, or null
+     * @param boats     what water costs, and how much of it to look for
      */
     public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start, float minEffort, float target, float grade,
-                               Collection<BlockPos> visited, Collection<BlockPos> camps, Crossings.Kind crossing) {
+                               Collection<BlockPos> visited, Collection<BlockPos> camps, Crossings.Kind crossing, BoatsConfig boats) {
         float aim = aim(minEffort, target);
-        RoutePlanner planner = new RoutePlanner(ground, allowed, start);
+        RoutePlanner planner = new RoutePlanner(ground, allowed, start, boats);
         planner.search(null, aim * 1.15F);
         if (crossing != null) {
             planner.searchWithTool(crossing, Math.max(minEffort, aim * 0.9F));
@@ -180,7 +240,7 @@ public final class RoutePlanner {
     }
 
     /**
-     * After the search on foot, finds the easiest ways that use a tool once. Once, because that's what a keeper hands over.
+     * After the search without tools, finds the easiest ways that use a tool once. Once, because that's what a keeper hands over.
      *
      * @param nearest the least effort a destination takes
      */
@@ -240,7 +300,7 @@ public final class RoutePlanner {
                         continue;
                     }
                     float length = dx != 0 && dz != 0 ? STEP * 1.41421356F : STEP;
-                    float cost = cell.toolCost + stepCost(length, next.ground.height - cell.ground.height, next.ground.water);
+                    float cost = cell.toolCost + stepCost(length, next.ground.height - cell.ground.height) * ease(next) + portage(cell, next);
                     if (cost < next.toolCost && cost < next.cost) {
                         next.toolCost = cost;
                         next.tool = cell.tool;
@@ -270,6 +330,7 @@ public final class RoutePlanner {
 
     private float score(Cell cell, float aim, float grade, Collection<BlockPos> visited) {
         float score = Math.abs(cell.cost / aim - 1) + 2 * Math.max(0, grade - cell.grade()) + (cell.ground.water ? 100 : 0);
+        score += shareScore(cell.share(), boats.crossing());
         float spread = aim * 0.6F;
         for (BlockPos other : visited) {
             float distance = (float) Math.hypot(x(cell) - other.getX(), z(cell) - other.getZ());
@@ -282,9 +343,13 @@ public final class RoutePlanner {
         return (long) cx << 32 | cz & 0xFFFFFFFFL;
     }
 
-    /** The easiest route to a known place, or null if there is none within reach. */
     public static Route between(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start, BlockPos end) {
-        RoutePlanner planner = new RoutePlanner(ground, allowed, start);
+        return between(ground, allowed, start, end, BoatsConfig.DEFAULT);
+    }
+
+    /** The easiest route to a known place, or null if there is none within reach. */
+    public static Route between(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start, BlockPos end, BoatsConfig boats) {
+        RoutePlanner planner = new RoutePlanner(ground, allowed, start, boats);
         Cell goal = planner.search(end, Float.MAX_VALUE);
         return goal == null ? null : planner.trace(goal);
     }
@@ -343,15 +408,16 @@ public final class RoutePlanner {
                     }
                     float length = dx != 0 && dz != 0 ? STEP * 1.41421356F : STEP;
                     float rise = next.ground.height - cell.ground.height;
-                    float cost = cell.cost + stepCost(length, rise, next.ground.water);
+                    float cost = cell.cost + stepCost(length, rise) * ease(next) + portage(cell, next);
                     if (cost < next.cost) {
                         next.cost = cost;
                         next.from = cell;
                         next.length = cell.length + length;
+                        next.water = cell.water + (next.ground.water ? length : 0);
                         next.climb = cell.climb + Math.max(0, rise);
                         next.steepest = Math.max(cell.steepest, rise / length);
-                        // A step never costs less than its length, so the straight line is a safe estimate.
-                        float left = goal == null ? 0 : (float) Math.hypot(next.cx - gx, next.cz - gz) * STEP;
+                        // No step costs less than the easiest water, so the straight line at that price is a safe estimate.
+                        float left = goal == null ? 0 : (float) Math.hypot(next.cx - gx, next.cz - gz) * STEP * boats.crossing().cheapest();
                         open.add(new Entry(next, cost + left));
                     }
                 }
@@ -372,6 +438,7 @@ public final class RoutePlanner {
                 thinned.add(path.get(Math.round(i * (path.size() - 1) / (MAX_POINTS - 1F))));
             }
         }
-        return new Route(List.copyOf(thinned), Math.round(end.length), Math.round(end.climb), Math.round(end.steepest * 100), (int) Math.ceil(end.cost));
+        return new Route(List.copyOf(thinned), Math.round(end.length), Math.round(end.climb), Math.round(end.steepest * 100), (int) Math.ceil(end.cost), List.of(),
+                Math.round(end.water));
     }
 }

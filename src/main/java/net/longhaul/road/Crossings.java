@@ -30,6 +30,8 @@ public final class Crossings {
     /** More than this between two samples is a wall, not a slope. */
     private static final int WALL = 4;
     private static final int LEAST_DROP = 4;
+    /** What water costs next to walking. The little there is around a crossing isn't worth getting a boat out for. */
+    private static final float SWIM = 2.5F;
 
     /** What lies across the way. */
     public enum Kind implements StringRepresentable {
@@ -131,7 +133,7 @@ public final class Crossings {
             }
             for (int i = from; i < to; i += step) {
                 int next = Math.min(to, i + step);
-                cost += RoutePlanner.stepCost((next - i) * spacing, height(next) - height(i), water(next));
+                cost += RoutePlanner.stepCost((next - i) * spacing, height(next) - height(i)) * (water(next) ? SWIM : 1);
             }
             return cost;
         }

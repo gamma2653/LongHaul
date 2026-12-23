@@ -54,9 +54,9 @@ class RoutePlannerTest {
     }
 
     @Test
-    void walksAroundALakeButCrossesARiver() {
-        Ground lake = (x, z) -> new Sample(63, Math.hypot(x - 160, z) < 80);
-        assertTrue(between(lake, new BlockPos(320, 63, 0)).path().stream().noneMatch(p -> Math.hypot(p.getX() - 160, p.getZ()) < 80));
+    void crossesALongLakeAndARiver() {
+        Ground lake = (x, z) -> new Sample(63, x > 128 && x < 192 && Math.abs(z) < 600);
+        assertEquals(320, between(lake, new BlockPos(320, 63, 0)).distance());
         Ground river = (x, z) -> new Sample(63, x > 150 && x < 170);
         assertNotNull(between(river, new BlockPos(320, 63, 0)));
     }
