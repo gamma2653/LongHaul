@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.longhaul.LongHaul;
+import net.longhaul.camp.Land;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.road.OrderTemplate;
 import net.longhaul.road.Stop;
@@ -22,7 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** Loads {@code data/<namespace>/weights/*.json} frames, road and orders the same way, plus the config file. */
+/** Loads {@code data/<namespace>/weights/*.json} frames, road, orders and lands the same way, plus the config file. */
 public final class HaulDataLoader extends SimpleReloadListener<Settings> {
     public static final Identifier ID = LongHaul.id("haul_data");
 
@@ -30,6 +31,8 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
     private static final FileToIdConverter FRAMES = FileToIdConverter.json("frames");
     private static final FileToIdConverter ROAD = FileToIdConverter.json("road");
     private static final FileToIdConverter ORDERS = FileToIdConverter.json("orders");
+
+    private static final FileToIdConverter LANDS = FileToIdConverter.json("lands");
 
     private record WeightFile(int priority, Optional<Float> defaultWeight, List<WeightTable.Rule> rules) {
         static final Codec<WeightFile> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -63,8 +66,15 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
                 .sorted(Comparator.comparingInt(Stop::order))
                 .toList();
 
+        Map<Identifier, Land> landFiles = read(manager, LANDS, Land.CODEC);
+        Land base = landFiles.get(LANDS.idToFile(LongHaul.id(Land.DEFAULT)));
+        List<Land> lands = landFiles.entrySet().stream()
+                .map(e -> e.getValue().complete(LANDS.fileToId(e.getKey()).getPath(), base))
+                .sorted(Comparator.comparingInt(Land::priority).reversed())
+                .toList();
+
         return new Settings(LongHaulConfig.load(), new WeightTable(fallback, rules), Map.copyOf(frames),
-                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()));
+                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()), lands);
     }
 
     @Override

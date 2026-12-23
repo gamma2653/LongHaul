@@ -1,0 +1,33 @@
+{
+  "priority": -100,
+  "look": {
+    "cloth": "canvas",
+    "wood": "oak",
+    "shelters": ["tent", "lean_to"],
+    "paths": ["minecraft:dirt_path", "minecraft:dirt_path", "minecraft:gravel"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:hay_block", "minecraft:composter", "minecraft:pumpkin", "minecraft:barrel"],
+    "trades": ["minecraft:cartographer", "minecraft:farmer", "minecraft:fletcher", "minecraft:mason"]
+  },
+  "patterns": {
+    "region": ["The {mood} {ground}", "{stem}{field}", "{stem} {ground}", "The {ground} of {keepsake}", "{person}'s {ground}", "{mood}{field}"],
+    "camp": ["{stem}{camp_end}", "{stem} {halt}", "{person}'s {halt}", "{mood} {halt}", "{thing} {halt}"],
+    "village": ["{stem}{town_end}", "{stem}{town_end}", "{mood}{town_end}", "{stem} {town}"],
+    "person": ["{start}{end}", "{start}{end}", "{start}{middle}{end}"]
+  },
+  "words": {
+    "mood": ["Long", "Slow", "Broad", "Still", "Early", "Late", "Low", "Quiet", "Even", "Fallow", "Patient", "Fair"],
+    "stem": ["Barley", "Lark", "Harrow", "Clover", "Mill", "Hare", "Wain", "Tansy", "Ox", "Linden", "Thistle", "Corn", "Plover", "Apple", "Drover", "Meadow"],
+    "ground": ["Acres", "Levels", "Commons", "Leas", "Fields", "Downs", "Reaches", "Marches"],
+    "field": ["field", "lea", "mead", "sward", "down"],
+    "keepsake": ["Bread", "Larks", "Patience", "Wheels", "Bells", "Straw", "Morning"],
+    "thing": ["Kettle", "Lantern", "Bootlace", "Wagon", "Millstone", "Bellrope", "Haycart", "Milestone"],
+    "halt": ["Rest", "Halt", "Fire", "Camp", "Stop", "Stand", "Lodging"],
+    "camp_end": ["hearth", "stead", "cot", "fold", "croft"],
+    "town": ["Green", "Cross", "Market", "Common"],
+    "town_end": ["ton", "ham", "stead", "worth", "wick", "field", "bury"],
+    "start": ["Al", "Be", "Cor", "Da", "El", "Fen", "Gar", "Ha", "Is", "Jo", "Ke", "Lin", "Mar", "Ned", "Or", "Pel", "Ros", "Sel", "Tam", "Wen"],
+    "middle": ["be", "da", "la", "ri", "mi", "ne"],
+    "end": ["da", "ric", "wyn", "la", "by", "mund", "a", "eth", "ley", "ra", "don", "ny", "vin", "ce"]
+  }
+}

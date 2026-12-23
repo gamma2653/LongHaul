@@ -18,6 +18,7 @@ final class Ui {
     static final int DIM = 0xFFA89E8C;
     static final int GOLD = 0xFFE8B64C;
     static final int GOOD = 0xFF8FCB5A;
+    static final int WARN = 0xFFF0924A;
     static final int BAD = 0xFFE0705A;
     private static final int LINE = 10;
 

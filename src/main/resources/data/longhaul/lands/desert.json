@@ -1,0 +1,31 @@
+{
+  "priority": 20,
+  "biomes": ["minecraft:desert"],
+  "look": {
+    "cloth": "red_canvas",
+    "wood": "acacia",
+    "shelters": ["tent", "lean_to", "tent"],
+    "paths": ["minecraft:sandstone", "minecraft:smooth_sandstone", "minecraft:sand"],
+    "fill": "minecraft:sandstone",
+    "extras": ["minecraft:red_wool", "minecraft:terracotta", "minecraft:water_cauldron", "minecraft:hay_block"],
+    "trades": ["minecraft:mason", "minecraft:cleric", "minecraft:cartographer", "minecraft:librarian"]
+  },
+  "words": {
+    "mood": ["Dry", "Golden", "Thirsty", "Burning", "Shifting", "Bleached", "Nameless", "Noon"],
+    "stem": ["Dune", "Scorpion", "Salt", "Date", "Amber", "Husk", "Jackal", "Sun", "Mirage", "Sand"],
+    "ground": ["Sands", "Dunes", "Expanse", "Thirst", "Flats", "Sea"],
+    "field": ["dune", "salt", "sand", "husk"],
+    "keepsake": ["Glass", "Wells", "Noon", "Mirages", "Dust", "Camels"],
+    "thing": ["Waterskin", "Camel", "Well", "Sundial", "Saddle", "Awning"],
+    "halt": ["Well", "Shade", "Rest", "Oasis", "Tents", "Water"],
+    "camp_end": ["well", "shade", "spring"],
+    "town": ["Oasis", "Wells", "Bazaar"],
+    "town_end": ["mar", "ara", "ket", "hesh", "isa"],
+    "start": ["Am", "Az", "Da", "Fa", "Ha", "Is", "Ja", "Ka", "La", "Na", "Om", "Ra", "Sa", "Ta", "Ya", "Za"],
+    "middle": ["mi", "ri", "ha", "sha"],
+    "end": ["ra", "id", "im", "ira", "een", "ar", "il", "ya", "fa", "ham"]
+  },
+  "patterns": {
+    "village": ["{start}{town_end}", "{stem} {town}", "{start}{middle}{town_end}"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "longhaul:canvas",
+    "S": "minecraft:string",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "CCC",
+    "SWS"
+  ],
+  "result": {
+    "id": "longhaul:bedroll",
+    "count": 1
+  }
+}

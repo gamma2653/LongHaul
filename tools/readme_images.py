@@ -7,7 +7,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "build/run/readmeScreenshots/screenshots"
 IMAGES = ROOT / "docs/images"
-WIDTHS = {"bridge": 1600, "zipline": 1200, "ladder": 1200, "stumble": 1200, "camp": 1200, "offer": 854, "pack": 854}
+WIDTHS = {"bridge": 1600, "zipline": 1200, "ladder": 1200, "stumble": 1200, "camp": 1200, "offer": 854, "map": 854, "pack": 854}
 
 IMAGES.mkdir(parents=True, exist_ok=True)
 for name, width in WIDTHS.items():

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 /** Pack frames, whose stats are data (see {@code data/longhaul/frames}), parcels and road tools. */
 public final class ModItems {
@@ -48,13 +49,24 @@ public final class ModItems {
     public static final Item ROPE_LADDER = item("rope_ladder", RopeLadderItem::new, blockItem());
     public static final Item BRIDGE_KIT = item("bridge_kit", BridgeKitItem::new, new Item.Properties());
     public static final Item ZIPLINE_ANCHOR = item("zipline_anchor", properties -> new BlockItem(ModBlocks.ZIPLINE_ANCHOR, properties), blockItem());
-    public static final List<Item> TOOLS = List.of(ROAD_PAVER, ROAD, ROPE_LADDER, BRIDGE_KIT, ZIPLINE_ANCHOR);
+    public static final Item CAIRN = block("cairn", ModBlocks.CAIRN);
+    public static final List<Item> TOOLS = List.of(ROAD_PAVER, ROAD, ROPE_LADDER, BRIDGE_KIT, ZIPLINE_ANCHOR, CAIRN);
+
+    public static final Item BEDROLL = item("bedroll", properties -> new BlockItem(ModBlocks.BEDROLL, properties), blockItem().stacksTo(1));
+    public static final List<Item> CAMP = List.of(BEDROLL, block("crate", ModBlocks.CRATE),
+            block("canvas", ModBlocks.CANVAS), block("canvas_stairs", ModBlocks.CANVAS_STAIRS), block("canvas_slab", ModBlocks.CANVAS_SLAB),
+            block("red_canvas", ModBlocks.RED_CANVAS), block("red_canvas_stairs", ModBlocks.RED_CANVAS_STAIRS), block("red_canvas_slab", ModBlocks.RED_CANVAS_SLAB),
+            block("blue_canvas", ModBlocks.BLUE_CANVAS), block("blue_canvas_stairs", ModBlocks.BLUE_CANVAS_STAIRS), block("blue_canvas_slab", ModBlocks.BLUE_CANVAS_SLAB));
 
     private ModItems() {
     }
 
     private static Item.Properties blockItem() {
         return new Item.Properties().useBlockDescriptionPrefix();
+    }
+
+    private static Item block(String name, Block block) {
+        return item(name, properties -> new BlockItem(block, properties), blockItem());
     }
 
     private static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
@@ -75,6 +87,7 @@ public final class ModItems {
                 .displayItems((parameters, output) -> {
                     FRAMES.forEach(output::accept);
                     TOOLS.forEach(output::accept);
+                    CAMP.forEach(output::accept);
                 })
                 .build());
     }

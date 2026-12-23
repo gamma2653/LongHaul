@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.LongHaul;
 import net.longhaul.client.screen.JournalScreen;
+import net.longhaul.client.screen.MapScreen;
 import net.longhaul.net.LeanPayload;
 import net.longhaul.net.OpenPackPayload;
 import net.longhaul.net.OutpostActionPayload;
@@ -30,6 +31,7 @@ public final class PackKeys {
     public static final KeyMapping LEAN_RIGHT = key("lean_right", InputConstants.KEY_E);
     public static final KeyMapping OPEN_PACK = key("open_pack", InputConstants.KEY_B);
     public static final KeyMapping JOURNAL = key("journal", InputConstants.KEY_J);
+    public static final KeyMapping MAP = key("map", InputConstants.KEY_M);
     public static final KeyMapping THANK = key("thank", InputConstants.KEY_G);
 
     private static int sentLean;
@@ -80,6 +82,9 @@ public final class PackKeys {
 
         while (JOURNAL.consumeClick()) {
             client.gui.setScreen(new JournalScreen());
+        }
+        while (MAP.consumeClick()) {
+            client.gui.setScreen(new MapScreen());
         }
         while (THANK.consumeClick()) {
             ClientPlayNetworking.send(new OutpostActionPayload(-1, OutpostActionPayload.Action.THANK, 0));

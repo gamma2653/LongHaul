@@ -1,0 +1,24 @@
+{
+  "priority": 20,
+  "biomes": ["minecraft:dark_forest", "minecraft:pale_garden"],
+  "look": {
+    "cloth": "red_canvas",
+    "wood": "dark_oak",
+    "shelters": ["hut", "lean_to"],
+    "paths": ["minecraft:gravel", "minecraft:dirt_path"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:dark_oak_log", "minecraft:red_mushroom_block", "minecraft:brown_mushroom_block", "minecraft:carved_pumpkin"],
+    "trades": ["minecraft:cleric", "minecraft:librarian", "minecraft:fletcher"]
+  },
+  "words": {
+    "mood": ["Dark", "Lidded", "Moonless", "Heavy", "Sunken", "Watchful", "Old", "Pale", "Silent"],
+    "stem": ["Gloam", "Raven", "Yew", "Murk", "Moth", "Toadstool", "Night", "Hollow", "Crook", "Shade"],
+    "ground": ["Woods", "Boughs", "Eaves", "Shadows", "Roots"],
+    "field": ["murk", "wood", "shade", "gloom"],
+    "keepsake": ["Lamps", "Sleepers", "Moths", "Shadows"],
+    "thing": ["Lamp", "Candle", "Crow", "Mask", "Bone"],
+    "halt": ["Watch", "Lamp", "Refuge", "Fire", "Door"],
+    "camp_end": ["lamp", "ward", "watch", "hollow"],
+    "town_end": ["murk", "wood", "shade", "wick"]
+  }
+}

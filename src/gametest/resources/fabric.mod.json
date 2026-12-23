@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "name": "Long Haul tests",
   "environment": "*",
+  "mixins": ["longhaul-test.mixins.json"],
   "entrypoints": {
     "fabric-gametest": ["net.longhaul.test.LongHaulGameTest",
       "net.longhaul.test.RoadGameTest"],

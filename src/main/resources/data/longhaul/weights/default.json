@@ -43,6 +43,12 @@
     { "match": "#minecraft:wooden_stairs", "weight": 0.3 },
     { "match": "#minecraft:boats", "weight": 5 },
 
+    { "match": "longhaul:bedroll", "weight": 1.5 },
+    { "match": "longhaul:crate", "weight": 1 },
+    { "match": "longhaul:cairn", "weight": 3 },
+    { "match": "longhaul:canvas", "weight": 0.1 },
+    { "match": "longhaul:red_canvas", "weight": 0.1 },
+    { "match": "longhaul:blue_canvas", "weight": 0.1 },
     { "match": "#minecraft:wool", "weight": 0.1 },
     { "match": "#minecraft:wool_carpets", "weight": 0.05 },
     { "match": "#minecraft:leaves", "weight": 0.05 },

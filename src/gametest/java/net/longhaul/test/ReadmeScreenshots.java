@@ -69,6 +69,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "").equals("readme")) {
             return;
         }
+        Quiet.mute(testContext);
         context = testContext;
         List<String> only = Arrays.asList(System.getProperty("longhaul.shots", "zipline,bridge,ladder,stumble,camp,screens").split(","));
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
@@ -115,11 +116,26 @@ public class ReadmeScreenshots implements FabricClientGameTest {
         context.waitTicks(100);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitForScreen(net.longhaul.client.screen.OutpostScreen.class);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             context.clickScreenButton("button.longhaul.next");
             context.waitTicks(2);
         }
         screen("offer");
+        context.setScreen(() -> null);
+        // A few camps' worth of land, as if walked.
+        for (int station : new int[] {1, 2, 0}) {
+            RoadClientGameTest.visit(context, game, station);
+            context.waitTicks(80);
+        }
+        game.getServer().runOnServer(s -> {
+            ServerPlayer player = RoadClientGameTest.player(s);
+            Journey j = Journey.of(player);
+            new Journey(List.of(100, 97), j.story(), j.order(), j.standing(), j.runs(), j.orders()).save(player);
+        });
+        context.getInput().pressKey(PackKeys.MAP);
+        context.waitForScreen(net.longhaul.client.screen.MapScreen.class);
+        context.waitTicks(60);
+        screen("map");
         context.setScreen(() -> null);
         equip(0);
         context.waitTicks(10);
@@ -140,7 +156,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
         command("gamemode spectator @a");
         Vec3 between = Vec3.atBottomCenterOf(keeper).add(0, 0, 0.9);
         actor(0, between.add(0.3, 0, 0.9), 180, 0, 0);
-        camera(between.add(5.2, 1.7, 2.2), between.add(0.4, 1.1, 0), 55);
+        camera(between.add(-5.4, 2.1, 3.6), between.add(-0.3, 0.9, 0), 60);
         // Smoke that has had time to rise hides faces.
         context.runOnClient(c -> c.particleEngine.clearParticles());
         context.waitTicks(12);

@@ -1,0 +1,25 @@
+{
+  "priority": 30,
+  "biomes": ["#minecraft:is_beach", "minecraft:stony_shore"],
+  "look": {
+    "cloth": "blue_canvas",
+    "wood": "oak",
+    "shelters": ["lean_to", "tent"],
+    "paths": ["minecraft:sand", "minecraft:gravel", "minecraft:sandstone"],
+    "fill": "minecraft:sandstone",
+    "extras": ["minecraft:barrel", "minecraft:dried_kelp_block", "minecraft:oak_log", "minecraft:hay_block"],
+    "trades": ["minecraft:fisherman", "minecraft:cartographer", "minecraft:leatherworker"]
+  },
+  "words": {
+    "mood": ["Salt", "Shining", "Windblown", "Tidal", "Bright", "Driftwood", "Gull"],
+    "stem": ["Gull", "Shell", "Salt", "Anchor", "Kelp", "Crab", "Tide", "Sail", "Heron", "Drift"],
+    "ground": ["Shore", "Strand", "Sands", "Shallows", "Coast"],
+    "field": ["strand", "shore", "sand", "ness"],
+    "keepsake": ["Gulls", "Shells", "Wrecks", "Tides", "Sails"],
+    "thing": ["Anchor", "Net", "Rudder", "Shell", "Lantern", "Oar"],
+    "halt": ["Landing", "Haven", "Light", "Strand", "Rest"],
+    "camp_end": ["haven", "light", "strand"],
+    "town": ["Haven", "Harbour"],
+    "town_end": ["mouth", "haven", "ness", "port"]
+  }
+}

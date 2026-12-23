@@ -2,6 +2,7 @@ package net.longhaul.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -10,11 +11,14 @@ import net.longhaul.LongHaul;
 import net.longhaul.client.hud.BalanceHud;
 import net.longhaul.client.hud.LoadHud;
 import net.longhaul.client.hud.WaymarkHud;
+import net.longhaul.client.map.MapTiles;
 import net.longhaul.client.render.BackLoad;
 import net.longhaul.client.render.BackLoadLayer;
 import net.longhaul.client.screen.OutpostScreen;
 import net.longhaul.client.screen.PackScreen;
 import net.longhaul.data.Settings;
+import net.longhaul.map.MapTilePayload;
+import net.longhaul.map.MapView;
 import net.longhaul.menu.ModMenus;
 import net.longhaul.net.SettingsPayload;
 import net.longhaul.road.OutpostView;
@@ -32,6 +36,10 @@ public class LongHaulClient implements ClientModInitializer {
                 (payload, context) -> Settings.setClient(payload.settings()));
         ClientPlayNetworking.registerGlobalReceiver(OutpostView.TYPE,
                 (payload, context) -> context.client().gui.setScreen(new OutpostScreen(payload)));
+
+        ClientPlayNetworking.registerGlobalReceiver(MapView.TYPE, (payload, context) -> MapTiles.setView(payload));
+        ClientPlayNetworking.registerGlobalReceiver(MapTilePayload.TYPE, (payload, context) -> MapTiles.set(payload.key(), payload.colors()));
+        ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(MapTiles::clear));
 
         PackKeys.init();
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,

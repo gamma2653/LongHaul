@@ -14,14 +14,16 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - **The pack is stored in the 27 vanilla main slots** (inventory slots 9 to 35, bottom to top). `PackLoad` is a snapshot of them. This keeps chests, crafting, saving, death drops and uninstalling safe. `PackSlots` decides how many are usable, from the worn frame's height.
 - **Decided with the user:** all 27 main slots blocked except as pack space; Q/E lean while a load is on and don't drop or open the inventory then. B opens the pack, and the pack screen has a button to the vanilla inventory.
 - **The road** (`road/`): one shared chain of stops per world, from `data/longhaul/road/*.json`. A stop's file holds its keeper and the delivery that leads to it, and its text is `road.longhaul.<id>.*`. `RoutePlanner` picks each destination in the background from the world generator's terrain. Every delivery must be harder than the last (`OutpostSystem.minimumEffort`, `tools/check_resources.py`).
+- **Camps** (`camp/`): generated with the world (`CampStructure`, sets `camps` and `road`). `CampLayout` is what a camp looks like at each stage; `CampPiece` generates it and `CampBuilder` builds it live where land already exists. The first three legs are planned before the first player joins, so their land isn't generated yet. `SafeCamps` keeps monsters off. The looks and names of each kind of land are in `data/longhaul/lands`.
+- **Map** (`map/`): one `Atlas` per player, sent as tiles while the map is open.
 - **Land** (`works/Territories`): decided with the user. Players build with vanilla blocks around outposts, with a limit that rises with standing and ends at the top tier. Long Haul's own structures don't count.
 - **Lockers ship, they don't share:** sending things between outposts takes time, so carrying still matters.
-- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, orders in `data/longhaul/orders`.
+- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, orders in `data/longhaul/orders`, lands in `data/longhaul/lands`.
 
 ## Commands
 
 - `./gradlew build`: compile, unit tests (`src/test`) and server game tests (`src/gametest`).
-- `./gradlew runClientGameTest runRoadClientGameTest`: play through the pack and the road in real clients, side by side, and save screenshots to `build/run/<run>/screenshots`. They can run together with `build`. Look at them after changing anything visual.
+- `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest`: play through the pack, the start of the road and the rest of it in real clients, side by side, and save screenshots to `build/run/<run>/screenshots`. They can run together with `build`. Look at them after changing anything visual.
 - `./gradlew runClient`: play it.
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
 - `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.

@@ -87,6 +87,8 @@ public class JournalScreen extends Screen {
             WaymarkHud.shown = !WaymarkHud.shown;
             rebuildWidgets();
         }).bounds(right - 90, top + HEIGHT - 24, 90, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("button.longhaul.map"), b -> minecraft.gui.setScreen(new MapScreen()))
+                .bounds(right - 50, top + 6, 50, 18).build());
         if (selected == ORDER && journey.order().isPresent()) {
             addRenderableWidget(Button.builder(Component.translatable("button.longhaul.drop_order"), b -> {
                 ClientPlayNetworking.send(new OutpostActionPayload(-1, OutpostActionPayload.Action.DROP_ORDER, 0));
@@ -130,7 +132,7 @@ public class JournalScreen extends Screen {
         graphics.text(font, title, x, top + 8, Ui.GOLD, false);
         int rank = Math.min(journey.rank(Settings.client().config()), 4);
         Ui.line(graphics, font, Component.translatable("screen.longhaul.record", Component.translatable("rank.longhaul." + rank), journey.done().size(), journey.orders()),
-                x, top + 19, panel - 2 * PAD, Ui.DIM);
+                x, top + 19, panel - 2 * PAD - 56, Ui.DIM);
 
         for (Row row : rows) {
             if (row.stop == selected) {
