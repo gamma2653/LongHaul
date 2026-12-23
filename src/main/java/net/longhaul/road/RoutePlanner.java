@@ -23,6 +23,13 @@ public final class RoutePlanner {
     private static final float CAMP_BONUS = 0.35F;
     /** Two outposts closer than this would share their land. */
     private static final int CAMP_ROOM = 128;
+    /** A tool has to save this much of the walk to be worth leading somebody to. */
+    private static final float WORTHWHILE = 0.15F;
+    private static final int LEAST_SAVED = 60;
+    /** How often to look at the ground for crossings. About as often as the search on foot does for the longest legs. */
+    private static final int MAX_LOOKS = 20_000;
+    /** Outweighs everything but ending up in water. */
+    private static final float CROSSING_BONUS = 5;
 
     /** @param height the first free block above the surface */
     public record Sample(int height, boolean water) {
@@ -43,6 +50,9 @@ public final class RoutePlanner {
         float climb;
         float steepest;
         boolean settled;
+        /** The easiest way here that uses one tool, and what it crosses. */
+        float toolCost = Float.MAX_VALUE;
+        Crossings.Crossing tool;
 
         Cell(int cx, int cz, Sample ground) {
             this.cx = cx;
@@ -56,6 +66,10 @@ public final class RoutePlanner {
     }
 
     private record Entry(Cell cell, float priority) {
+    }
+
+    /** Two places a tool might join, and what it could save at best. */
+    private record Span(Cell from, Cell to, float saves) {
     }
 
     private final Ground ground;
@@ -98,9 +112,23 @@ public final class RoutePlanner {
      */
     public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start,
                                float minEffort, float target, float grade, Collection<BlockPos> visited, Collection<BlockPos> camps) {
+        return choose(ground, allowed, start, minEffort, target, grade, visited, camps, null);
+    }
+
+    /**
+     * The same, but looks for a walk that a road tool would make much shorter. The route is still the one on foot, and
+     * {@link Route#works} says where the tool goes. It's empty if there is no such place in reach.
+     *
+     * @param crossing what should lie across the straight way, or null
+     */
+    public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start, float minEffort, float target, float grade,
+                               Collection<BlockPos> visited, Collection<BlockPos> camps, Crossings.Kind crossing) {
         float aim = aim(minEffort, target);
         RoutePlanner planner = new RoutePlanner(ground, allowed, start);
         planner.search(null, aim * 1.15F);
+        if (crossing != null) {
+            planner.searchWithTool(crossing, Math.max(minEffort, aim * 0.9F));
+        }
 
         Cell best = null;
         BlockPos camp = null;
@@ -108,7 +136,7 @@ public final class RoutePlanner {
         for (BlockPos site : camps) {
             Cell cell = planner.cells.get(key(Math.round((site.getX() - start.getX()) / (float) STEP), Math.round((site.getZ() - start.getZ()) / (float) STEP)));
             if (cell != null && cell.settled && cell.cost >= Math.max(minEffort, aim * 0.9F)) {
-                float score = planner.score(cell, aim, grade, visited) - CAMP_BONUS;
+                float score = planner.score(cell, aim, grade, visited) - CAMP_BONUS - planner.crossingBonus(cell);
                 if (score < bestScore) {
                     bestScore = score;
                     best = cell;
@@ -120,7 +148,7 @@ public final class RoutePlanner {
             if (!cell.settled || cell.cost < Math.max(minEffort, aim * 0.9F)) {
                 continue;
             }
-            float score = planner.score(cell, aim, grade, visited);
+            float score = planner.score(cell, aim, grade, visited) - planner.crossingBonus(cell);
             for (BlockPos site : camps) {
                 score += Math.hypot(planner.x(cell) - site.getX(), planner.z(cell) - site.getZ()) < CAMP_ROOM ? 2 : 0;
             }
@@ -133,7 +161,111 @@ public final class RoutePlanner {
         if (best == null) {
             return null;
         }
-        return camp == null ? planner.trace(best) : planner.trace(best).endingAt(camp);
+        Route route = planner.trace(best).withWorks(planner.works(best));
+        return camp == null ? route : route.endingAt(camp);
+    }
+
+    /** Whether one tool makes the way here clearly shorter. */
+    private static boolean isWorthATool(Cell cell) {
+        return cell.cost - cell.toolCost >= Math.max(LEAST_SAVED, cell.cost * WORTHWHILE);
+    }
+
+    private float crossingBonus(Cell cell) {
+        return isWorthATool(cell) ? CROSSING_BONUS : 0;
+    }
+
+    private List<Route.Work> works(Cell cell) {
+        return isWorthATool(cell)
+                ? List.of(new Route.Work(cell.tool.kind(), cell.tool.from(), cell.tool.to(), Math.round(cell.cost - cell.toolCost))) : List.of();
+    }
+
+    /**
+     * After the search on foot, finds the easiest ways that use a tool once. Once, because that's what a keeper hands over.
+     *
+     * @param nearest the least effort a destination takes
+     */
+    private void searchWithTool(Crossings.Kind kind, float nearest) {
+        // What a tool saves further on, it saves right behind the crossing too. So most pairs of places can be ruled out
+        // without looking at the ground again, which is the slow part. The rest are looked at best first.
+        float worthwhile = Math.max(LEAST_SAVED, nearest * WORTHWHILE);
+        List<Span> spans = new ArrayList<>();
+        int reach = kind.reach();
+        for (Cell cell : cells.values()) {
+            if (!cell.settled || cell.ground.water) {
+                continue;
+            }
+            for (int dx = -reach; dx <= reach; dx++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    if (dx == 0 && dz == 0 || !kind.anyWay() && dx != 0 && dz != 0 || dx * dx + dz * dz > reach * reach) {
+                        continue;
+                    }
+                    Cell next = cells.get(key(cell.cx + dx, cell.cz + dz));
+                    float saves = next == null || !next.settled ? 0 : next.cost - cell.cost - STEP * (float) Math.hypot(dx, dz);
+                    if (saves >= worthwhile && (kind != Crossings.Kind.DROP || mayHangFree(cell, next))) {
+                        spans.add(new Span(cell, next, saves));
+                    }
+                }
+            }
+        }
+        spans.sort((a, b) -> Float.compare(b.saves, a.saves));
+
+        PriorityQueue<Entry> open = new PriorityQueue<>((a, b) -> Float.compare(a.priority, b.priority));
+        Long2ObjectOpenHashMap<Sample> looked = new Long2ObjectOpenHashMap<>();
+        Ground closer = (x, z) -> looked.computeIfAbsent(key(x, z), k -> ground.at(x, z));
+        for (Span span : spans) {
+            Cell next = span.to;
+            if (next.cost - span.saves >= next.toolCost) {
+                continue;
+            }
+            if (looked.size() > MAX_LOOKS) {
+                break;
+            }
+            Crossings.Crossing crossing = Crossings.find(kind, closer, pos(span.from), pos(next));
+            if (crossing != null && span.from.cost + crossing.cost() < next.toolCost) {
+                next.toolCost = span.from.cost + crossing.cost();
+                next.tool = crossing;
+                open.add(new Entry(next, next.toolCost));
+            }
+        }
+        while (!open.isEmpty()) {
+            Entry entry = open.poll();
+            Cell cell = entry.cell;
+            if (entry.priority > cell.toolCost) {
+                continue;
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    Cell next = dx == 0 && dz == 0 ? null : cells.get(key(cell.cx + dx, cell.cz + dz));
+                    if (next == null || !next.settled) {
+                        continue;
+                    }
+                    float length = dx != 0 && dz != 0 ? STEP * 1.41421356F : STEP;
+                    float cost = cell.toolCost + stepCost(length, next.ground.height - cell.ground.height, next.ground.water);
+                    if (cost < next.toolCost && cost < next.cost) {
+                        next.toolCost = cost;
+                        next.tool = cell.tool;
+                        open.add(new Entry(next, cost));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Whether a rope between two places clears the ground, as far as the grid shows. */
+    private boolean mayHangFree(Cell high, Cell low) {
+        int steps = Math.max(Math.abs(low.cx - high.cx), Math.abs(low.cz - high.cz));
+        int fall = high.ground.height - low.ground.height;
+        for (int i = 1; i < steps; i++) {
+            Cell under = cells.get(key(high.cx + Math.round((low.cx - high.cx) * (float) i / steps), high.cz + Math.round((low.cz - high.cz) * (float) i / steps)));
+            if (under != null && under.ground.height > high.ground.height - fall * i / steps) {
+                return false;
+            }
+        }
+        return fall > 0;
+    }
+
+    private BlockPos pos(Cell cell) {
+        return new BlockPos(x(cell), cell.ground.height, z(cell));
     }
 
     private float score(Cell cell, float aim, float grade, Collection<BlockPos> visited) {
@@ -231,7 +363,7 @@ public final class RoutePlanner {
     private Route trace(Cell end) {
         List<BlockPos> path = new ArrayList<>();
         for (Cell cell = end; cell != null; cell = cell.from) {
-            path.addFirst(new BlockPos(x(cell), cell.ground.height, z(cell)));
+            path.addFirst(pos(cell));
         }
         List<BlockPos> thinned = path;
         if (path.size() > MAX_POINTS) {

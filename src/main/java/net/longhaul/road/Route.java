@@ -13,22 +13,59 @@ import net.minecraft.core.BlockPos;
  * @param climb    blocks gained in total
  * @param steepest steepest climb between two points, in percent
  * @param effort   what it takes to walk, in metres of flat ground
+ * @param works    places off this route where a road tool makes a shorter way
  */
-public record Route(List<BlockPos> path, int distance, int climb, int steepest, int effort) {
+public record Route(List<BlockPos> path, int distance, int climb, int steepest, int effort, List<Work> works) {
+    /**
+     * A crossing that a road tool can make.
+     *
+     * @param from  this side of it
+     * @param to    the other side
+     * @param saves how much less effort the whole way takes with the tool
+     */
+    public record Work(Crossings.Kind kind, BlockPos from, BlockPos to, int saves) {
+        static final Codec<Work> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Crossings.Kind.CODEC.fieldOf("kind").forGetter(Work::kind),
+                BlockPos.CODEC.fieldOf("from").forGetter(Work::from),
+                BlockPos.CODEC.fieldOf("to").forGetter(Work::to),
+                Codec.INT.optionalFieldOf("saves", 0).forGetter(Work::saves)
+        ).apply(i, Work::new));
+
+        /** What the tool has to manage: the height of a cliff, the width of a canyon or the length of a rope. */
+        public int size() {
+            int across = (int) Math.round(Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ()));
+            int down = Math.abs(to.getY() - from.getY());
+            return switch (kind) {
+                case CLIFF -> down;
+                case CANYON -> across;
+                case DROP -> (int) Math.round(Math.hypot(across, down));
+            };
+        }
+    }
+
     public static final Route NONE = new Route(List.of(), 0, 0, 0, 0);
     public static final Codec<Route> CODEC = RecordCodecBuilder.create(i -> i.group(
             BlockPos.CODEC.listOf().fieldOf("path").forGetter(Route::path),
             Codec.INT.fieldOf("distance").forGetter(Route::distance),
             Codec.INT.fieldOf("climb").forGetter(Route::climb),
             Codec.INT.fieldOf("steepest").forGetter(Route::steepest),
-            Codec.INT.fieldOf("effort").forGetter(Route::effort)
+            Codec.INT.fieldOf("effort").forGetter(Route::effort),
+            Work.CODEC.listOf().optionalFieldOf("works", List.of()).forGetter(Route::works)
     ).apply(i, Route::new));
+
+    public Route(List<BlockPos> path, int distance, int climb, int steepest, int effort) {
+        this(path, distance, climb, steepest, effort, List.of());
+    }
 
     /** The same route, ending at a spot a few steps from where it did. */
     public Route endingAt(BlockPos end) {
         List<BlockPos> moved = new java.util.ArrayList<>(path);
         moved.set(moved.size() - 1, end);
-        return new Route(List.copyOf(moved), distance, climb, steepest, effort);
+        return new Route(List.copyOf(moved), distance, climb, steepest, effort, works);
+    }
+
+    public Route withWorks(List<Work> newWorks) {
+        return new Route(path, distance, climb, steepest, effort, newWorks);
     }
 
     public BlockPos end() {

@@ -283,10 +283,16 @@ public final class OutpostSystem {
         int reach = (int) (RoutePlanner.aim(minimum, stop.effort()) * 1.15F);
         List<BlockPos> camps = CampSites.around(level, from, reach).stream()
                 .filter(c -> known.stream().noneMatch(k -> Math.hypot(k.getX() - c.getX(), k.getZ() - c.getZ()) < SAME_CAMP)).toList();
-        Route route = RoutePlanner.choose(ground(level), (x, z) -> border.isWithinBounds(x, z), from, minimum, stop.effort(), stop.grade(), visited, camps);
+        Route route = RoutePlanner.choose(ground(level), (x, z) -> border.isWithinBounds(x, z), from, minimum, stop.effort(), stop.grade(), visited, camps,
+                stop.crossing().orElse(null));
         if (route == null) {
             return null;
         }
+        if (stop.crossing().isPresent() && route.works().isEmpty()) {
+            LongHaul.LOGGER.info("Found no {} worth crossing on the way to {}, so it goes wherever suits", stop.crossing().get().getSerializedName(), stop.id());
+        }
+        route.works().forEach(work -> LongHaul.LOGGER.info("There is a {} on the way to {}, from {} to {}: a tool saves {}",
+                work.kind().getSerializedName(), stop.id(), work.from().toShortString(), work.to().toShortString(), work.saves()));
         return camps.contains(route.end()) ? new Leg(route, false) : settle(level, route);
     }
 

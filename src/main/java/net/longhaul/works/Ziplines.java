@@ -64,7 +64,7 @@ public final class Ziplines {
     }
 
     public static final int LONGEST = 96;
-    private static final int SHORTEST = 6;
+    public static final int SHORTEST = 6;
     private static final double TOP_SPEED = 0.9;
     /** How far below the rope a rider hangs. */
     private static final double HANG = 2.1;
