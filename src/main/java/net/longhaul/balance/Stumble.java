@@ -1,6 +1,7 @@
 package net.longhaul.balance;
 
 import net.longhaul.LongHaul;
+import net.longhaul.boat.Flotsam;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
 import net.longhaul.pack.PackLoad;
@@ -38,6 +39,7 @@ public final class Stumble {
         int slots = Mth.nextInt(player.getRandom(), rules.minSlots(), most);
         Inventory inventory = player.getInventory();
 
+        boolean overWater = Flotsam.overWater(player, side);
         int emptied = 0;
         int broken = 0;
         for (int slot = Inventory.INVENTORY_SIZE - 1; slot >= PackLoad.FIRST_SLOT && emptied < slots; slot--) {
@@ -46,7 +48,7 @@ public final class Stumble {
                 continue;
             }
             emptied++;
-            if (stack.is(FRAGILE)) {
+            if (stack.is(FRAGILE) && !overWater) {
                 int lost = 0;
                 for (int i = 0; i < stack.getCount(); i++) {
                     if (player.getRandom().nextFloat() < rules.fragileBreakChance()) {
@@ -58,7 +60,7 @@ public final class Stumble {
             }
             Parcel.wear(stack, PARCEL_WEAR);
             if (!stack.isEmpty()) {
-                toss(player, stack, side);
+                toss(player, stack, side, overWater);
             }
         }
         if (emptied == 0) {
@@ -80,7 +82,7 @@ public final class Stumble {
         return emptied;
     }
 
-    private static void toss(ServerPlayer player, ItemStack stack, float side) {
+    private static void toss(ServerPlayer player, ItemStack stack, float side, boolean overWater) {
         ItemEntity item = player.createItemStackToDrop(stack, true, false);
         if (item == null) {
             return;
@@ -92,6 +94,9 @@ public final class Stumble {
                 -Mth.cos(yaw) * side * power + (player.getRandom().nextFloat() - 0.5) * scatter,
                 0.2,
                 -Mth.sin(yaw) * side * power + (player.getRandom().nextFloat() - 0.5) * scatter);
+        if (overWater) {
+            Flotsam.mark(player, item);
+        }
         player.level().addFreshEntity(item);
     }
 }

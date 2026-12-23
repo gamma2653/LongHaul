@@ -4,6 +4,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
 import net.longhaul.balance.BalanceSystem;
+import net.longhaul.boat.BoatSystem;
+import net.longhaul.boat.Flotsam;
 import net.longhaul.camp.CampStructure;
 import net.longhaul.camp.Meals;
 import net.longhaul.camp.SafeCamps;
@@ -65,5 +67,7 @@ public class LongHaul implements ModInitializer {
         AttachmentSystem.init();
         Rain.init();
         CampKits.init();
+        BoatSystem.init();
+        Flotsam.init();
     }
 }
