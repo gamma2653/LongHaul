@@ -12,12 +12,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * What stands where in a camp. The same land and seed always give the same camp, so more can be added to one years after
@@ -175,6 +180,53 @@ public final class CampLayout {
         set(7, 0, 2, Blocks.HAY_BLOCK);
         set(7, 0, 3, Blocks.HAY_BLOCK);
         set(7, 1, 2, Blocks.HAY_BLOCK);
+
+        stations();
+    }
+
+    /**
+     * What a keeper works with, and lets anybody use. See {@link CampWorks}, which goes by the first part of each. Comes
+     * last, so that the rest of a camp is the same as it was before there were any.
+     */
+    private void stations() {
+        station(CampWorks.Station.STEW_POT, 1, 4, ModBlocks.STEW_POT.defaultBlockState());
+        station(CampWorks.Station.TABLE, 3, 4, Blocks.CRAFTING_TABLE.defaultBlockState());
+        station(CampWorks.Station.FURNACE, 3, 5, turned(Blocks.FURNACE, Direction.WEST));
+        station(CampWorks.Station.SMOKER, 3, 6, turned(Blocks.SMOKER, Direction.WEST));
+        garden(-2, 7);
+        station(CampWorks.Station.STONECUTTER, 6, 5, turned(Blocks.STONECUTTER, Direction.WEST));
+        station(CampWorks.Station.GRINDSTONE, 6, 6, turned(Blocks.GRINDSTONE, Direction.WEST).setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+        station(CampWorks.Station.ANVIL, 5, 7, turned(Blocks.ANVIL, Direction.WEST));
+    }
+
+    private void station(CampWorks.Station station, int x, int z, BlockState state) {
+        begin(station.kind(), station.stage());
+        set(x, 0, z, state);
+    }
+
+    private static BlockState turned(Block block, Direction facing) {
+        return block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+    }
+
+    /** A raised bed around a little water. The soil on all four sides holds the water in. */
+    private void garden(int x, int z) {
+        BlockState basin = wood("slab", Blocks.OAK_SLAB).defaultBlockState();
+        if (!basin.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            basin = Blocks.OAK_SLAB.defaultBlockState();
+        }
+        station(CampWorks.Station.GARDEN, x, z, basin.setValue(BlockStateProperties.WATERLOGGED, true));
+        BlockState crop = switch (random.nextInt(4)) {
+            case 0 -> Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3);
+            case 1 -> Blocks.CARROTS.defaultBlockState().setValue(CropBlock.AGE, 3);
+            case 2 -> Blocks.POTATOES.defaultBlockState().setValue(CropBlock.AGE, 3);
+            default -> Blocks.BEETROOTS.defaultBlockState();
+        };
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            set(x + side.getStepX(), 0, z + side.getStepZ(), Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, FarmlandBlock.MAX_MOISTURE));
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            set(x + side.getStepX(), 1, z + side.getStepZ(), crop);
+        }
     }
 
     private void pole(String kind, int stage, int x, int z, int height, Block fence) {

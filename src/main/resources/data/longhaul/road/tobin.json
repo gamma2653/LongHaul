@@ -36,6 +36,14 @@
     },
     {
       "item": "minecraft:bread",
+      "count": 6
+    },
+    {
+      "item": "minecraft:baked_potato",
+      "count": 6
+    },
+    {
+      "item": "minecraft:cooked_mutton",
       "count": 4
     }
   ],

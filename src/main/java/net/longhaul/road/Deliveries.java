@@ -421,7 +421,7 @@ public final class Deliveries {
 
     // Helpers
 
-    private static ItemStack stack(Stop.Reward reward) {
+    public static ItemStack stack(Stop.Reward reward) {
         return new ItemStack(BuiltInRegistries.ITEM.getValue(reward.item()), reward.count());
     }
 
