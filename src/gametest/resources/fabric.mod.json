@@ -7,8 +7,10 @@
   "mixins": ["longhaul-test.mixins.json"],
   "entrypoints": {
     "fabric-gametest": ["net.longhaul.test.LongHaulGameTest",
-      "net.longhaul.test.RoadGameTest"],
+      "net.longhaul.test.RoadGameTest",
+      "net.longhaul.test.CampWorksGameTest"],
     "fabric-client-gametest": ["net.longhaul.test.LongHaulClientGameTest", "net.longhaul.test.RoadClientGameTest",
-      "net.longhaul.test.ReadmeScreenshots"]
+      "net.longhaul.test.ReadmeScreenshots",
+      "net.longhaul.test.CampWorksClientGameTest"]
   }
 }
