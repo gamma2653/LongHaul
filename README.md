@@ -120,6 +120,15 @@ Press G on something another player built to thank them, once a day for each bui
 
 Canvas (plain, red and blue, with stairs and slabs), crates, bedrolls and cairns can be crafted, so you can build camps of your own. Only keepers' camps keep monsters away.
 
+### Camp kit
+
+A camp you carry: craft it from six canvas, a bedroll, a campfire and a crafting table. It weighs 40, a third of what a sack is rated for.
+
+- **Pitch it** by using it on top of a block. It needs dry ground, three blocks wide and five deep, with no more than one block of height difference. A small tent with a bedroll unfolds in front of you, with a lit fire and a crafting table.
+- **Pack it up** by sneaking and using any part of it, or by breaking one. You always get the whole kit back, even if parts are missing, and food on the fire drops. Others can sleep, cook and craft there, but only you can take it down.
+- **It isn't safe.** Monsters still come, unlike at a keeper's camp.
+- **It isn't a building.** It never counts toward your blocks on an outpost's land. It can't be pitched inside a keeper's camp or within 4 blocks of what another player built with road tools or on an outpost's land.
+
 ## Controls
 
 | Key | Action |
@@ -142,7 +151,7 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
 - Item weights, frames, attachments, the road's stops, the outposts' orders and the lands (how camps look and what things are called) are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders` and `lands` under `data/longhaul` in `src/main/resources`.
 
 ## Build

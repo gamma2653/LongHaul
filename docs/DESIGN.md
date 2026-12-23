@@ -75,6 +75,12 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - **Stew** takes the edge off the first days without replacing food: a bowl for each player, in each camp, each day.
 - **Regions** of about 640 blocks, camps, villages and keepers are named from patterns of words that belong to the land.
 
+### Camp kit
+
+- For nights between camps: one heavy item that unfolds into a tent, a bedroll, a fire and a crafting table, and folds back into one item. You never settle, so home is something you carry, and its weight is the price.
+- It does **not** keep monsters away. Only keepers' camps are safe, so reaching one still matters.
+- It only fills empty space, keeps its distance from other players' builds and stays out of keepers' camps. It doesn't use up a land allowance. Everyone can use it, only its owner can take it down, and nothing blows it up.
+
 ### Map
 
 - One per player, filled in by walking. It shows what you've explored (land and named regions) and what you've influenced (standing, land, routes, works).
