@@ -8,9 +8,11 @@
   "entrypoints": {
     "fabric-gametest": ["net.longhaul.test.LongHaulGameTest",
       "net.longhaul.test.RoadGameTest",
-      "net.longhaul.test.CampWorksGameTest"],
+      "net.longhaul.test.CampWorksGameTest",
+      "net.longhaul.test.AttachmentGameTest"],
     "fabric-client-gametest": ["net.longhaul.test.LongHaulClientGameTest", "net.longhaul.test.RoadClientGameTest",
       "net.longhaul.test.ReadmeScreenshots",
-      "net.longhaul.test.CampWorksClientGameTest"]
+      "net.longhaul.test.CampWorksClientGameTest",
+      "net.longhaul.test.AttachmentClientGameTest"]
   }
 }
