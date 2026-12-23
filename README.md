@@ -56,11 +56,27 @@ Frames have slots for attachments, next to the frame in the pack screen. They ha
 | Small Furnace | smelts while you walk and waits while you stand. Needs fuel | Grusk |
 | Wind Charge Vent | press V to be blown forward and up, less far under a heavy load, with a soft landing. Uses a wind charge from your inventory | Sefa |
 
+## Boats
+
+Water is a good road if you don't ask too much of it. Everything on board counts: the packs of everyone sitting in the boat, and whatever is in a chest boat's chest, all measured against the rower's frame. A boat with nothing on board, or rowed in creative, is the boat you know.
+
+| Load, compared with the frame's rating | The boat |
+|---|---|
+| up to 50% | as fast as ever |
+| 50% to 100% | slower and slower, down to about walking pace |
+| over 100% | slower still, and it takes on water. At twice the rating it goes down in half a minute. Get below the rating again and it drains |
+
+- **Balance runs in boats.** Sharp turns, running into the bank and waves rock the load. Lean with Q and E, as on foot.
+- **Waves.** Rivers are always calm. Elsewhere waves grow with the distance from land, up to about 48 blocks out, and with rain and thunder. Along the coast is longer, but safer.
+- **Spray.** In rough water, spray slowly wears fragile cargo unless you've fitted a rain cover.
+- **Overboard.** What falls into water floats where it fell, doesn't break, and stays for half an hour. Parcels still take a knock, and wait for ever.
+- **Ice.** A loaded boat doesn't race over it.
+
 ## The road
 
 A story in twelve deliveries, told by the people you carry for. Near spawn, Maren the Carter has a bell that needs to go to a shepherd. Each person you reach has a reason for wanting what you brought, and something of their own to send on.
 
-- **Each delivery is harder than the last.** Destinations are picked by working out the easiest walkable route over the real terrain, counting distance, climbs, descents and water, and then the weight of the load. The offer shows the route's profile and a difficulty number. The first is a short stroll, the last a long haul.
+- **Each delivery is harder than the last.** Destinations are picked by working out the easiest route over the real terrain, counting distance, climbs and descents, and then the weight of the load. Water close to land counts as easier than walking, open water as harder, and getting in and out of a boat costs a little each time. Where it can, the road picks legs that a boat helps with for part of the way. The offer shows the route's profile, a difficulty number and how much of the way is best done by boat. The first is a short stroll, the last a long haul.
 
   ![Maren's offer: a bell for Tobin, with the route's profile, distance, climb and difficulty](docs/images/offer.jpg)
 - **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route.
@@ -153,7 +169,7 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
 - Item weights, frames, attachments, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell) and what keepers can grow are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders`, `lands` and `growing` under `data/longhaul` in `src/main/resources`.
 
 ## Build
