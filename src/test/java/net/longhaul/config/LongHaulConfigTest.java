@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,6 +30,20 @@ class LongHaulConfigTest {
         assertFalse(config.blockMainInventory());
         assertEquals(0.5F, config.balance().lean());
         assertEquals(LongHaulConfig.DEFAULT.balance().topple(), config.balance().topple());
+    }
+
+    @Test
+    void campsFromBeforeTheStewPotKeepTheirSettings() throws IOException {
+        Path file = Files.writeString(dir.resolve("c.json"), "{\"camps\": {\"safe_radius\": 10, \"growth\": [2, 4]}}");
+        LongHaulConfig.Camps camps = LongHaulConfig.load(file).camps();
+        assertEquals(new LongHaulConfig.Camps(10, List.of(2, 4), 6, 0.6F, 1), camps);
+        assertTrue(Files.readString(writeDefaults()).contains("\"stew_per_day\""), "the stew is spelled out");
+    }
+
+    private Path writeDefaults() {
+        Path file = dir.resolve("d.json");
+        LongHaulConfig.load(file);
+        return file;
     }
 
     @Test
