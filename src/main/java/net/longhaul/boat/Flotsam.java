@@ -9,9 +9,9 @@ import net.longhaul.data.Settings;
 import net.longhaul.mixin.ItemEntityAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.Vec3;
@@ -44,22 +44,22 @@ public final class Flotsam {
         ((ItemEntityAccessor) item).longhaul$setAge(VANILLA_LIFETIME - minutes * 60 * 20);
     }
 
-    public static void mark(ServerPlayer player, ItemEntity item) {
-        mark(item, Settings.of(player).config().boats().flotsamMinutes());
+    public static void mark(ItemEntity item) {
+        mark(item, Settings.server().config().boats().flotsamMinutes());
     }
 
-    /** Whether what this player drops to one side lands in water: from a boat, while wading, or off a bank. */
-    public static boolean overWater(ServerPlayer player, float side) {
-        if (player.getVehicle() instanceof AbstractBoat || player.isInWater()) {
+    /** Whether what falls off this carrier to one side lands in water: from a boat, while wading, or off a bank. */
+    public static boolean overWater(Entity carrier, float side) {
+        if (carrier.getVehicle() instanceof AbstractBoat || carrier.isInWater()) {
             return true;
         }
-        float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-        BlockPos.MutableBlockPos pos = BlockPos.containing(player.position().add(-Mth.cos(yaw) * side * REACH, 0, -Mth.sin(yaw) * side * REACH)).mutable();
+        float yaw = carrier.getYRot() * Mth.DEG_TO_RAD;
+        BlockPos.MutableBlockPos pos = BlockPos.containing(carrier.position().add(-Mth.cos(yaw) * side * REACH, 0, -Mth.sin(yaw) * side * REACH)).mutable();
         for (int i = 0; i <= DROP; i++) {
-            if (player.level().getFluidState(pos).is(FluidTags.WATER)) {
+            if (carrier.level().getFluidState(pos).is(FluidTags.WATER)) {
                 return true;
             }
-            if (!player.level().getBlockState(pos).getCollisionShape(player.level(), pos).isEmpty()) {
+            if (!carrier.level().getBlockState(pos).getCollisionShape(carrier.level(), pos).isEmpty()) {
                 return false;
             }
             pos.move(0, -1, 0);

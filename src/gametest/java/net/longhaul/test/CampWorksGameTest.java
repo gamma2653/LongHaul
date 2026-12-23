@@ -68,7 +68,7 @@ public class CampWorksGameTest {
     }
 
     /** A camp as a world from before there were workstations has it saved. */
-    private static Outpost oldCamp(GameTestHelper helper, BlockPos at, int stage) {
+    static Outpost oldCamp(GameTestHelper helper, BlockPos at, int stage) {
         Outposts outposts = outposts(helper);
         String json = "{\"id\": %d, \"name\": \"Test\", \"person\": \"Tester\", \"land\": \"default\", \"built\": true, \"stage\": %d, \"deliveries\": %d, \"pos\": [%d, %d, %d]}"
                 .formatted(outposts.all().size(), stage, List.of(0, 1, 3, 6).get(stage), at.getX(), at.getY(), at.getZ());
@@ -185,8 +185,27 @@ public class CampWorksGameTest {
         for (Map.Entry<BlockPos, Block> own : Map.of(table, Blocks.STONE, furnace, Blocks.FURNACE, smoker.below(), Blocks.OAK_PLANKS, garden, Blocks.CHEST).entrySet()) {
             helper.assertTrue(level.getBlockState(own.getKey()).is(own.getValue()), own.getValue() + " is still there");
             helper.assertFalse(camp.works().containsValue(own.getKey()), "and still somebody's");
-            helper.assertTrue(level.getBlockState(own.getKey().above()).isAir(), "with nothing on top");
+            helper.assertTrue(level.getBlockState(own.getKey().above()).isAir(),
+                    own.getValue() + " with nothing on top, but has " + level.getBlockState(own.getKey().above()) + ", works " + camp.works() + " around " + camp.pos());
         }
+        helper.succeed();
+    }
+
+    /** Things on all sides of a wall don't make its top level ground. */
+    @GameTest
+    public void stationsStayOffWallsBetweenThings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Outpost camp = oldCamp(helper, pad(helper), 0);
+        ServerPlayer player = player(helper, camp.pos());
+        BlockPos table = spot(helper, camp, Station.TABLE);
+        level.setBlockAndUpdate(table, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(table.east(), Blocks.SMOKER.defaultBlockState());
+        level.setBlockAndUpdate(table.west(), Blocks.SMOKER.defaultBlockState());
+        level.setBlockAndUpdate(table.south(), Blocks.OAK_PLANKS.defaultBlockState());
+        BuiltBlocks.get(level.getServer()).add(player, table.south(), false);
+        keep(helper, camp, 0);
+        assertStations(helper, camp, 0);
+        helper.assertTrue(level.getBlockState(table.above()).isAir(), "nothing on the wall");
         helper.succeed();
     }
 

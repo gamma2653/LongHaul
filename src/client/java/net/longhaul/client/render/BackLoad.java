@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -24,13 +25,17 @@ public record BackLoad(List<Layer> layers, ItemStackRenderState frame, List<Item
     public static final RenderStateDataKey<BackLoad> KEY = RenderStateDataKey.create(() -> "longhaul:back_load");
 
     /** Past this distance the load is a few pixels, so skip it. */
-    private static final double MAX_DISTANCE_SQR = 64 * 64;
+    static final double MAX_DISTANCE_SQR = 64 * 64;
     private static final int MAX_LAYERS = 16;
 
     private static ItemModelResolver resolver;
 
     public static void setResolver(ItemModelResolver itemModelResolver) {
         resolver = itemModelResolver;
+    }
+
+    static boolean isReady() {
+        return resolver != null;
     }
 
     /** Null when there is nothing to draw. */
@@ -56,9 +61,9 @@ public record BackLoad(List<Layer> layers, ItemStackRenderState frame, List<Item
         return new BackLoad(layers, hasFrame ? resolve(player, worn) : null, attachments, Math.clamp(balance, -1F, 1F));
     }
 
-    private static ItemStackRenderState resolve(Player player, ItemStack stack) {
+    static ItemStackRenderState resolve(LivingEntity carrier, ItemStack stack) {
         ItemStackRenderState state = new ItemStackRenderState();
-        resolver.updateForLiving(state, stack, ItemDisplayContext.FIXED, player);
+        resolver.updateForLiving(state, stack, ItemDisplayContext.FIXED, carrier);
         return state;
     }
 }

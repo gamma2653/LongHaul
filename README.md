@@ -72,6 +72,31 @@ Water is a good road if you don't ask too much of it. Everything on board counts
 - **Overboard.** What falls into water floats where it fell, doesn't break, and stays for half an hour. Parcels still take a knock, and wait for ever.
 - **Ice.** A loaded boat doesn't race over it.
 
+## Pack animals
+
+A tame donkey, mule or llama with a chest carries far more than you can. Its load is on its back for everybody to see, and slows it by the same rules as yours. Lead it or ride it: while you do, the load has a balance of its own, shown at the left edge of the screen with its weight.
+
+| Animal | Rated weight | Footing |
+|---|---|---|
+| Llama | 280 to 680, by its strength | hardly minds slopes, and fits in a boat |
+| Donkey | 480 | good |
+| Mule | 620 | better |
+
+- **Pack both sides.** In its chests, the first row hangs on the left, the second lies on its back and the third hangs on the right. The screen shows what each weighs. If one side is much heavier, the load works its way over and some of it slides off, sooner on a slope. Nobody can lean for an animal.
+- **Feed it.** One feed is good for 20 minutes of work. A hungry animal carries a quarter less. Keepers feed whatever is tied to a fence in their camp, and each camp has a hitching post. Some sell leads.
+- **It delivers.** Parcels that don't fit on your back go on your animals, lighter side first, and count as brought when the animal is with you at the outpost.
+- **Riding** doesn't take the load off: a horse, camel or donkey carries you and your pack, and you still have to balance it. A rider with an empty pack weighs nothing.
+- **In a boat,** a llama's load counts like everything else on board.
+- **Tack.** Use it on the animal to put it on, and shears to take it off. One saddle, one sheet and one harness fit, next to a riding saddle or carpet.
+
+| Tack | What it does | Made of |
+|---|---|---|
+| Pack Saddle | 25% more rated weight, a firmer load, and evens out part of a lopsided one | leather, planks, string |
+| Sturdy Pack Saddle | the same, but 60% and better at both | pack saddle, iron, leather |
+| Pack Sheet | keeps rain and spray off fragile cargo | canvas, string |
+| Trail Harness | slopes, water and knocks matter half as much | leather, iron nuggets |
+| Redstone Harness | also rights the load by itself, burning redstone dust from the animal's chests | trail harness, redstone, piston |
+
 ## The road
 
 A story in twelve deliveries, told by the people you carry for. Near spawn, Maren the Carter has a bell that needs to go to a shepherd. Each person you reach has a reason for wanting what you brought, and something of their own to send on.
@@ -170,8 +195,8 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast, and how many of them ask for how much (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
-- Item weights, frames, attachments, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell), what keepers can grow and what they ask for are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders`, `lands`, `growing` and `requests` under `data/longhaul` in `src/main/resources`.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast, and how many of them ask for how much (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), how long animals work on a feed and how much a lopsided load matters (`animals`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- Item weights, frames, attachments, pack animals and their tack, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell), what keepers can grow and what they ask for are data pack files: see `weights`, `frames`, `attachments`, `animals`, `tack`, `road`, `orders`, `lands`, `growing` and `requests` under `data/longhaul` in `src/main/resources`.
 
 ## Build
 
@@ -217,4 +242,4 @@ GitHub starts no workflows for a pull request that a workflow opened. To get che
 
 ## Not yet
 
-Sleds, pack animals and carts, and hazards such as storms and raiders. See the design.
+Sleds and carts, and hazards such as storms and raiders. See the design.

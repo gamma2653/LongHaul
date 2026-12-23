@@ -14,7 +14,8 @@
       "net.longhaul.test.CampKitGameTest",
       "net.longhaul.test.KeeperGameTest",
       "net.longhaul.test.BoatGameTest",
-      "net.longhaul.test.RequestGameTest"],
+      "net.longhaul.test.RequestGameTest",
+      "net.longhaul.test.AnimalGameTest"],
     "fabric-client-gametest": ["net.longhaul.test.LongHaulClientGameTest", "net.longhaul.test.RoadClientGameTest",
       "net.longhaul.test.ReadmeScreenshots",
       "net.longhaul.test.CampWorksClientGameTest",
@@ -23,6 +24,7 @@
       "net.longhaul.test.CampKitClientGameTest",
       "net.longhaul.test.KeeperClientGameTest",
       "net.longhaul.test.BoatClientGameTest",
-      "net.longhaul.test.RequestClientGameTest"]
+      "net.longhaul.test.RequestClientGameTest",
+      "net.longhaul.test.AnimalClientGameTest"]
   }
 }

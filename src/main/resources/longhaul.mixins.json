@@ -5,6 +5,8 @@
   "mixins": [
     "AbstractBoatMixin",
     "AbstractContainerMenuMixin",
+    "AbstractHorseAccessor",
+    "AbstractHorseMixin",
     "BlockItemMixin",
     "InventoryMixin",
     "ItemEntityAccessor",

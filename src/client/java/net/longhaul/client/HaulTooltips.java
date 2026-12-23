@@ -5,6 +5,7 @@ import java.util.Locale;
 import net.longhaul.data.AttachmentStats;
 import net.longhaul.data.FrameStats;
 import net.longhaul.data.Settings;
+import net.longhaul.data.TackStats;
 import net.longhaul.item.Attachments;
 import net.longhaul.item.ModItems;
 import net.longhaul.item.PackFurnace;
@@ -46,6 +47,9 @@ public final class HaulTooltips {
         }
         if (settings.isAttachment(stack)) {
             attachment(settings.attachment(stack.getItem()), stack, lines);
+        }
+        if (settings.isTack(stack)) {
+            tack(settings.tack(stack.getItem()), stack, lines);
         }
         Parcel parcel = Parcel.of(stack);
         if (parcel != null) {
@@ -103,6 +107,32 @@ public final class HaulTooltips {
                     .forEach(inside -> add(lines, "item.container.item_count", inside.getHoverName(), inside.getCount()));
         }
         add(lines, "tooltip.longhaul.attachment.fits");
+    }
+
+    private static void tack(TackStats stats, ItemStack stack, List<Component> lines) {
+        if (stats.rating() > 0) {
+            add(lines, "tooltip.longhaul.tack.rating", Math.round(stats.rating() * 100));
+        }
+        if (stats.stability() > 0) {
+            add(lines, "tooltip.longhaul.tack.stability");
+        }
+        if (stats.evens() > 0) {
+            add(lines, "tooltip.longhaul.tack.evens", Math.round(stats.evens() * 100));
+        }
+        if (stats.footing() > 0) {
+            add(lines, "tooltip.longhaul.tack.footing", Math.round(stats.footing() * 100));
+        }
+        if (stats.covers()) {
+            add(lines, "tooltip.longhaul.tack.covers");
+        }
+        if (stats.autoSteady() > 0) {
+            add(lines, "tooltip.longhaul.tack.steady");
+            int charge = stack.getOrDefault(ModItems.CHARGE, 0);
+            if (charge > 0) {
+                add(lines, "tooltip.longhaul.frame_charge", charge);
+            }
+        }
+        add(lines, "tooltip.longhaul.tack.fits");
     }
 
     private static void add(List<Component> lines, String key, Object... args) {

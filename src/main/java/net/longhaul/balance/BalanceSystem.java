@@ -17,6 +17,8 @@ import net.longhaul.pack.PackSlots;
 import net.longhaul.works.ModBlocks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.Vec3;
 
@@ -76,10 +78,10 @@ public final class BalanceSystem {
         push(player, player.getRandom().nextBoolean() ? shove : -shove);
     }
 
-    /** Whether balance applies: carrying something, on foot or in a boat, and not exempt. */
+    /** Whether balance applies: carrying something, on foot, in a boat or on an animal, and not exempt. */
     private static boolean isBalancing(ServerPlayer player, PackLoad load) {
         return !load.isEmpty() && player.isAlive() && !PackSlots.isExempt(player)
-                && (!player.isPassenger() || player.getVehicle() instanceof AbstractBoat) && !player.isSleeping() && !player.getAbilities().flying;
+                && (!player.isPassenger() || player.getVehicle() instanceof AbstractBoat || mount(player) != player) && !player.isSleeping() && !player.getAbilities().flying;
     }
 
     public static void tick(ServerPlayer player) {
@@ -113,9 +115,10 @@ public final class BalanceSystem {
                 c.state.velocity += shove != 0 && player.getRandom().nextBoolean() ? -shove : shove;
             } else {
                 float speed = (float) moved.horizontalDistance();
-                boolean road = ModBlocks.onRoad(player);
-                float slope = player.onGround() ? Terrain.sideSlope(player) * (road ? ON_ROAD : 1) : 0;
-                input = new BalanceModel.Input(load.instability(), slope, speed, turn, water(player, speed), c.lean, c.noise * (road ? ON_ROAD : 1), steady);
+                Entity feet = mount(player);
+                boolean road = ModBlocks.onRoad(feet);
+                float slope = feet.onGround() ? Terrain.sideSlope(feet) * (road ? ON_ROAD : 1) : 0;
+                input = new BalanceModel.Input(load.instability(), slope, speed, turn, water(feet, speed), c.lean, c.noise * (road ? ON_ROAD : 1), steady);
             }
             BalanceModel.step(c.state, input, Settings.of(player).config().balance());
             if (c.state.fallen()) {
@@ -132,13 +135,18 @@ public final class BalanceSystem {
         }
     }
 
+    /** Whose feet a carrier goes on: a horse's or the like under a rider, or their own. */
+    private static Entity mount(ServerPlayer player) {
+        return player.getVehicle() instanceof AbstractHorse animal ? animal : player;
+    }
+
     /** Still water only matters while wading; a current always pushes. */
-    private static float water(ServerPlayer player, float speed) {
-        if (!player.isInWater()) {
+    private static float water(Entity feet, float speed) {
+        if (!feet.isInWater()) {
             return 0;
         }
-        var fluid = player.level().getFluidState(player.blockPosition());
-        double flow = fluid.getFlow(player.level(), player.blockPosition()).horizontalDistance();
+        var fluid = feet.level().getFluidState(feet.blockPosition());
+        double flow = fluid.getFlow(feet.level(), feet.blockPosition()).horizontalDistance();
         return (float) Math.clamp(flow + speed * 3, 0.0, 1.0);
     }
 }

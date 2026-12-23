@@ -3,7 +3,9 @@
   "package": "net.longhaul.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractMountInventoryScreenMixin",
     "AvatarRendererMixin",
+    "LivingEntityRendererMixin",
     "SlotWidgetMixin"
   ],
   "injectors": {

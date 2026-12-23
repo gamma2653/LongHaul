@@ -23,7 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** Loads {@code data/<namespace>/weights/*.json} frames, attachments, road, orders and lands the same way, plus the config file. */
+/** Loads {@code data/<namespace>/weights/*.json} frames, attachments, animals, tack, road, orders and lands the same way, plus the config file. */
 public final class HaulDataLoader extends SimpleReloadListener<Settings> {
     public static final Identifier ID = LongHaul.id("haul_data");
 
@@ -34,6 +34,8 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
 
     private static final FileToIdConverter LANDS = FileToIdConverter.json("lands");
     private static final FileToIdConverter ATTACHMENTS = FileToIdConverter.json("attachments");
+    private static final FileToIdConverter ANIMALS = FileToIdConverter.json("animals");
+    private static final FileToIdConverter TACK = FileToIdConverter.json("tack");
 
     private record WeightFile(int priority, Optional<Float> defaultWeight, List<WeightTable.Rule> rules) {
         static final Codec<WeightFile> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -57,6 +59,20 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
         ).apply(i, AttachmentFile::new));
     }
 
+    private record AnimalFile(Identifier entity, AnimalStats stats) {
+        static final Codec<AnimalFile> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Identifier.CODEC.fieldOf("entity").forGetter(AnimalFile::entity),
+                AnimalStats.CODEC.fieldOf("stats").forGetter(AnimalFile::stats)
+        ).apply(i, AnimalFile::new));
+    }
+
+    private record TackFile(Identifier item, TackStats stats) {
+        static final Codec<TackFile> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Identifier.CODEC.fieldOf("item").forGetter(TackFile::item),
+                TackStats.CODEC.fieldOf("stats").forGetter(TackFile::stats)
+        ).apply(i, TackFile::new));
+    }
+
     @Override
     protected Settings prepare(SharedState state) {
         ResourceManager manager = state.resourceManager();
@@ -74,6 +90,11 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
         read(manager, ATTACHMENTS, AttachmentFile.CODEC).values().forEach(f -> attachments.put(f.item, f.stats));
         attachments.forEach((item, stats) -> rules.add(new WeightTable.Rule(item.toString(), stats.weight())));
 
+        Map<Identifier, AnimalStats> animals = new HashMap<>();
+        read(manager, ANIMALS, AnimalFile.CODEC).values().forEach(f -> animals.put(f.entity, f.stats));
+        Map<Identifier, TackStats> tack = new HashMap<>();
+        read(manager, TACK, TackFile.CODEC).values().forEach(f -> tack.put(f.item, f.stats));
+
         List<Stop> road = read(manager, ROAD, Stop.CODEC).entrySet().stream()
                 .map(e -> e.getValue().withId(ROAD.fileToId(e.getKey()).getPath()))
                 .sorted(Comparator.comparingInt(Stop::order))
@@ -87,7 +108,8 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
                 .toList();
 
         return new Settings(LongHaulConfig.load(), new WeightTable(fallback, rules), Map.copyOf(frames),
-                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()), lands, Map.copyOf(attachments));
+                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()), lands, Map.copyOf(attachments),
+                Map.copyOf(animals), Map.copyOf(tack));
     }
 
     @Override

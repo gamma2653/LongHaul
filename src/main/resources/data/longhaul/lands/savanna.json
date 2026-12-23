@@ -11,6 +11,7 @@
     "trades": ["minecraft:butcher", "minecraft:farmer", "minecraft:shepherd", "minecraft:fletcher"]
   },
   "goods": [
+    {"item": "minecraft:lead", "count": 1, "price": 1, "stock": 3},
     {"item": "minecraft:acacia_sapling", "count": 4, "price": 1, "stock": 3},
     {"item": "minecraft:acacia_log", "count": 16, "price": 2, "stock": 4},
     {"item": "minecraft:leather", "count": 6, "price": 2, "stock": 3},

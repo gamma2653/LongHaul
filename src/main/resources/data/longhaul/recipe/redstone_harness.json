@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "minecraft:redstone",
+    "P": "minecraft:piston",
+    "F": "longhaul:trail_harness"
+  },
+  "pattern": [
+    "RPR",
+    "RFR"
+  ],
+  "result": {
+    "id": "longhaul:redstone_harness"
+  }
+}

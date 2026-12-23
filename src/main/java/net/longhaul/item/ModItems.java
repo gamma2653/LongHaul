@@ -53,6 +53,14 @@ public final class ModItems {
     public static final Item PACK_FURNACE = attachment("pack_furnace");
     public static final List<Item> ATTACHMENTS = List.of(PACK_LANTERN, RAIN_COVER, SIDE_POUCH, SPRING, WIND_VENT, CRAFTING_BOARD, PACK_FURNACE);
 
+    /** Worn by pack animals. Their stats are data too, see {@code data/longhaul/tack}. */
+    public static final Item PACK_SADDLE = tack("pack_saddle");
+    public static final Item STURDY_PACK_SADDLE = tack("sturdy_pack_saddle");
+    public static final Item PACK_SHEET = tack("pack_sheet");
+    public static final Item TRAIL_HARNESS = tack("trail_harness");
+    public static final Item REDSTONE_HARNESS = tack("redstone_harness");
+    public static final List<Item> TACK = List.of(PACK_SADDLE, STURDY_PACK_SADDLE, PACK_SHEET, TRAIL_HARNESS, REDSTONE_HARNESS);
+
     /** What makes a {@link #PARCEL} somebody's cargo. */
     public static final DataComponentType<Parcel> PARCEL_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LongHaul.id("parcel"),
             DataComponentType.<Parcel>builder().persistent(Parcel.CODEC).networkSynchronized(ByteBufCodecs.fromCodecTrusted(Parcel.CODEC)).build());
@@ -100,6 +108,10 @@ public final class ModItems {
         return item(name, Item::new, new Item.Properties().stacksTo(1));
     }
 
+    private static Item tack(String name) {
+        return item(name, Item::new, new Item.Properties().stacksTo(1));
+    }
+
     private static Item frame(String name) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, LongHaul.id(name));
         return Registry.register(BuiltInRegistries.ITEM, key,
@@ -115,6 +127,7 @@ public final class ModItems {
                     TOOLS.forEach(output::accept);
                     CAMP.forEach(output::accept);
                     ATTACHMENTS.forEach(output::accept);
+                    TACK.forEach(output::accept);
                     output.accept(CAMP_KIT);
                 })
                 .build());
