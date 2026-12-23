@@ -157,7 +157,7 @@ public class RequestGameTest {
 
         put(player, 9, item, 12);
         helper.assertTrue(Requests.handIn(player, here, 1) == null, "that's not the open request");
-        helper.assertTrue(request.equals(Requests.handIn(player, here, 0)), "handed in");
+        helper.assertTrue(new Requests.Finished(request, false).equals(Requests.handIn(player, here, 0)), "handed in");
         helper.assertValueEqual(request.carried(player), 7, "left over");
         helper.assertTrue(Parcel.of(player.getInventory().getItem(10)) != null, "the parcel is still there");
         helper.assertValueEqual(count(player, attachment(request)), 1, "attachments");
@@ -229,7 +229,7 @@ public class RequestGameTest {
         ServerPlayer player = player(helper);
         Request request = open(player, here);
         put(player, 0, wanted(request), request.count());
-        helper.assertTrue(Requests.handIn(player, here, 0) != null, "handed in");
+        helper.assertValueEqual(Requests.handIn(player, here, 0).thanks(), request.key("thanks"), "thanks");
         helper.assertValueEqual(count(player, attachment(request)), 0, "no stand-in while the camp can grow");
         helper.succeedWhen(() -> {
             OutpostSystem.tend(level, outposts, here);
@@ -247,7 +247,7 @@ public class RequestGameTest {
         Request request = open(player, here);
         put(player, 0, wanted(request), request.count());
         helper.assertFalse(outposts.canGrow(here), "as big as it gets");
-        helper.assertTrue(Requests.handIn(player, here, 0) != null, "handed in");
+        helper.assertValueEqual(Requests.handIn(player, here, 0).thanks(), request.key("thanks_grown"), "thanks that promise no growth");
         helper.assertValueEqual(count(player, attachment(request)), 1, "attachments instead");
         helper.assertValueEqual(count(player, Items.EMERALD), request.pay().emeralds(), "and emeralds");
         helper.assertValueEqual(here.stage(), 3, "stage");

@@ -36,6 +36,18 @@ public final class Requests {
         static final Progress NONE = new Progress(Optional.empty(), 0, 0);
     }
 
+    /**
+     * A request that was finished just now.
+     *
+     * @param grew whether the camp grows for it
+     */
+    public record Finished(Request request, boolean grew) {
+        /** The keeper's words. They don't promise anything to a camp that has nothing left to grow. */
+        public String thanks() {
+            return request.key(request.pay().camp() && !grew ? "thanks_grown" : "thanks");
+        }
+    }
+
     private Requests() {
     }
 
@@ -126,9 +138,9 @@ public final class Requests {
      * Hands over what the open request is for, and pays.
      *
      * @param step how many requests the player thinks are done, so that a second click doesn't pay for the next one
-     * @return the finished request, or null if nothing happened
+     * @return what was finished, or null if nothing happened
      */
-    public static Request handIn(ServerPlayer player, Outpost here, int step) {
+    public static Finished handIn(ServerPlayer player, Outpost here, int step) {
         Progress progress = progress(player, here);
         Request request = progress.open().orElse(null);
         if (request == null || step != progress.done() || request.carried(player) < request.count()) {
@@ -150,6 +162,6 @@ public final class Requests {
         Journey.of(player).addStanding(here.id, pay.standing()).save(player);
         Deliveries.award(player, "request");
         player.level().playSound(null, player, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1);
-        return request;
+        return new Finished(request, grows);
     }
 }

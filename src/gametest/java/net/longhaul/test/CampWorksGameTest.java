@@ -229,6 +229,36 @@ public class CampWorksGameTest {
     }
 
     @GameTest
+    public void aTrampledGardenIsDugOver(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Outpost camp = oldCamp(helper, pad(helper), 1);
+        keep(helper, camp, 0);
+        BlockPos garden = camp.works().get("garden");
+        Block crop = level.getBlockState(garden.north().above()).getBlock();
+        // One side trodden down, one blown away, one picked, and one that somebody put a chest on.
+        level.setBlockAndUpdate(garden.north().above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(garden.north(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(garden.east().above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(garden.east(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(garden.south().above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(garden.west().above(), Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(garden.west(), Blocks.DIRT.defaultBlockState());
+        keep(helper, camp, 0);
+        keep(helper, camp, LONG_AFTER - 100);
+        helper.assertTrue(level.getBlockState(garden.north()).is(Blocks.DIRT), "not at once");
+        keep(helper, camp, LONG_AFTER);
+        for (Direction side : List.of(Direction.NORTH, Direction.EAST)) {
+            helper.assertTrue(level.getBlockState(garden.relative(side)).is(Blocks.FARMLAND), "soil again, " + side);
+            helper.assertTrue(level.getBlockState(garden.relative(side).above()).is(crop), "planted again, " + side);
+        }
+        helper.assertTrue(level.getBlockState(garden.south().above()).isAir(), "what was picked stays picked");
+        helper.assertTrue(level.getBlockState(garden.west().above()).is(Blocks.CHEST), "the chest stays");
+        helper.assertFalse(CampWorks.isTrampled(level, garden), "nothing left to do");
+        helper.assertValueEqual(camp.works().get("garden"), garden, "place of the garden");
+        helper.succeed();
+    }
+
+    @GameTest
     public void stationsAreForEverybody(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Outpost camp = oldCamp(helper, pad(helper), 3);

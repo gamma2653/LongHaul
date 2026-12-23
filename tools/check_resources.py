@@ -126,7 +126,7 @@ def check_requests(lang):
     requests = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "requests").glob("*.json"))}
     for name, request in requests.items():
         # An item has a name of its own, a tag doesn't.
-        needed = ["ask", "thanks"] + (["want"] if request["want"].startswith("#") else [])
+        needed = ["ask", "thanks"] + (["want"] if request["want"].startswith("#") else []) + (["thanks_grown"] if request["pay"].get("camp") else [])
         problems += [f"No translation for request.longhaul.{name}.{part}" for part in needed if f"request.longhaul.{name}.{part}" not in lang]
         problems += [f"Request {name}: there is no land called {land}" for land in request.get("lands", []) if land not in lands]
         if request["pay"].get("attachment") not in attachments:

@@ -490,7 +490,9 @@ public final class OutpostSystem {
             }
             BlockPos old = camp.works.get(station.kind());
             if (old != null) {
-                if (station.stands(level.getBlockState(old))) {
+                boolean stands = station.stands(level.getBlockState(old));
+                boolean trampled = stands && station == CampWorks.Station.GARDEN && CampWorks.isTrampled(level, old);
+                if (stands && !trampled) {
                     LOST_WORKS.remove(old);
                     continue;
                 }
@@ -498,6 +500,11 @@ public final class OutpostSystem {
                     continue;
                 }
                 LOST_WORKS.remove(old);
+                if (trampled) {
+                    nameCamp(level, camp);
+                    CampWorks.mendGarden(level, old, Rotation.values()[camp.turn], layout(level, camp));
+                    continue;
+                }
             }
             nameCamp(level, camp);
             List<CampLayout.Prop> layout = layout(level, camp);

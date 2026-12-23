@@ -89,7 +89,6 @@ public final class BoatSystem {
 
     private static final int SECOND = 20;
     private static final int SPRAY_WARNING = 60 * SECOND;
-    private static final float GOING_DOWN = 0.7F;
     /** Blocks a second that flowing water can add to a boat. */
     private static final float CURRENT = 3;
     private static final float SLACK = 0.5F;
@@ -227,21 +226,15 @@ public final class BoatSystem {
 
     /** Says how the boat is doing. True when it has gone down. */
     private static boolean warnOfWater(Voyage voyage, AbstractBoat boat, float water, float ratio) {
-        if (water == 0) {
-            voyage.warned = 0;
-        }
-        if (ratio <= 1 || water == 0) {
-            return false;
-        }
-        if (water >= 1) {
+        int before = voyage.warned;
+        voyage.warned = BoatLoad.warning(before, water, ratio);
+        if (voyage.warned > 0 && water >= 1) {
             tell(boat, "message.longhaul.boat_sunk");
             boat.level().playSound(null, boat, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.NEUTRAL, 0.8F, 0.7F);
             return true;
         }
-        int warning = water >= GOING_DOWN ? 2 : 1;
-        if (warning > voyage.warned) {
-            voyage.warned = warning;
-            tell(boat, warning == 2 ? "message.longhaul.boat_sinking" : "message.longhaul.boat_filling");
+        if (voyage.warned > before) {
+            tell(boat, voyage.warned == 2 ? "message.longhaul.boat_sinking" : "message.longhaul.boat_filling");
             boat.level().playSound(null, boat, SoundEvents.GENERIC_SPLASH, SoundSource.NEUTRAL, 0.5F, 0.8F);
         }
         return false;
