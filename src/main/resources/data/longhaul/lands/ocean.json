@@ -10,6 +10,13 @@
     "extras": ["minecraft:barrel", "minecraft:dried_kelp_block"],
     "trades": ["minecraft:fisherman"]
   },
+  "goods": [
+    {"item": "minecraft:kelp", "count": 24, "price": 1, "stock": 4},
+    {"item": "minecraft:salmon", "count": 8, "price": 2, "stock": 4},
+    {"item": "minecraft:sea_pickle", "count": 4, "price": 2, "stock": 3},
+    {"item": "minecraft:ink_sac", "count": 6, "price": 1, "stock": 3},
+    {"item": "minecraft:prismarine_shard", "count": 8, "price": 4, "stock": 2}
+  ],
   "words": {
     "mood": ["Grey", "Restless", "Deep", "Drowned", "Shining", "Fathomless", "Whaleback", "Nameless"],
     "stem": ["Whale", "Storm", "Coral", "Squid", "Dolphin", "Fathom", "Kelp"],

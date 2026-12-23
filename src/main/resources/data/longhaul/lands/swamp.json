@@ -10,6 +10,13 @@
     "extras": ["minecraft:mangrove_roots", "minecraft:cauldron", "minecraft:moss_block", "minecraft:barrel"],
     "trades": ["minecraft:fisherman", "minecraft:cleric", "minecraft:farmer"]
   },
+  "goods": [
+    {"item": "minecraft:slime_ball", "count": 4, "price": 3, "stock": 3},
+    {"item": "minecraft:lily_pad", "count": 8, "price": 1, "stock": 3},
+    {"item": "minecraft:clay_ball", "count": 24, "price": 2, "stock": 3},
+    {"item": "minecraft:mangrove_propagule", "count": 4, "price": 2, "stock": 2},
+    {"item": "minecraft:red_mushroom", "count": 8, "price": 1, "stock": 3}
+  ],
   "words": {
     "mood": ["Sunken", "Drowned", "Slow", "Green", "Croaking", "Misted", "Sodden", "Lost"],
     "stem": ["Reed", "Heron", "Frog", "Peat", "Sedge", "Eel", "Willow", "Newt", "Fen", "Bog"],

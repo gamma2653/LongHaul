@@ -102,6 +102,8 @@ Every camp is an outpost. A village becomes one when you use its bell, if at lea
 | One of us | 100 | no limit |
 
 - **Lockers.** Once you've delivered to an outpost or taken on a delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance.
+- **Minding.** Keepers you've worked with look after things while you walk. Leave up to three stacks of ore or raw food, and collect them smelted or cooked later. Once the camp has grown they cook twice as fast, and grow seeds and other crops too. It goes on however far away you are, and you can take back what isn't finished.
+- **Trade.** Every keeper, stranger or not, sells three or four things from their own land for emeralds: berries in the taiga, kelp on the coast, packed ice in the snow. Each has a small stock for you that is filled up every day.
 
 ## Road tools
 
@@ -147,12 +149,12 @@ All of them can be rebound. If you move leaning to other keys, Q and E go back t
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.4.1.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `longhaul-<version>.jar` in the `mods` folder. For multiplayer, the server and every player need both.
 
-You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps generate in land nobody has explored yet. In land that has been explored, the story road's camps are set up in empty space, and camps from older versions get a bedroll and the workstations they have grown into, wherever there's free space. If you remove the mod you lose its own items and blocks, anything in lockers, and your progress on the road. The rest of your inventory is safe.
+You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps generate in land nobody has explored yet. In land that has been explored, the story road's camps are set up in empty space, and camps from older versions get a bedroll and the workstations they have grown into, wherever there's free space. If you remove the mod you lose its own items and blocks, anything in lockers or left with keepers, and your progress on the road. The rest of your inventory is safe.
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
-- Item weights, frames, attachments, the road's stops, the outposts' orders and the lands (how camps look and what things are called) are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders` and `lands` under `data/longhaul` in `src/main/resources`.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- Item weights, frames, attachments, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell) and what keepers can grow are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders`, `lands` and `growing` under `data/longhaul` in `src/main/resources`.
 
 ## Build
 

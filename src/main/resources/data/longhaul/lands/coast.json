@@ -10,6 +10,13 @@
     "extras": ["minecraft:barrel", "minecraft:dried_kelp_block", "minecraft:oak_log", "minecraft:hay_block"],
     "trades": ["minecraft:fisherman", "minecraft:cartographer", "minecraft:leatherworker"]
   },
+  "goods": [
+    {"item": "minecraft:kelp", "count": 16, "price": 1, "stock": 4},
+    {"item": "minecraft:cod", "count": 8, "price": 2, "stock": 4},
+    {"item": "minecraft:sand", "count": 32, "price": 1, "stock": 4},
+    {"item": "minecraft:turtle_scute", "count": 1, "price": 6, "stock": 1},
+    {"item": "minecraft:nautilus_shell", "count": 1, "price": 8, "stock": 1}
+  ],
   "words": {
     "mood": ["Salt", "Shining", "Windblown", "Tidal", "Bright", "Driftwood", "Gull"],
     "stem": ["Gull", "Shell", "Salt", "Anchor", "Kelp", "Crab", "Tide", "Sail", "Heron", "Drift"],

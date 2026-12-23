@@ -10,6 +10,13 @@
     "extras": ["minecraft:blue_ice", "minecraft:spruce_log", "minecraft:barrel", "minecraft:snow_block"],
     "trades": ["minecraft:leatherworker", "minecraft:cleric", "minecraft:toolsmith"]
   },
+  "goods": [
+    {"item": "minecraft:packed_ice", "count": 8, "price": 2, "stock": 4},
+    {"item": "minecraft:snow_block", "count": 16, "price": 1, "stock": 4},
+    {"item": "minecraft:powder_snow_bucket", "count": 1, "price": 4, "stock": 1},
+    {"item": "minecraft:rabbit", "count": 6, "price": 2, "stock": 3},
+    {"item": "minecraft:spruce_log", "count": 16, "price": 2, "stock": 4}
+  ],
   "words": {
     "mood": ["White", "Frozen", "Bitter", "Breathless", "Glass", "Blue", "Endless", "Sleeping"],
     "stem": ["Frost", "Rime", "Snow", "Hoar", "Ice", "Ptarmigan", "Sleet", "Winter", "Drift", "Fox", "Owl", "Bear", "Sled", "Birch", "Glimmer", "North"],

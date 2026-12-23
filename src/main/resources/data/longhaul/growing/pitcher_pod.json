@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:pitcher_pod",
+  "crop": "minecraft:pitcher_plant",
+  "yield": 1,
+  "minutes": 2
+}

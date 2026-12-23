@@ -3,7 +3,7 @@
     python tools/check_resources.py
 
 Checks that every JSON file parses, every translation key in the code exists and is used, every frame, attachment and block has its
-files and name, every land can make all its names, and every delivery on the road has its text, a possible load, and is harder than the one before.
+files and name, every land can make all its names and has goods to sell, and every delivery on the road has its text, a possible load, and is harder than the one before.
 Standard library only.
 """
 import json
@@ -76,7 +76,7 @@ def main():
             problems.append(f"{block} has no block state file")
         if f"block.longhaul.{block}" not in lang:
             problems.append(f"{block} has no name in en_us.json")
-    return problems + check_lands() + check_road(lang) + check_translate(lang)
+    return problems + check_lands() + check_growing() + check_road(lang) + check_translate(lang)
 
 
 def check_translate(lang):
@@ -105,7 +105,18 @@ def check_lands():
         if look and look["cloth"] not in ("canvas", "red_canvas", "blue_canvas"):
             problems.append(f"{name}: there is no cloth called {look['cloth']}")
         problems += [f"{name}: there is no shelter called {s}" for s in look.get("shelters", []) if s not in ("tent", "lean_to", "hut")]
+        # A keeper offers up to four of them.
+        goods = land.get("goods") or base.get("goods", [])
+        if len(goods) < 3:
+            problems.append(f"{name}: needs at least three goods for its keepers to sell")
+        if len({g["item"] for g in goods}) < len(goods):
+            problems.append(f"{name}: sells the same item twice")
     return problems
+
+
+def check_growing():
+    seeds = [json.loads(p.read_text(encoding="utf-8"))["seed"] for p in sorted((DATA / "growing").glob("*.json"))]
+    return [f"More than one file says how to grow {seed}" for seed in sorted(set(seeds)) if seeds.count(seed) > 1]
 
 
 def check_road(lang):

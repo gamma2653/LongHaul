@@ -14,9 +14,11 @@ import net.longhaul.client.hud.WaymarkHud;
 import net.longhaul.client.map.MapTiles;
 import net.longhaul.client.render.BackLoad;
 import net.longhaul.client.render.BackLoadLayer;
+import net.longhaul.client.screen.KeeperScreen;
 import net.longhaul.client.screen.OutpostScreen;
 import net.longhaul.client.screen.PackScreen;
 import net.longhaul.data.Settings;
+import net.longhaul.keeper.KeeperView;
 import net.longhaul.map.MapTilePayload;
 import net.longhaul.map.MapView;
 import net.longhaul.menu.ModMenus;
@@ -36,6 +38,7 @@ public class LongHaulClient implements ClientModInitializer {
                 (payload, context) -> Settings.setClient(payload.settings()));
         ClientPlayNetworking.registerGlobalReceiver(OutpostView.TYPE,
                 (payload, context) -> context.client().gui.setScreen(new OutpostScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(KeeperView.TYPE, (payload, context) -> KeeperScreen.receive(context.client(), payload));
 
         ClientPlayNetworking.registerGlobalReceiver(MapView.TYPE, (payload, context) -> MapTiles.setView(payload));
         ClientPlayNetworking.registerGlobalReceiver(MapTilePayload.TYPE, (payload, context) -> MapTiles.set(payload.key(), payload.colors()));

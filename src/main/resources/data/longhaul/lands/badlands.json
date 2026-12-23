@@ -10,6 +10,13 @@
     "extras": ["minecraft:terracotta", "minecraft:orange_terracotta", "minecraft:barrel"],
     "trades": ["minecraft:mason", "minecraft:toolsmith", "minecraft:weaponsmith"]
   },
+  "goods": [
+    {"item": "minecraft:red_sand", "count": 32, "price": 1, "stock": 4},
+    {"item": "minecraft:terracotta", "count": 16, "price": 2, "stock": 4},
+    {"item": "minecraft:gold_nugget", "count": 16, "price": 3, "stock": 3},
+    {"item": "minecraft:dead_bush", "count": 4, "price": 1, "stock": 2},
+    {"item": "minecraft:cactus", "count": 8, "price": 1, "stock": 3}
+  ],
   "words": {
     "mood": ["Red", "Broken", "Rusted", "Painted", "Hollow", "Cracked", "Lawless"],
     "stem": ["Rust", "Vulture", "Copper", "Ember", "Dust", "Coyote", "Clay", "Gulch", "Pickaxe", "Cinder", "Mule", "Spade", "Brass", "Tinder"],

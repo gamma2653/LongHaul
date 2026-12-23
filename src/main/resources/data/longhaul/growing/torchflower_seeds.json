@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:torchflower_seeds",
+  "crop": "minecraft:torchflower",
+  "yield": 1,
+  "minutes": 2
+}

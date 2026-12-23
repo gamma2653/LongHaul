@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:beetroot_seeds",
+  "crop": "minecraft:beetroot",
+  "yield": 1,
+  "minutes": 0.5
+}

@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:carrot",
+  "crop": "minecraft:carrot",
+  "yield": 3,
+  "minutes": 1
+}

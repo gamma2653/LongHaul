@@ -10,6 +10,13 @@
     "extras": ["minecraft:red_wool", "minecraft:terracotta", "minecraft:water_cauldron", "minecraft:hay_block"],
     "trades": ["minecraft:mason", "minecraft:cleric", "minecraft:cartographer", "minecraft:librarian"]
   },
+  "goods": [
+    {"item": "minecraft:cactus", "count": 12, "price": 1, "stock": 4},
+    {"item": "minecraft:sandstone", "count": 32, "price": 1, "stock": 4},
+    {"item": "minecraft:rabbit_hide", "count": 6, "price": 2, "stock": 3},
+    {"item": "minecraft:glass", "count": 16, "price": 2, "stock": 3},
+    {"item": "minecraft:gunpowder", "count": 4, "price": 3, "stock": 2}
+  ],
   "words": {
     "mood": ["Dry", "Golden", "Thirsty", "Burning", "Shifting", "Bleached", "Nameless", "Noon"],
     "stem": ["Dune", "Scorpion", "Salt", "Date", "Amber", "Husk", "Jackal", "Sun", "Mirage", "Sand"],

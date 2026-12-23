@@ -91,6 +91,8 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - Keepers' camps, on the road or not, plus villages whose bell somebody has used, post delivery orders: cargo, destination, fragility and sometimes a time limit.
 - Delivered condition (damage and drops on the way, and for fragile cargo also rain) sets the reward. A covered pack stays dry.
 - Delivering to an outpost, or taking the road's cargo from one, links it to your **haul network**: a private locker there, and shipping between lockers. Shipping takes time and never moves the player. Instant shared storage was left out, because it would make carrying pointless.
+- **Keepers do the settled work,** since a carrier never settles. Ore, raw food or seeds left with one are smelted, cooked or grown by game time, worked out when somebody asks, so nothing has to stay loaded. The result still has to be fetched and carried. Growing and faster cooking need a camp that has grown, which is one more reason to deliver there.
+- **Keepers trade** a few goods of their land for emeralds, in small lots with a daily limit, so what you can buy depends on where you walk.
 
 ### Land and standing
 

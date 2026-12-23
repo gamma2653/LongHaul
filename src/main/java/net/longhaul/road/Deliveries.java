@@ -110,7 +110,8 @@ public final class Deliveries {
         }
     }
 
-    private static boolean isNear(ServerPlayer player, Outpost here) {
+    /** Whether the player is close enough to an outpost to do business there. */
+    public static boolean isNear(ServerPlayer player, Outpost here) {
         return player.level().dimension() == Level.OVERWORLD && player.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(here.pos())) <= REACH;
     }
 
@@ -446,7 +447,8 @@ public final class Deliveries {
         return new ItemStack(BuiltInRegistries.ITEM.getValue(reward.item()), reward.count());
     }
 
-    private static void give(ServerPlayer player, ItemStack stack) {
+    /** Into the inventory, or at the player's feet if it won't fit. */
+    public static void give(ServerPlayer player, ItemStack stack) {
         player.getInventory().add(stack);
         if (!stack.isEmpty()) {
             ItemEntity item = player.createItemStackToDrop(stack, false, false);
@@ -463,7 +465,7 @@ public final class Deliveries {
         }
     }
 
-    static void tell(ServerPlayer player, Component message) {
+    public static void tell(ServerPlayer player, Component message) {
         if (player.connection != null) {
             player.sendSystemMessage(message);
         }

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
-/** Drawing shared by the outpost and journal screens. */
+/** Drawing shared by the outpost, keeper and journal screens. */
 final class Ui {
     static final int TEXT = 0xFFE8E0D0;
     static final int DIM = 0xFFA89E8C;
@@ -22,8 +22,19 @@ final class Ui {
     static final int WARN = 0xFFF0924A;
     static final int BAD = 0xFFE0705A;
     private static final int LINE = 10;
+    /** How many tabs fit above a panel. */
+    static final int TABS = 5;
+    static final int TAB_HEIGHT = 20;
 
     private Ui() {
+    }
+
+    static int tabWidth(int panel) {
+        return panel / TABS - 2;
+    }
+
+    static int tabX(int left, int panel, int index) {
+        return left + 1 + index * (panel / TABS);
     }
 
     static void panel(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {

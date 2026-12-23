@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.longhaul.keeper.Trade;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -18,9 +19,15 @@ import net.minecraft.world.level.biome.Biome;
  * @param biomes   biome ids, or tags starting with #. {@code default} has none and is used where nothing else fits
  * @param patterns ways to build a name, by kind: region, camp, village, person. Words in braces are filled in
  * @param words    what may stand in for each word. Anything missing comes from {@code default}
+ * @param goods    what its keepers sell. If there are none, those of {@code default}
  */
-public record Land(String id, int priority, List<String> biomes, Look look, Map<String, List<String>> patterns, Map<String, List<String>> words) {
+public record Land(String id, int priority, List<String> biomes, Look look, Map<String, List<String>> patterns, Map<String, List<String>> words,
+                   List<Trade.Good> goods) {
     public static final String DEFAULT = "default";
+
+    public Land(String id, int priority, List<String> biomes, Look look, Map<String, List<String>> patterns, Map<String, List<String>> words) {
+        this(id, priority, biomes, look, patterns, words, List.of());
+    }
 
     /**
      * @param cloth    canvas, red_canvas or blue_canvas
@@ -52,7 +59,8 @@ public record Land(String id, int priority, List<String> biomes, Look look, Map<
             Codec.STRING.listOf().optionalFieldOf("biomes", List.of()).forGetter(Land::biomes),
             Look.CODEC.optionalFieldOf("look", Look.PLAIN).forGetter(Land::look),
             LISTS.optionalFieldOf("patterns", Map.of()).forGetter(Land::patterns),
-            LISTS.optionalFieldOf("words", Map.of()).forGetter(Land::words)
+            LISTS.optionalFieldOf("words", Map.of()).forGetter(Land::words),
+            Trade.Good.CODEC.listOf().optionalFieldOf("goods", List.of()).forGetter(Land::goods)
     ).apply(i, Land::new));
 
     /** With its id, and with the words and patterns it doesn't have taken from another land. */
@@ -61,7 +69,8 @@ public record Land(String id, int priority, List<String> biomes, Look look, Map<
         allPatterns.putAll(patterns);
         Map<String, List<String>> allWords = new HashMap<>(base == null ? Map.of() : base.words);
         allWords.putAll(words);
-        return new Land(newId, priority, biomes, look, Map.copyOf(allPatterns), Map.copyOf(allWords));
+        return new Land(newId, priority, biomes, look, Map.copyOf(allPatterns), Map.copyOf(allWords),
+                goods.isEmpty() && base != null ? base.goods : goods);
     }
 
     public boolean covers(Holder<Biome> biome) {
