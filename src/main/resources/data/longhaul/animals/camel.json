@@ -1,0 +1,8 @@
+{
+  "entity": "minecraft:camel",
+  "stats": {
+    "rating": 560,
+    "stability": 0.55,
+    "footing": 0.6
+  }
+}

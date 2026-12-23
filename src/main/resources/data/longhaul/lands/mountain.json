@@ -11,6 +11,7 @@
     "trades": ["minecraft:mason", "minecraft:armorer", "minecraft:toolsmith", "minecraft:cartographer"]
   },
   "goods": [
+    {"item": "minecraft:lead", "count": 1, "price": 1, "stock": 3},
     {"item": "minecraft:coal", "count": 16, "price": 2, "stock": 4},
     {"item": "minecraft:wind_charge", "count": 6, "price": 3, "stock": 3},
     {"item": "minecraft:raw_iron", "count": 8, "price": 3, "stock": 3},

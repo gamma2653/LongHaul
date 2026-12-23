@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "P": "#minecraft:planks",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "LLL",
+    "P P",
+    "S S"
+  ],
+  "result": {
+    "id": "longhaul:pack_saddle"
+  }
+}

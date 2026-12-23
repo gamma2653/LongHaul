@@ -96,6 +96,7 @@ final class ConfigTemplate {
         root.add("camp_kit", campKit);
         root.add("keepers", c.keepers().template());
         root.add("boats", c.boats().write());
+        root.add("animals", c.animals().write());
         return root;
     }
 }

@@ -60,7 +60,7 @@ public class BoatGameTest {
     }
 
     /** Like the game's mock player, but with a connection to nowhere: sitting down sends a packet. */
-    private static ServerPlayer player(GameTestHelper helper, GameType mode) {
+    static ServerPlayer player(GameTestHelper helper, GameType mode) {
         var server = helper.getLevel().getServer();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-rower"), false);
         ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
@@ -109,8 +109,8 @@ public class BoatGameTest {
         LongHaulConfig c = old.config();
         Settings.setServer(new Settings(new LongHaulConfig(c.blockMainInventory(), c.noFrame(), c.loadTiers(), c.balance(), c.stumble(),
                 c.secondsPerRedstone(), c.road(), c.ranks(), c.territory(), c.camps(), c.mapRadius(), c.exposure(), c.campKit(),
-                c.keepers(), boats),
-                old.weights(), old.frames(), old.road(), old.orders(), old.lands(), old.attachments()));
+                c.keepers(), boats, c.animals()),
+                old.weights(), old.frames(), old.road(), old.orders(), old.lands(), old.attachments(), old.animals(), old.tack()));
         try {
             test.run();
         } finally {

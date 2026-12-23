@@ -1,0 +1,9 @@
+{
+  "item": "longhaul:pack_saddle",
+  "stats": {
+    "place": "saddle",
+    "rating": 0.25,
+    "stability": 0.08,
+    "evens": 0.4
+  }
+}

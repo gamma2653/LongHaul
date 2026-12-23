@@ -8,7 +8,7 @@ Long Haul is a Fabric mod for Minecraft Java Edition. Its core idea: your invent
 
 ## Current state
 
-Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). What's left in the design (haul helpers, hazards) needs the user.
+Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). What's left in the design (sleds, carts, hazards) needs the user.
 
 - **Java 25.** The machine's JDK 17 only launches Gradle. `gradle/gradle-daemon-jvm.properties` makes Gradle download and use its own JDK 25. Don't change the system Java.
 - **The pack is stored in the 27 vanilla main slots** (inventory slots 9 to 35, bottom to top). `PackLoad` is a snapshot of them. This keeps chests, crafting, saving, death drops and uninstalling safe. `PackSlots` decides how many are usable, from the worn frame's height.
@@ -21,8 +21,9 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - **Land** (`works/Territories`): decided with the user. Players build with vanilla blocks around outposts, with a limit that rises with standing and ends at the top tier. Long Haul's own structures don't count.
 - **Lockers ship, they don't share:** sending things between outposts takes time, so carrying still matters.
 - **Attachments** (`item/Attachments`): kept in a component on the frame item, at most its `attachments` slots. `AttachmentSystem` runs them. Anything that keeps cargo dry registers a `pack/CargoCover`, and anything that wets it calls `Exposure.wet`.
+- **Pack animals** (`animal/`): `AnimalSystem` runs every `AbstractHorse` whose kind is in `data/longhaul/animals`. The cargo is the vanilla chests: `Burden` reads their three rows as left side, back and right side, and `AnimalLoad` is what clients are told. Balance only runs while someone leads or rides the animal, with the rules in `AnimalBalance`. `Tack` is worn in an attachment on the animal, not in its equipment slots. `Companions` decides which animals are with a player: parcels are loaded onto, counted on and handed in from those. Riders still balance their own pack.
 - **Boats** (`boat/`): `BoatSystem` works out a `BoatState` on the server and syncs it to the rower only. `AbstractBoatMixin` applies it on whichever side moves the boat, so the client predicts and nothing rubber-bands. No state means an untouched vanilla boat: keep it that way. The rules are in `BoatLoad` and `Waves`, and `RoutePlanner` uses the same `boats` config for what water costs.
-- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, attachments in `data/longhaul/attachments`, orders in `data/longhaul/orders`, lands and their goods in `data/longhaul/lands`, what keepers grow in `data/longhaul/growing`, what they ask for in `data/longhaul/requests`.
+- **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, attachments in `data/longhaul/attachments`, animals in `data/longhaul/animals`, tack in `data/longhaul/tack`, orders in `data/longhaul/orders`, lands and their goods in `data/longhaul/lands`, what keepers grow in `data/longhaul/growing`, what they ask for in `data/longhaul/requests`.
 
 ## Commands
 
@@ -52,7 +53,7 @@ CI (`.github/workflows/build.yml`) runs the build, tests, play-throughs and chec
 5. **Rendering.** Draw the stacked items on the player's back (feature renderer), in first and third person.
 6. **Frames.** Craftable sack, wooden frame, reinforced frame and redstone frame items worn in the chest slot (or a dedicated slot), each with capacity, height limit and a stability bonus.
 7. **Deliveries.** The story road, outposts and orders, cargo condition, haul network, land and standing, shared player structures.
-8. Later (don't start without the user): haul helpers and hazards, see `docs/DESIGN.md`.
+8. Later (don't start without the user): sleds, carts and hazards, see `docs/DESIGN.md`.
 
 ## Conventions
 

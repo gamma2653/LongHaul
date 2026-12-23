@@ -1,0 +1,9 @@
+{
+  "entity": "minecraft:llama",
+  "stats": {
+    "rating": 180,
+    "per_strength": 100,
+    "stability": 0.65,
+    "footing": 0.85
+  }
+}

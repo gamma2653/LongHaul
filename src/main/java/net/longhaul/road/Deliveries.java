@@ -69,7 +69,7 @@ public final class Deliveries {
 
         Haul order = journey.order().orElse(null);
         if (order != null && order.to() == here.id) {
-            List<Integer> parcels = Parcel.find(player, order.run());
+            List<Parcel.Place> parcels = Parcel.findAll(player, order.run());
             int missing = Cargo.parcels(order.cargo()) - parcels.size();
             if (missing > 0) {
                 show(player, here, Talk.ORDER_MISSING, "", missing);
@@ -94,7 +94,7 @@ public final class Deliveries {
         int at = journey.done().size();
         Haul story = journey.story().orElse(null);
         if (story != null && story.to() == here.id) {
-            List<Integer> parcels = Parcel.find(player, story.run());
+            List<Parcel.Place> parcels = Parcel.findAll(player, story.run());
             int missing = Cargo.parcels(story.cargo()) - parcels.size();
             if (missing > 0) {
                 show(player, here, Talk.MISSING, here.stop, missing);
@@ -225,7 +225,7 @@ public final class Deliveries {
         if (story == null || story.from() != here.id) {
             return false;
         }
-        int have = Parcel.find(player, story.run()).size();
+        int have = Parcel.findAll(player, story.run()).size();
         int needed = Cargo.parcels(story.cargo());
         if (Parcel.room(player) + have < needed) {
             tell(player, Component.translatable("message.longhaul.no_room", needed, Parcel.room(player) + have));
@@ -241,17 +241,17 @@ public final class Deliveries {
 
     // Handing in
 
-    private static int unload(ServerPlayer player, List<Integer> slots) {
+    private static int unload(List<Parcel.Place> parcels) {
         int condition = 0;
-        for (int slot : slots) {
-            condition += Parcel.of(player.getInventory().getItem(slot)).condition();
-            player.getInventory().setItem(slot, ItemStack.EMPTY);
+        for (Parcel.Place parcel : parcels) {
+            condition += Parcel.of(parcel.stack()).condition();
+            parcel.in().setItem(parcel.slot(), ItemStack.EMPTY);
         }
-        return slots.isEmpty() ? 100 : condition / slots.size();
+        return parcels.isEmpty() ? 100 : condition / parcels.size();
     }
 
-    private static int finishStory(ServerPlayer player, Outpost here, Haul haul, List<Integer> parcels) {
-        int condition = unload(player, parcels);
+    private static int finishStory(ServerPlayer player, Outpost here, Haul haul, List<Parcel.Place> parcels) {
+        int condition = unload(parcels);
         LongHaulConfig config = Settings.server().config();
         Journey before = Journey.of(player);
         Journey after = before.finishStory(condition)
@@ -312,8 +312,8 @@ public final class Deliveries {
         }
     }
 
-    private static int finishOrder(ServerPlayer player, Outpost here, Haul haul, List<Integer> parcels) {
-        int condition = unload(player, parcels);
+    private static int finishOrder(ServerPlayer player, Outpost here, Haul haul, List<Parcel.Place> parcels) {
+        int condition = unload(parcels);
         boolean late = haul.deadline() >= 0 && player.level().getGameTime() > haul.deadline();
         float worth = (0.5F + condition / 200F) * (late ? 0.5F : 1);
         int pay = Math.max(1, Math.round(haul.pay() * worth));

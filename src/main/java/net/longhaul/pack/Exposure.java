@@ -5,6 +5,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.longhaul.item.ModItems;
 import net.longhaul.road.Parcel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /** What water does to cargo: fragile parcels suffer, unless something covers them. */
@@ -16,12 +17,14 @@ public final class Exposure {
 
     /** Lowers the condition of every fragile parcel by this many points, unless they are covered. Returns whether anything was worn. */
     public static boolean wet(ServerPlayer player, int amount) {
-        if (CargoCover.isCovered(player)) {
-            return false;
-        }
+        return !CargoCover.isCovered(player) && wet(player.getInventory(), amount);
+    }
+
+    /** The same for anything that holds cargo and isn't covered. */
+    public static boolean wet(Container cargo, int amount) {
         boolean worn = false;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        for (int slot = 0; slot < cargo.getContainerSize(); slot++) {
+            ItemStack stack = cargo.getItem(slot);
             Parcel parcel = Parcel.of(stack);
             if (parcel != null) {
                 Parcel after = soak(parcel, amount);
@@ -42,10 +45,15 @@ public final class Exposure {
 
     /** Whether the player carries anything that water would harm. */
     static boolean isExposed(ServerPlayer player) {
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            Parcel parcel = Parcel.of(player.getInventory().getItem(slot));
+        return isExposed(player.getInventory()) && !CargoCover.isCovered(player);
+    }
+
+    /** Whether there is anything in here that water would harm. */
+    public static boolean isExposed(Container cargo) {
+        for (int slot = 0; slot < cargo.getContainerSize(); slot++) {
+            Parcel parcel = Parcel.of(cargo.getItem(slot));
             if (parcel != null && parcel.fragile() && parcel.condition() > 0) {
-                return !CargoCover.isCovered(player);
+                return true;
             }
         }
         return false;

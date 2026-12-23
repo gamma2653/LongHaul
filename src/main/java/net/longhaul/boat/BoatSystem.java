@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.longhaul.LongHaul;
+import net.longhaul.animal.AnimalSystem;
 import net.longhaul.config.BoatsConfig;
 import net.longhaul.data.Settings;
 import net.longhaul.pack.Exposure;
@@ -29,6 +30,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
@@ -182,16 +184,19 @@ public final class BoatSystem {
     }
 
     /**
-     * Everything on board against what the frames are rated for. The contents of a chest boat count against the rower's
+     * Everything on board against what the frames are rated for. The contents of a chest boat and of a llama's chests count against the rower's
      * frame: otherwise the chest would be a free hold. 0 if the rower is exempt.
      */
-    static float load(ServerPlayer rower, AbstractBoat boat) {
+    public static float load(ServerPlayer rower, AbstractBoat boat) {
         if (PackSlots.isExempt(rower)) {
             return 0;
         }
         float ratio = 0;
         for (Player player : players(boat)) {
             ratio += isLoaded(player) ? PackLoad.of(player).ratio() : 0;
+        }
+        for (AbstractHorse animal : animals(boat)) {
+            ratio += AnimalSystem.cargo(animal) / PackLoad.of(rower).frame().rating();
         }
         if (boat instanceof AbstractChestBoat chest) {
             float hold = 0;
@@ -205,6 +210,11 @@ public final class BoatSystem {
 
     private static List<ServerPlayer> players(AbstractBoat boat) {
         return boat.getPassengers().stream().filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast).toList();
+    }
+
+    /** Only llamas are narrow enough. */
+    private static List<AbstractHorse> animals(AbstractBoat boat) {
+        return boat.getPassengers().stream().filter(AbstractHorse.class::isInstance).map(AbstractHorse.class::cast).toList();
     }
 
     private static boolean isAfloat(AbstractBoat boat) {
@@ -258,7 +268,7 @@ public final class BoatSystem {
             return;
         }
         voyage.untilLook = SECOND - 1;
-        if (!afloat || players(boat).stream().noneMatch(BoatSystem::isLoaded)) {
+        if (!afloat || players(boat).stream().noneMatch(BoatSystem::isLoaded) && animals(boat).stream().allMatch(a -> AnimalSystem.cargo(a) == 0)) {
             voyage.roughness = 0;
             return;
         }
@@ -297,6 +307,7 @@ public final class BoatSystem {
         level.sendParticles(ParticleTypes.SPLASH, boat.getX(), boat.getY() + 0.6, boat.getZ(), 40, 0.8, 0.3, 0.8, 0.1);
         level.playSound(null, boat, SoundEvents.PLAYER_SPLASH, SoundSource.NEUTRAL, 0.4F, 1.1F);
         long now = level.getGameTime();
+        animals(boat).forEach(animal -> AnimalSystem.wet(animal, sea.sprayWear()));
         for (ServerPlayer player : players(boat)) {
             if (!PackSlots.isExempt(player) && Exposure.wet(player, sea.sprayWear()) && now - voyage.sprayWarned >= SPRAY_WARNING) {
                 voyage.sprayWarned = now;

@@ -1,0 +1,8 @@
+{
+  "entity": "minecraft:horse",
+  "stats": {
+    "rating": 360,
+    "stability": 0.45,
+    "footing": 0.5
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather",
+    "F": "longhaul:pack_saddle"
+  },
+  "pattern": [
+    "ILI",
+    "IFI"
+  ],
+  "result": {
+    "id": "longhaul:sturdy_pack_saddle"
+  }
+}

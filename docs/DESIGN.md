@@ -54,10 +54,17 @@ A sack or wooden frame has one attachment slot, a reinforced or redstone frame t
 
 Worn in the chest slot by default. Armor conflicts to be decided in testing (maybe frames give a little armor).
 
+### Pack animals
+
+- Llamas, mules and donkeys get a load you can see and a balance of their own. The vanilla chests are the cargo space, so uninstalling is safe.
+- They carry more than a person but can't lean, so how you pack them matters: the three rows of slots are left side, back and right side.
+- They need food and looking after, which gives camps and the land something to offer a traveller: a hitching post, leads, hay.
+- They can't climb ladders or use most road tools, and only llamas fit in boats, so your own pack still matters.
+- Tack is their line of upgrades, from a pack saddle to a redstone harness.
+
 ### Haul helpers (later)
 
 - **Drag sled:** an entity you hitch to and drag. Big capacity, slow, bad on stairs.
-- **Pack animals:** llamas, mules and donkeys get a load you can see and a balance of their own.
 - **Carts:** wheeled cargo for flat roads.
 
 ### The road

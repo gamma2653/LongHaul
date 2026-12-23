@@ -22,13 +22,13 @@ import net.longhaul.data.FrameStats;
 public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                              BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
                              boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius,
-                             ExposureConfig exposure, CampKitRules campKit, Keepers keepers, BoatsConfig boats) {
+                             ExposureConfig exposure, CampKitRules campKit, Keepers keepers, BoatsConfig boats, AnimalsConfig animals) {
 
     public LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                           BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
                           boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius) {
         this(blockMainInventory, noFrame, loadTiers, balance, stumble, secondsPerRedstone, road, ranks, territory, camps, mapRadius,
-                ExposureConfig.DEFAULT, CampKitRules.DEFAULT, Keepers.DEFAULT, BoatsConfig.DEFAULT);
+                ExposureConfig.DEFAULT, CampKitRules.DEFAULT, Keepers.DEFAULT, BoatsConfig.DEFAULT, AnimalsConfig.DEFAULT);
     }
 
     /** What finished story deliveries do for a carrier: more rated weight (0.1 is 10%) and stability from any frame. */
@@ -162,7 +162,9 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
             ExposureConfig.CODEC.optionalFieldOf("exposure", DEFAULT.exposure).forGetter(LongHaulConfig::exposure),
             CampKitRules.CODEC.optionalFieldOf("camp_kit", DEFAULT.campKit).forGetter(LongHaulConfig::campKit),
             Keepers.CODEC.optionalFieldOf("keepers", DEFAULT.keepers).forGetter(LongHaulConfig::keepers),
-            BoatsConfig.CODEC.optionalFieldOf("boats", DEFAULT.boats).forGetter(LongHaulConfig::boats)
+            BoatsConfig.CODEC.optionalFieldOf("boats", DEFAULT.boats).forGetter(LongHaulConfig::boats),
+            // The sixteenth, which is all a codec group takes: anything new goes into one of these.
+            AnimalsConfig.CODEC.optionalFieldOf("animals", DEFAULT.animals).forGetter(LongHaulConfig::animals)
     ).apply(i, LongHaulConfig::new));
 
     /** The heaviest tier whose limit the ratio has passed. */

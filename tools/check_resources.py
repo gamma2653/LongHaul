@@ -2,7 +2,7 @@
 
     python tools/check_resources.py
 
-Checks that every JSON file parses, every translation key in the code exists and is used, every frame, attachment and block has its
+Checks that every JSON file parses, every translation key in the code exists and is used, every frame, attachment, piece of tack and block has its
 files and name, every land can make all its names and has goods to sell, every request has its text and pay, and every delivery on the road has its text, a possible load, and is harder than the one before.
 Standard library only.
 """
@@ -63,6 +63,17 @@ def main():
     problems += [f"{name} has no file in attachments" for name in attachments if f"longhaul:{name}" not in items]
     for item in sorted(i.split(":")[1] for i in items if i.startswith("longhaul:")):
         for path in (ASSETS / f"items/{item}.json", ASSETS / f"models/item/{item}.json", ASSETS / f"textures/item/{item}.png"):
+            if not path.exists():
+                problems.append(f"{item} has no {path.relative_to(RESOURCES)}")
+        if f"item.longhaul.{item}" not in lang:
+            problems.append(f"{item} has no name in en_us.json")
+
+    tack = re.findall(r'= tack\("(\w+)"\)', code)
+    if not tack:
+        problems.append("Found no tack in ModItems.java; has the registration code changed?")
+    for item in tack:
+        for path in (DATA / f"tack/{item}.json", DATA / f"recipe/{item}.json", DATA / f"advancement/recipes/{item}.json",
+                     ASSETS / f"items/{item}.json", ASSETS / f"textures/item/{item}.png"):
             if not path.exists():
                 problems.append(f"{item} has no {path.relative_to(RESOURCES)}")
         if f"item.longhaul.{item}" not in lang:

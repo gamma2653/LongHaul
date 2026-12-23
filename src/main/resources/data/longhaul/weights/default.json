@@ -45,6 +45,11 @@
 
     { "match": "longhaul:bedroll", "weight": 1.5 },
     { "match": "longhaul:camp_kit", "weight": 40 },
+    { "match": "longhaul:pack_saddle", "weight": 8 },
+    { "match": "longhaul:sturdy_pack_saddle", "weight": 14 },
+    { "match": "longhaul:pack_sheet", "weight": 2 },
+    { "match": "longhaul:trail_harness", "weight": 3 },
+    { "match": "longhaul:redstone_harness", "weight": 6 },
     { "match": "longhaul:crate", "weight": 1 },
     { "match": "longhaul:cairn", "weight": 3 },
     { "match": "longhaul:canvas", "weight": 0.1 },

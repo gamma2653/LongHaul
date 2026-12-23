@@ -1,0 +1,8 @@
+{
+  "item": "longhaul:redstone_harness",
+  "stats": {
+    "place": "harness",
+    "footing": 0.5,
+    "auto_steady": 0.02
+  }
+}

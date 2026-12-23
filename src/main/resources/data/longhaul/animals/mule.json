@@ -1,0 +1,8 @@
+{
+  "entity": "minecraft:mule",
+  "stats": {
+    "rating": 620,
+    "stability": 0.65,
+    "footing": 0.75
+  }
+}

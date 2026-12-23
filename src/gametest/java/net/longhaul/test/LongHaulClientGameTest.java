@@ -107,7 +107,16 @@ public class LongHaulClientGameTest implements FabricClientGameTest {
         check(context.computeOnClient(c -> PackLoad.of(c.player).height()) == 6, "standing still on a slope is safe");
 
         context.getInput().holdKey(options -> options.keyUp);
-        int ticks = context.waitFor(c -> PackLoad.of(c.player).height() < 6, 300);
+        int ticks;
+        try {
+            ticks = context.waitFor(c -> PackLoad.of(c.player).height() < 6, 300);
+        } catch (AssertionError e) {
+            context.takeScreenshot("longhaul-hillside-failed");
+            String state = game.getServer().computeOnServer(s -> "at %s, turned %.0f, on ground %s, balance %.3f, load %d, ground %s, mode %s".formatted(player(s).position(),
+                    player(s).getYRot(), player(s).onGround(), BalanceSystem.balance(player(s)), PackLoad.of(player(s)).height(),
+                    player(s).level().getBlockState(player(s).blockPosition().below()), player(s).gameMode()));
+            throw new AssertionError("Expected: the load falls on a hillside, from " + ground + ". Player " + state, e);
+        }
         context.getInput().releaseKey(options -> options.keyUp);
         check(ticks > 20, "there is time to react, fell after " + ticks);
         context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));

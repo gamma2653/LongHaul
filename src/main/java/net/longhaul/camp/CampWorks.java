@@ -1,5 +1,6 @@
 package net.longhaul.camp;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CampWorks {
     public enum Station {
         TABLE(0, "table", Blocks.CRAFTING_TABLE),
+        /** For pack animals: the keeper feeds what is hitched. */
+        HITCH(0, "hitch", s -> s.is(BlockTags.FENCES), Component.translatable("message.longhaul.camp_hitch")),
         FURNACE(0, "furnace", Blocks.FURNACE),
         STEW_POT(0, "stew", ModBlocks.STEW_POT),
         SMOKER(1, "smoker", Blocks.SMOKER),
@@ -214,6 +217,9 @@ public final class CampWorks {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockPos next = cell.relative(side);
                 int height = CampBuilder.surface(level, next.getX(), next.getZ());
+                if (height >= origin.getY() && isFurniture(level, next.atY(height - 1))) {
+                    continue; // As high as a wall isn't level ground, even with things on all sides of it.
+                }
                 reachable |= !cells.contains(next) && height == origin.getY();
                 if (height >= origin.getY()) {
                     firm.add(side.getAxis());
@@ -224,6 +230,12 @@ public final class CampWorks {
             }
         }
         return reachable ? origin : null;
+    }
+
+    /** Something put there rather than land: a workstation, or what a player built. */
+    private static boolean isFurniture(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return isBuilt(level, pos) || Arrays.stream(Station.values()).anyMatch(station -> station.stands(state));
     }
 
     /** The same station somewhere else in the camp. Leaves room around it, and for what the camp may still get, if it can. */

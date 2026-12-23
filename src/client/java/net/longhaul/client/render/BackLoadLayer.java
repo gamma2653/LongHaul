@@ -61,7 +61,7 @@ public class BackLoadLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         pose.popPose();
     }
 
-    private static void submitLayer(PoseStack pose, SubmitNodeCollector collector, int light, int outline, BackLoad.Layer layer) {
+    static void submitLayer(PoseStack pose, SubmitNodeCollector collector, int light, int outline, BackLoad.Layer layer) {
         ItemStackRenderState item = layer.item();
         if (item.isEmpty()) {
             return;

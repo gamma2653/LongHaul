@@ -10,6 +10,7 @@
     "trades": ["minecraft:cartographer", "minecraft:farmer", "minecraft:fletcher", "minecraft:mason"]
   },
   "goods": [
+    {"item": "minecraft:lead", "count": 1, "price": 1, "stock": 3},
     {"item": "minecraft:bread", "count": 6, "price": 2, "stock": 4},
     {"item": "minecraft:apple", "count": 8, "price": 2, "stock": 3},
     {"item": "minecraft:wheat_seeds", "count": 16, "price": 1, "stock": 3},

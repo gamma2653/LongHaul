@@ -91,6 +91,9 @@ final class Ui {
         x += font.width(slots) + 4;
         Component weight = Component.translatable("screen.longhaul.load", Math.round(check.load()), Math.round(check.total()), Math.round(check.rating()));
         graphics.text(font, weight, x, y, check.overloads() ? WARN : DIM, false);
+        if (check.aside() > 0) {
+            graphics.text(font, Component.translatable("screen.longhaul.on_animals", check.aside()), x + font.width(weight) + 4, y, DIM, false);
+        }
     }
 
     /** What a road tool could do for this route. Returns the y below. */

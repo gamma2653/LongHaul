@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "NLN",
+    "L L",
+    "NLN"
+  ],
+  "result": {
+    "id": "longhaul:trail_harness"
+  }
+}

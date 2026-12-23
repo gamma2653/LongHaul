@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "longhaul:item/sturdy_pack_saddle"
+  }
+}

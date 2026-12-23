@@ -194,6 +194,7 @@ public final class CampLayout {
         station(CampWorks.Station.FURNACE, 3, 5, turned(Blocks.FURNACE, Direction.WEST));
         station(CampWorks.Station.SMOKER, 3, 6, turned(Blocks.SMOKER, Direction.WEST));
         garden(-2, 7);
+        station(CampWorks.Station.HITCH, -7, 5, wood("fence", Blocks.OAK_FENCE).defaultBlockState());
         station(CampWorks.Station.STONECUTTER, 6, 5, turned(Blocks.STONECUTTER, Direction.WEST));
         station(CampWorks.Station.GRINDSTONE, 6, 6, turned(Blocks.GRINDSTONE, Direction.WEST).setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
         station(CampWorks.Station.ANVIL, 5, 7, turned(Blocks.ANVIL, Direction.WEST));

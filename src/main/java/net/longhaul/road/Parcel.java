@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.longhaul.animal.Companions;
 import net.longhaul.item.ModItems;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.pack.PackSlots;
@@ -12,6 +13,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -75,12 +77,33 @@ public record Parcel(UUID owner, int run, float weight, boolean fragile, int con
         return slots;
     }
 
-    /** Free places on the back. */
-    public static int room(ServerPlayer player) {
-        return Math.max(0, PackSlots.capacity(player) - PackLoad.of(player).height());
+    /** Where a parcel is. */
+    record Place(Container in, int slot) {
+        ItemStack stack() {
+            return in.getItem(slot);
+        }
     }
 
-    /** Puts something on the back, or on the ground if it won't fit. */
+    /** All parcels of a run that a player has with them, on their own back and on their animals. */
+    static List<Place> findAll(ServerPlayer player, int run) {
+        List<Place> places = new ArrayList<>(find(player, run).stream().map(slot -> new Place(player.getInventory(), slot)).toList());
+        for (Container chests : Companions.chests(player)) {
+            for (int slot = 0; slot < chests.getContainerSize(); slot++) {
+                Parcel p = of(chests.getItem(slot));
+                if (p != null && p.run == run && p.owner.equals(player.getUUID())) {
+                    places.add(new Place(chests, slot));
+                }
+            }
+        }
+        return places;
+    }
+
+    /** Free places on the back and on the player's animals. */
+    public static int room(ServerPlayer player) {
+        return Math.max(0, PackSlots.capacity(player) - PackLoad.of(player).height()) + Companions.room(player);
+    }
+
+    /** Puts something on the back, on an animal of the player's if it won't fit, or on the ground. */
     public static void load(ServerPlayer player, ItemStack stack) {
         Inventory inventory = player.getInventory();
         for (int slot = PackLoad.FIRST_SLOT; slot < Inventory.INVENTORY_SIZE; slot++) {
@@ -88,6 +111,9 @@ public record Parcel(UUID owner, int run, float weight, boolean fragile, int con
                 inventory.setItem(slot, stack);
                 return;
             }
+        }
+        if (Companions.load(player, stack)) {
+            return;
         }
         ItemEntity item = player.createItemStackToDrop(stack, false, false);
         if (item != null) {
@@ -114,6 +140,14 @@ public record Parcel(UUID owner, int run, float weight, boolean fragile, int con
             } else if (!PackSlots.isPackSlot(slot)) {
                 inventory.setItem(slot, ItemStack.EMPTY);
                 load(player, stack);
+            }
+        }
+        for (Container chests : Companions.chests(player)) {
+            for (int slot = 0; slot < chests.getContainerSize(); slot++) {
+                Parcel p = of(chests.getItem(slot));
+                if (p != null && p.owner.equals(player.getUUID()) && !Journey.of(player).isActive(p.run)) {
+                    chests.setItem(slot, ItemStack.EMPTY);
+                }
             }
         }
     }
