@@ -50,7 +50,7 @@ In a boat the same ratio, over everyone aboard and a chest boat's hold, sets the
 | Reinforced frame | iron and wooden frame | 12 | high | medium |
 | Redstone frame | reinforced frame, redstone, pistons | 14 | high | auto-steadies slowly while powered (fuel: redstone dust) |
 
-A sack or wooden frame has one attachment slot, a reinforced or redstone frame two. Seven attachments compete for them, so a pack is built for a trip: lantern, rain cover, side pouch, spring, wind charge vent, crafting board and small furnace. The first three are crafted, the rest are earned on the road. They are kept on the frame item, with their own state, and hang at the sides where everyone can see them.
+A sack or wooden frame has one attachment slot, a reinforced or redstone frame two. Seven attachments compete for them, so a pack is built for a trip: lantern, rain cover, side pouch, spring, wind charge vent, crafting board and small furnace. The first three are crafted, the rest are earned on the road, and keepers pay with all of them for requests. They are kept on the frame item, with their own state, and hang at the sides where everyone can see them.
 
 Worn in the chest slot by default. Armor conflicts to be decided in testing (maybe frames give a little armor).
 
@@ -96,6 +96,7 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - Delivering to an outpost, or taking the road's cargo from one, links it to your **haul network**: a private locker there, and shipping between lockers. Shipping takes time and never moves the player. Instant shared storage was left out, because it would make carrying pointless.
 - **Keepers do the settled work,** since a carrier never settles. Ore, raw food or seeds left with one are smelted, cooked or grown by game time, worked out when somebody asks, so nothing has to stay loaded. The result still has to be fetched and carried. Growing and faster cooking need a camp that has grown, which is one more reason to deliver there.
 - **Keepers trade** a few goods of their land for emeralds, in small lots with a daily limit, so what you can buy depends on where you walk.
+- **Some keepers ask for things** that nobody has packed yet: ore, crops, wool, hides. It gives ordinary Minecraft a place on the road. Each keeper has a short, fixed list and one open request per player, sized as a detour and not a grind. Pay alternates between frame attachments, which are the player's own, and camp upgrades, which everyone shares.
 
 ### Land and standing
 
