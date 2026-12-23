@@ -47,6 +47,8 @@ Minecraft lets you carry a chest's worth of stone up a cliff without noticing. L
 | Reinforced frame | iron and wooden frame | 12 | high | medium |
 | Redstone frame | reinforced frame, redstone, pistons | 14 | high | auto-steadies slowly while powered (fuel: redstone dust) |
 
+A sack or wooden frame has one attachment slot, a reinforced or redstone frame two. Seven attachments compete for them, so a pack is built for a trip: lantern, rain cover, side pouch, spring, wind charge vent, crafting board and small furnace. The first three are crafted, the rest are earned on the road. They are kept on the frame item, with their own state, and hang at the sides where everyone can see them.
+
 Worn in the chest slot by default. Armor conflicts to be decided in testing (maybe frames give a little armor).
 
 ### Haul helpers (later)
@@ -79,7 +81,7 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 ### Outposts and deliveries
 
 - Keepers' camps, on the road or not, plus villages whose bell somebody has used, post delivery orders: cargo, destination, fragility and sometimes a time limit.
-- Delivered condition (damage and drops on the way) sets the reward.
+- Delivered condition (damage and drops on the way, and for fragile cargo also rain) sets the reward. A covered pack stays dry.
 - Delivering to an outpost, or taking the road's cargo from one, links it to your **haul network**: a private locker there, and shipping between lockers. Shipping takes time and never moves the player. Instant shared storage was left out, because it would make carrying pointless.
 
 ### Land and standing

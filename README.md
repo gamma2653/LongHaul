@@ -19,7 +19,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - **Visible load.** The stack is drawn on your back for you and other players, and tilts as you lose balance. In first person a small tower in the corner shows it instead.
 - **Weight.** Every item has a weight, shown in its tooltip. Shulker boxes and bundles count what's inside.
 - **Balance.** Side slopes, water, hits and sharp turns tip you. Lean against it, or stand still to recover. If you fall, the top one to three stacks go over the side, and fragile things may break.
-- **Frames.** Four craftable frames, worn in the chest slot.
+- **Frames.** Four craftable frames, worn in the chest slot, with room for attachments.
 
 ![The pack screen: the stack on your back, its weight, height and stability](docs/images/pack.jpg)
 
@@ -30,17 +30,31 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 | over 80% | 25% slower, no sprinting, jumps 30% lower (too low for a full block), 25% more fall damage |
 | over 100% | 50% slower, no sprinting, jumping or climbing, 25% more fall damage |
 
-| Frame | Stacks | Rated weight | Notes |
-|---|---|---|---|
-| none | 2 | 48 | very unsteady |
-| Sack | 4 | 120 | leather and string |
-| Wooden Frame | 8 | 280 | sticks, planks and leather |
-| Reinforced Frame | 12 | 560 | wooden frame and iron |
-| Redstone Frame | 14 | 560 | reinforced frame, redstone and pistons; steadies itself, burning one redstone dust from your inventory per minute of use |
+| Frame | Stacks | Rated weight | Attachments | Notes |
+|---|---|---|---|---|
+| none | 2 | 48 | 0 | very unsteady |
+| Sack | 4 | 120 | 1 | leather and string |
+| Wooden Frame | 8 | 280 | 1 | sticks, planks and leather |
+| Reinforced Frame | 12 | 560 | 2 | wooden frame and iron |
+| Redstone Frame | 14 | 560 | 2 | reinforced frame, redstone and pistons; steadies itself, burning one redstone dust from your inventory per minute of use |
 
 For scale, a stack of stone weighs 64 and a stack of logs about 38.
 
 Creative and spectator players are exempt.
+
+## Attachments
+
+Frames have slots for attachments, next to the frame in the pack screen. They hang at the sides of your pack, add a little weight, and stay on the frame when you take it off, drop it or build a better frame out of it. No two of the same kind fit on one frame.
+
+| Attachment | What it does | Where from |
+|---|---|---|
+| Pack Lantern | lights the way as you walk | crafted: lantern, leather, string and iron nuggets |
+| Rain Cover | keeps fragile cargo dry | crafted: leather, honeycomb and string |
+| Side Pouch | room for 3 more stacks, up to 27 in all | crafted: chest, leather and string |
+| Crafting Board | a crafting grid anywhere, from the pack screen | Oda, on the road |
+| Frame Spring | 40% less fall damage, and falls of 3 more blocks don't hurt | Vesna |
+| Small Furnace | smelts while you walk and waits while you stand. Needs fuel | Grusk |
+| Wind Charge Vent | press V to be blown forward and up, less far under a heavy load, with a soft landing. Uses a wind charge from your inventory | Sefa |
 
 ## The road
 
@@ -50,7 +64,7 @@ A story in twelve deliveries, told by the people you carry for. Near spawn, Mare
 
   ![Maren's offer: a bell for Tobin, with the route's profile, distance, climb and difficulty](docs/images/offer.jpg)
 - **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route.
-- **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
+- **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. Rain slowly wears fragile cargo too, unless you have a rain cover. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
 - **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The road also gives you every frame you need.
 
 ## Camps
@@ -112,7 +126,8 @@ Canvas (plain, red and blue, with stairs and slabs), crates, bedrolls and cairns
 | J | open the journal |
 | M | open the map |
 | G | thank the builder of what you're standing on or riding |
-| B | open the pack. Its *Inventory* button leads to armour and crafting |
+| B | open the pack. Its *Inventory* button leads to armour and crafting, and a crafting board or small furnace has its own |
+| V | use the wind charge vent |
 
 All of them can be rebound. If you move leaning to other keys, Q and E go back to normal.
 
@@ -125,8 +140,8 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how far you see for the map (`map_radius_chunks`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
-- Item weights, frames, the road's stops, the outposts' orders and the lands (how camps look and what things are called) are data pack files: see `weights`, `frames`, `road`, `orders` and `lands` under `data/longhaul` in `src/main/resources`.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- Item weights, frames, attachments, the road's stops, the outposts' orders and the lands (how camps look and what things are called) are data pack files: see `weights`, `frames`, `attachments`, `road`, `orders` and `lands` under `data/longhaul` in `src/main/resources`.
 
 ## Build
 
