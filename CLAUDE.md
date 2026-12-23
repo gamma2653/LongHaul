@@ -30,8 +30,14 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - `python tools/gen_assets.py`: redraw textures and write their models and block states. Edit the script, not the output. CI fails if they differ.
 - `./gradlew runReadmeScreenshots` (`-Pshots=bridge,camp` for some), then `python tools/readme_images.py`: retake the README's pictures (`ReadmeScreenshots`). Not part of CI. Look at them before committing.
 - `python tools/check_resources.py`: find missing or unused translations, missing frame, block and road files, and deliveries out of order of difficulty.
+- `npx changeset` (after `npm ci`), or write `.changeset/<name>.md` by hand: say what a pull request changes for players. The format is in `.changeset/README.md`.
+- `node tools/sync_version.mjs --check`: check that `package.json` and `mod_version` agree.
 
-CI (`.github/workflows/build.yml`) runs all of these on pull requests. A tag `v<mod_version>` publishes a release.
+CI (`.github/workflows/build.yml`) runs the build, tests, play-throughs and checks on pull requests.
+
+**Every pull request adds its own changeset**, each layer of a stack too. CI fails without one. If players won't notice the change, add an empty one.
+
+**Releases** (`.github/workflows/release.yml`): merging to `main` opens or updates the pull request *Version Long Haul*, which raises `package.json` and `mod_version` together and writes `CHANGELOG.md`. Merging that one builds, tags `v<mod_version>` and publishes the GitHub release. Never edit `mod_version` or push a version tag by hand. The version pull request starts no CI by itself: close and reopen it, or run *Build* by hand on `changeset-release/main`.
 
 ## Milestones
 

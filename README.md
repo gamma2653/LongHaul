@@ -141,13 +141,32 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 | `./gradlew spotlessApply` | fixes formatting, which `build` checks |
 | `python tools/gen_assets.py` | redraws the textures and writes the models |
 | `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | retakes the pictures above in the real game (needs Pillow). Most porters in them are posed stand-ins |
+| `node tools/sync_version.mjs --check` | finds a `mod_version` that differs from the version in `package.json` |
 | `python tools/check_resources.py` | finds missing translations, recipes, models and textures, name patterns that can't be filled in, and deliveries that are no harder than the one before |
 
 GitHub Actions runs all of these, the tests and the client play-throughs on every pull request, and keeps the jar and screenshots as downloads.
 
 ### Release
 
-Set `mod_version` in `gradle.properties`, merge it, then push a matching tag such as `v0.1.0`. A workflow builds it and publishes a GitHub release with the jar.
+Versions and the changelog come from [changesets](https://changesets.dev).
+
+1. **Every pull request adds a changeset**, also when it is stacked on another one: a file such as `.changeset/steadier-boats.md`, written by hand or with `npm ci` and `npx changeset`. CI fails without one. [.changeset/README.md](.changeset/README.md) has the details, and what to do when there is nothing to tell players.
+
+   ```
+   ---
+   "longhaul": minor
+   ---
+
+   Boats now carry weight. Overload one and it sinks.
+   ```
+2. **Merging to `main`** opens or updates the pull request *Version Long Haul*. It raises the version in `package.json` and `mod_version` in `gradle.properties` together, and writes `CHANGELOG.md`.
+3. **Merging that pull request** builds and tests the mod, tags it `v<mod_version>` and publishes a GitHub release with the jar and the changelog entry. If that fails, the next push to `main` tries again, or run the *Release* workflow by hand.
+
+Never edit `mod_version` or push a version tag by hand.
+
+The repository needs one setting, once: *Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests*. Without it the version pull request can't be opened.
+
+GitHub starts no workflows for a pull request that a workflow opened. To get checks on *Version Long Haul*, close and reopen it, or run the *Build* workflow by hand on the branch `changeset-release/main`. Either way, the release builds and tests everything again before it tags anything.
 
 ## Not yet
 
