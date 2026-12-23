@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,part=foot": {
+      "model": "longhaul:block/bedroll_foot"
+    },
+    "facing=north,part=head": {
+      "model": "longhaul:block/bedroll_head"
+    },
+    "facing=east,part=foot": {
+      "model": "longhaul:block/bedroll_foot",
+      "y": 90
+    },
+    "facing=east,part=head": {
+      "model": "longhaul:block/bedroll_head",
+      "y": 90
+    },
+    "facing=south,part=foot": {
+      "model": "longhaul:block/bedroll_foot",
+      "y": 180
+    },
+    "facing=south,part=head": {
+      "model": "longhaul:block/bedroll_head",
+      "y": 180
+    },
+    "facing=west,part=foot": {
+      "model": "longhaul:block/bedroll_foot",
+      "y": 270
+    },
+    "facing=west,part=head": {
+      "model": "longhaul:block/bedroll_head",
+      "y": 270
+    }
+  }
+}

@@ -40,6 +40,9 @@ public final class Deliveries {
     /** Condition of cargo that had to be handed out a second time. */
     private static final int REPACKED = 60;
 
+    /** How many things keepers of wayside camps have to say. */
+    private static final int CAMP_GREETINGS = 8;
+
     private static final int STORY_STANDING = 15;
     private static final int ORDER_STANDING = 12;
     private static final int SENDER_STANDING = 6;
@@ -74,6 +77,11 @@ public final class Deliveries {
         }
         if (here.isVillage()) {
             show(player, here, Talk.VILLAGE, "", 0);
+            return;
+        }
+
+        if (!here.isStation()) {
+            show(player, here, Talk.CAMP, "", 1 + Math.floorMod(here.id, CAMP_GREETINGS));
             return;
         }
 
@@ -123,7 +131,7 @@ public final class Deliveries {
             route = outposts.stations().get(journey.done().size() + 1).route;
         }
         int stacks = (int) outposts.locker(here.id, player.getUUID()).stream().filter(s -> !s.isEmpty()).count();
-        ServerPlayNetworking.send(player, new OutpostView(here.id, here.name, talk, stop, value, land(player, here),
+        ServerPlayNetworking.send(player, new OutpostView(here.id, here.name, here.isStation() ? here.place() : here.person, talk, stop, value, land(player, here),
                 journey.order().isPresent() ? List.of() : offers(player, here), targets, stacks, route));
     }
 
@@ -191,15 +199,17 @@ public final class Deliveries {
         Outpost to = stations.get(at + 1);
         Haul haul = new Haul(journey.runs() + 1, here.id, to.id, to.name, to.pos(), stop.cargo(), stop.key("reason"), 0, -1, to.route);
         journey.withStory(haul).addStanding(here.id, 0).save(player);
-        for (Stop.Reward gift : stop.gifts()) {
-            ItemStack stack = stack(gift);
-            if (Settings.server().isFrame(stack) && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+        // A frame first, to carry the load on. The rest last, so it doesn't take the load's place.
+        List<ItemStack> gifts = new ArrayList<>(stop.gifts().stream().map(Deliveries::stack).toList());
+        gifts.removeIf(stack -> {
+            boolean wear = Settings.server().isFrame(stack) && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+            if (wear) {
                 player.setItemSlot(EquipmentSlot.CHEST, stack);
-            } else {
-                give(player, stack);
             }
-        }
+            return wear;
+        });
         Parcel.create(player, haul, 100).forEach(parcel -> Parcel.load(player, parcel));
+        gifts.forEach(stack -> give(player, stack));
         award(player, "root");
         sound(player, true);
         return true;
@@ -254,6 +264,7 @@ public final class Deliveries {
             stop.bonus().forEach(reward -> give(player, stack(reward)));
             award(player, "pristine");
         }
+        Outposts.get(player.level().getServer()).delivered(here);
         player.giveExperiencePoints(stop.xp() * (50 + condition / 2) / 100);
         if (index + 1 >= road.size() || road.get(index + 1).chapter() != stop.chapter()) {
             award(player, "chapter_" + stop.chapter());
@@ -286,6 +297,7 @@ public final class Deliveries {
                 .addStanding(here.id, Math.max(1, Math.round(ORDER_STANDING * worth)))
                 .addStanding(haul.from(), Math.max(1, Math.round(SENDER_STANDING * worth)));
         after.save(player);
+        Outposts.get(player.level().getServer()).delivered(here);
         give(player, new ItemStack(Items.EMERALD, Math.min(pay, 64)));
         player.giveExperiencePoints(pay * 3);
         if (condition >= PRISTINE) {

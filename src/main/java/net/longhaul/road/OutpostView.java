@@ -12,12 +12,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /**
  * Server to client: what an outpost has to say to a player, and the business it can do with them.
  *
+ * @param other for a story camp, what the camp is called. For a wayside camp, the keeper. For a village, empty
  * @param talk  what the conversation is about
  * @param stop  id of the {@link Stop} the talk is about, or empty
  * @param value depends on the talk: parcels missing, condition in percent, emeralds paid
  * @param limit blocks the player may place here, or -1
  */
-public record OutpostView(int outpost, String name, Talk talk, String stop, int value, Land land,
+public record OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
                           List<Offer> offers, List<Target> targets, int lockerStacks, Route route) implements CustomPacketPayload {
     public enum Talk {
         /** Here is the next delivery. */
@@ -34,7 +35,9 @@ public record OutpostView(int outpost, String name, Talk talk, String stop, int 
         AFTER,
         /** Story keepers further up the road, and villages. */
         STRANGER,
-        VILLAGE;
+        VILLAGE,
+        /** The keeper of a wayside camp. {@code value} says which greeting they use. */
+        CAMP;
 
         static final Codec<Talk> CODEC = Codec.intRange(0, values().length - 1).xmap(i -> values()[i], Talk::ordinal);
     }
@@ -75,6 +78,7 @@ public record OutpostView(int outpost, String name, Talk talk, String stop, int 
     private static final Codec<OutpostView> DATA = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("outpost").forGetter(OutpostView::outpost),
             Codec.STRING.fieldOf("name").forGetter(OutpostView::name),
+            Codec.STRING.fieldOf("other").forGetter(OutpostView::other),
             Talk.CODEC.fieldOf("talk").forGetter(OutpostView::talk),
             Codec.STRING.fieldOf("stop").forGetter(OutpostView::stop),
             Codec.INT.fieldOf("value").forGetter(OutpostView::value),

@@ -1,0 +1,25 @@
+{
+  "priority": 20,
+  "biomes": ["minecraft:swamp", "minecraft:mangrove_swamp"],
+  "look": {
+    "cloth": "canvas",
+    "wood": "mangrove",
+    "shelters": ["hut", "lean_to"],
+    "paths": ["minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:gravel"],
+    "fill": "minecraft:mud_bricks",
+    "extras": ["minecraft:mangrove_roots", "minecraft:cauldron", "minecraft:moss_block", "minecraft:barrel"],
+    "trades": ["minecraft:fisherman", "minecraft:cleric", "minecraft:farmer"]
+  },
+  "words": {
+    "mood": ["Sunken", "Drowned", "Slow", "Green", "Croaking", "Misted", "Sodden", "Lost"],
+    "stem": ["Reed", "Heron", "Frog", "Peat", "Sedge", "Eel", "Willow", "Newt", "Fen", "Bog"],
+    "ground": ["Fens", "Mires", "Bogs", "Wetlands", "Sloughs", "Reeds"],
+    "field": ["fen", "mire", "marsh", "slough"],
+    "keepsake": ["Frogs", "Mist", "Reeds", "Lanterns", "Eels"],
+    "thing": ["Lantern", "Eel", "Punt", "Frog", "Boot", "Kettle"],
+    "halt": ["Landing", "Stilts", "Lamp", "Rest", "Island", "Dry"],
+    "camp_end": ["stilt", "landing", "isle", "lamp"],
+    "town": ["Landing", "Stilts"],
+    "town_end": ["fen", "mere", "ey", "marsh"]
+  }
+}

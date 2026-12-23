@@ -1,0 +1,28 @@
+{
+  "priority": 15,
+  "biomes": ["#minecraft:is_savanna"],
+  "look": {
+    "cloth": "red_canvas",
+    "wood": "acacia",
+    "shelters": ["tent", "lean_to"],
+    "paths": ["minecraft:dirt_path", "minecraft:packed_mud"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:hay_block", "minecraft:acacia_log", "minecraft:melon", "minecraft:terracotta"],
+    "trades": ["minecraft:butcher", "minecraft:farmer", "minecraft:shepherd", "minecraft:fletcher"]
+  },
+  "words": {
+    "mood": ["Wide", "Tawny", "Humming", "Sunlit", "Dusty", "Endless", "Yellow"],
+    "stem": ["Acacia", "Horse", "Lion", "Baobab", "Ochre", "Kite", "Drum", "Grass", "Ember"],
+    "ground": ["Plains", "Grasses", "Range", "Veld", "Horizon"],
+    "field": ["veld", "grass", "range"],
+    "keepsake": ["Drums", "Horses", "Dust", "Sunsets", "Grass"],
+    "thing": ["Drum", "Gourd", "Saddle", "Spear", "Awning"],
+    "halt": ["Shade", "Kraal", "Rest", "Fire", "Camp"],
+    "camp_end": ["shade", "kraal", "fire"],
+    "town": ["Kraal", "Shade"],
+    "town_end": ["ani", "ara", "veld", "ondo"],
+    "start": ["A", "Ba", "Che", "De", "E", "Ja", "Ka", "Le", "Ma", "Na", "Si", "Ta", "Zu"],
+    "middle": ["li", "mo", "ba"],
+    "end": ["ni", "ko", "sha", "mu", "ri", "ya", "bo", "la", "zi"]
+  }
+}

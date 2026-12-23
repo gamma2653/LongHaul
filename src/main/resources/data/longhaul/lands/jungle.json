@@ -1,0 +1,28 @@
+{
+  "priority": 20,
+  "biomes": ["#minecraft:is_jungle"],
+  "look": {
+    "cloth": "blue_canvas",
+    "wood": "jungle",
+    "shelters": ["lean_to", "tent", "hut"],
+    "paths": ["minecraft:packed_mud", "minecraft:moss_block", "minecraft:mossy_cobblestone"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:melon", "minecraft:jungle_log", "minecraft:mossy_cobblestone", "minecraft:bamboo_block"],
+    "trades": ["minecraft:cartographer", "minecraft:librarian", "minecraft:farmer", "minecraft:cleric"]
+  },
+  "words": {
+    "mood": ["Emerald", "Steaming", "Singing", "Tangled", "Forgotten", "Dripping", "Loud", "Vined"],
+    "stem": ["Vine", "Parrot", "Cocoa", "Ocelot", "Orchid", "Panda", "Bamboo", "Liana", "Moss", "Mango"],
+    "ground": ["Canopy", "Tangle", "Greens", "Rains", "Vines"],
+    "field": ["vine", "tangle", "canopy"],
+    "keepsake": ["Parrots", "Rain", "Idols", "Drums", "Orchids"],
+    "thing": ["Parrot", "Hammock", "Machete", "Idol", "Gourd"],
+    "halt": ["Hammocks", "Clearing", "Rest", "Perch", "Camp"],
+    "camp_end": ["perch", "vine", "clearing"],
+    "town": ["Clearing", "Temple"],
+    "town_end": ["tlan", "can", "ixa", "mal"],
+    "start": ["Ca", "Chi", "Ix", "Ita", "Ka", "Li", "Ma", "Ne", "Pa", "Qui", "Te", "Xo", "Ya"],
+    "middle": ["ma", "lu", "to"],
+    "end": ["tl", "ca", "li", "xa", "ni", "pa", "cua", "mi", "ro"]
+  }
+}

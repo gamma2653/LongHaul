@@ -1,0 +1,25 @@
+{
+  "priority": 35,
+  "biomes": ["#minecraft:is_ocean"],
+  "look": {
+    "cloth": "blue_canvas",
+    "wood": "oak",
+    "shelters": ["lean_to", "tent"],
+    "paths": ["minecraft:sand", "minecraft:gravel"],
+    "fill": "minecraft:sandstone",
+    "extras": ["minecraft:barrel", "minecraft:dried_kelp_block"],
+    "trades": ["minecraft:fisherman"]
+  },
+  "words": {
+    "mood": ["Grey", "Restless", "Deep", "Drowned", "Shining", "Fathomless", "Whaleback", "Nameless"],
+    "stem": ["Whale", "Storm", "Coral", "Squid", "Dolphin", "Fathom", "Kelp"],
+    "ground": ["Sound", "Deeps", "Waters", "Sea", "Shoals"],
+    "keepsake": ["Whales", "Wrecks", "Storms", "Bells", "Pearls"],
+    "halt": ["Raft", "Light", "Mooring", "Deck"],
+    "camp_end": ["raft", "light", "mooring"],
+    "town_end": ["haven", "port"]
+  },
+  "patterns": {
+    "region": ["The {mood} {ground}", "{stem} {ground}", "The {ground} of {keepsake}"]
+  }
+}

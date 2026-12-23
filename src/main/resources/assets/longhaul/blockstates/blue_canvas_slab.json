@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "longhaul:block/blue_canvas_slab"
+    },
+    "type=top": {
+      "model": "longhaul:block/blue_canvas_slab_top"
+    },
+    "type=double": {
+      "model": "longhaul:block/blue_canvas"
+    }
+  }
+}

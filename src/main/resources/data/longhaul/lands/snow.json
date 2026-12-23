@@ -1,0 +1,27 @@
+{
+  "priority": 30,
+  "biomes": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:snowy_slopes", "minecraft:grove", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:snowy_beach"],
+  "look": {
+    "cloth": "blue_canvas",
+    "wood": "spruce",
+    "shelters": ["hut", "hut", "tent"],
+    "paths": ["minecraft:gravel", "minecraft:gravel", "minecraft:gravel", "minecraft:snow_block"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:blue_ice", "minecraft:spruce_log", "minecraft:barrel", "minecraft:snow_block"],
+    "trades": ["minecraft:leatherworker", "minecraft:cleric", "minecraft:toolsmith"]
+  },
+  "words": {
+    "mood": ["White", "Frozen", "Bitter", "Breathless", "Glass", "Blue", "Endless", "Sleeping"],
+    "stem": ["Frost", "Rime", "Snow", "Hoar", "Ice", "Ptarmigan", "Sleet", "Winter", "Drift", "Fox", "Owl", "Bear", "Sled", "Birch", "Glimmer", "North"],
+    "ground": ["Wastes", "Drifts", "Snows", "Quiet", "Barrens", "Whites"],
+    "field": ["fell", "drift", "rime", "mere", "waste"],
+    "keepsake": ["Breath", "Bells", "Stars", "Silence", "Footprints"],
+    "thing": ["Stove", "Mitten", "Sled", "Candle", "Kettle", "Icepick"],
+    "halt": ["Hearth", "Stove", "Shelter", "Lamp", "Refuge", "Fire"],
+    "camp_end": ["hearth", "stove", "lee", "hold"],
+    "town_end": ["gard", "by", "fell", "stead", "mark"],
+    "start": ["As", "Bryn", "Dag", "Ei", "Fri", "Gud", "Hel", "In", "Kol", "Lum", "Nan", "Sai", "Siv", "Tov", "Yl"],
+    "middle": ["a", "i", "ka"],
+    "end": ["na", "rid", "uk", "dis", "lin", "mo", "va", "rik", "ka"]
+  }
+}

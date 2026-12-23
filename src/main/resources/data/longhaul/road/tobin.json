@@ -29,9 +29,21 @@
     {
       "item": "longhaul:sack",
       "count": 1
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 12
+    },
+    {
+      "item": "minecraft:bread",
+      "count": 4
     }
   ],
   "rewards": [
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    },
     {
       "item": "minecraft:bread",
       "count": 8

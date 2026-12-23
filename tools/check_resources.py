@@ -3,7 +3,7 @@
     python tools/check_resources.py
 
 Checks that every JSON file parses, every translation key in the code exists and is used, every frame and block has its
-files and name, and every delivery on the road has its text, a possible load, and is harder than the one before.
+files and name, every land can make all its names, and every delivery on the road has its text, a possible load, and is harder than the one before.
 Standard library only.
 """
 import json
@@ -64,7 +64,7 @@ def main():
             problems.append(f"{block} has no block state file")
         if f"block.longhaul.{block}" not in lang:
             problems.append(f"{block} has no name in en_us.json")
-    return problems + check_road(lang) + check_translate(lang)
+    return problems + check_lands() + check_road(lang) + check_translate(lang)
 
 
 def check_translate(lang):
@@ -74,6 +74,25 @@ def check_translate(lang):
         for key in re.findall(r'"((?:advancement|cargo|order)\.longhaul\.[\w.]+)"', path.read_text(encoding="utf-8")):
             if key not in lang:
                 problems.append(f"No translation for {key}, used in {path.relative_to(DATA)}")
+    return problems
+
+
+def check_lands():
+    """Name patterns must only use words that the land, or the default one, has."""
+    lands = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "lands").glob("*.json"))}
+    base = lands.get("default")
+    if not base:
+        return ["There is no default land"]
+    problems = [f"The default land has no {kind} names" for kind in ("region", "camp", "village", "person") if not base["patterns"].get(kind)]
+    for name, land in lands.items():
+        words = base["words"] | land.get("words", {})
+        patterns = base["patterns"] | land.get("patterns", {})
+        for text in [p for ps in patterns.values() for p in ps] + [w for ws in words.values() for w in ws]:
+            problems += [f"{name}: no words for {{{word}}}" for word in re.findall(r"\{(\w+)}", text) if word != "person" and not words.get(word)]
+        look = land.get("look", {})
+        if look and look["cloth"] not in ("canvas", "red_canvas", "blue_canvas"):
+            problems.append(f"{name}: there is no cloth called {look['cloth']}")
+        problems += [f"{name}: there is no shelter called {s}" for s in look.get("shelters", []) if s not in ("tent", "lean_to", "hut")]
     return problems
 
 

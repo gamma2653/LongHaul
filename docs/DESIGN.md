@@ -62,9 +62,21 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - **Difficulty** = effort of the easiest route x load. Effort counts distance, climbs (steeper is much worse), descents and water. The load factor grows with weight and number of parcels. Each delivery is at least 5% harder than the one before.
 - Ranks for every three deliveries raise rated weight and stability and teach tool recipes. Frames are given along the way, so the story can be finished without crafting.
 
+### Camps, night and names
+
+- Camps are world generation: a structure in every Overworld biome, dressed by a **land** (cloth, wood, shelters, paths, trades and words for names). The road is planned a few legs ahead of anybody, picks generated camps where they suit, and otherwise has one generated where it stops.
+- **Night is for the open country.** Monsters don't spawn or hunt in a camp's firelight, and every camp has a bedroll. The offer says when a walk would run into the dark. The player decides.
+- Camps grow in three steps with the deliveries they get.
+- **Regions** of about 640 blocks, camps, villages and keepers are named from patterns of words that belong to the land.
+
+### Map
+
+- One per player, filled in by walking. It shows what you've explored (land and named regions) and what you've influenced (standing, land, routes, works).
+- **Cairns** are waymarks for everyone.
+
 ### Outposts and deliveries
 
-- Keepers' camps on the road, plus villages whose bell somebody has used, post delivery orders: cargo, destination, fragility and sometimes a time limit.
+- Keepers' camps, on the road or not, plus villages whose bell somebody has used, post delivery orders: cargo, destination, fragility and sometimes a time limit.
 - Delivered condition (damage and drops on the way) sets the reward.
 - Delivering to an outpost, or taking the road's cargo from one, links it to your **haul network**: a private locker there, and shipping between lockers. Shipping takes time and never moves the player. Instant shared storage was left out, because it would make carrying pointless.
 

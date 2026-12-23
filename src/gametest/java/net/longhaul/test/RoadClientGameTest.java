@@ -1,19 +1,28 @@
 package net.longhaul.test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.longhaul.LongHaul;
+import net.longhaul.camp.CampSites;
 import net.longhaul.client.PackKeys;
+import net.longhaul.client.map.MapTiles;
 import net.longhaul.client.screen.JournalScreen;
+import net.longhaul.client.screen.MapScreen;
 import net.longhaul.client.screen.OutpostScreen;
 import net.longhaul.data.Settings;
 import net.longhaul.item.ModItems;
+import net.longhaul.map.MapView;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.road.Cargo;
+import net.longhaul.road.Daylight;
 import net.longhaul.road.Deliveries;
 import net.longhaul.road.Journey;
+import net.longhaul.road.OutpostSystem;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Route;
@@ -30,11 +39,19 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** The road in a normally generated world: real terrain, real clicks on keepers, real screens. */
@@ -42,9 +59,11 @@ import net.minecraft.world.phys.Vec3;
 public class RoadClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (!System.getProperty("longhaul.clientTest", "road").equals("road")) {
+        String part = System.getProperty("longhaul.clientTest", "road");
+        if (!part.equals("road") && !part.equals("roadEnd")) {
             return; // Another run is doing this one.
         }
+        Quiet.mute(context);
         TestWorldSave save;
         try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
             creator.setSeed("longhaul");
@@ -58,12 +77,19 @@ public class RoadClientGameTest implements FabricClientGameTest {
             context.waitFor(c -> c.player.hasAttached(Journey.WAYMARK), 600);
             waitForStations(context, game, 3);
 
+            if (part.equals("roadEnd")) {
+                everyKeeperStandsAtTheirPost(context, game);
+                zipline(context, game);
+                return;
+            }
             meetMaren(context, game);
             deliverTheBell(context, game);
+            nightAtCamp(context, game);
             ordersAndLocker(context, game);
             journal(context);
-            everyKeeperStandsAtTheirPost(context, game);
-            zipline(context, game);
+            map(context, "road-map");
+            waysideCamp(context, game);
+            map(context, "road-map-far");
         }
         try (TestSingleplayerContext game = save.open()) {
             context.waitTicks(20);
@@ -122,7 +148,7 @@ public class RoadClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("road-camp");
         talk(context);
         context.takeScreenshot("road-story");
-        readOn(context, 4);
+        readOn(context, 5);
         context.takeScreenshot("road-offer");
         context.clickScreenButton("button.longhaul.accept");
         context.waitTicks(10);
@@ -143,6 +169,121 @@ public class RoadClientGameTest implements FabricClientGameTest {
         context.clickScreenButton("button.longhaul.continue");
         context.waitTicks(10);
         check(context.computeOnClient(c -> c.gui.screen() instanceof OutpostScreen), "the next delivery is offered");
+        context.setScreen(() -> null);
+    }
+
+    /** Normal difficulty, midnight, nothing but a fire. */
+    private static void nightAtCamp(ClientGameTestContext context, TestSingleplayerContext game) {
+        visit(context, game, 1);
+        game.getServer().runCommand("difficulty normal");
+        game.getServer().runCommand("time set 18000");
+        BlockPos fire = game.getServer().computeOnServer(s -> Outposts.get(s).stations().get(1).pos());
+        game.getServer().runCommand("clear @a");
+        List<UUID> strays = game.getServer().computeOnServer(s -> {
+            List<UUID> ids = new ArrayList<>();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos at = s.overworld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fire.relative(side, 11));
+                Mob zombie = EntityTypes.ZOMBIE.create(s.overworld(), EntitySpawnReason.COMMAND);
+                zombie.snapTo(Vec3.atBottomCenterOf(at));
+                zombie.setPersistenceRequired();
+                s.overworld().addFreshEntity(zombie);
+                ids.add(zombie.getUUID());
+            }
+            return ids;
+        });
+        context.waitTicks(20);
+        context.takeScreenshot("road-night");
+        context.waitTicks(300);
+        game.getServer().runOnServer(s -> {
+            check(player(s).getHealth() == player(s).getMaxHealth(), "nobody was hurt at the fire");
+            int left = 0;
+            for (UUID id : strays) {
+                Mob zombie = (Mob) s.overworld().getEntity(id);
+                if (zombie == null || zombie.isDeadOrDying()) {
+                    left++;
+                    continue;
+                }
+                check(zombie.getTarget() != player(s), "it doesn't hunt");
+                LongHaul.LOGGER.info("STRAY {} blocks from the fire", Math.round(zombie.position().distanceTo(Vec3.atCenterOf(fire))));
+                left += zombie.position().distanceTo(Vec3.atCenterOf(fire)) > 18 ? 1 : 0;
+                zombie.discard();
+            }
+            // One of them starts with its back to a lake.
+            check(left >= strays.size() - 1, "strays leave, but only " + left + " did");
+            int near = 0;
+            int far = 0;
+            for (var entity : s.overworld().getAllEntities()) {
+                if (entity instanceof Enemy && !entity.hasAttached(OutpostSystem.KEEPER) && s.overworld().canSeeSky(entity.blockPosition())) {
+                    if (entity.position().distanceTo(Vec3.atCenterOf(fire)) < 16) {
+                        near++;
+                    } else {
+                        far++;
+                    }
+                }
+            }
+            LongHaul.LOGGER.info("NIGHT {} monsters near the camp, {} further off", near, far);
+            check(near == 0 && far > 0, "monsters outside, not here: " + near + " near, " + far + " far");
+            ServerPlayer player = player(s);
+            BlockPos bed = Outposts.get(s).stations().get(1).beds().getFirst();
+            check(s.overworld().getBlockState(bed).is(ModBlocks.BEDROLL), "there is a bed");
+            player.teleportTo(bed.getX() + 0.5, bed.getY() + 0.5, bed.getZ() + 0.5);
+            s.overworld().getBlockState(bed).useWithoutItem(s.overworld(), player, new BlockHitResult(Vec3.atCenterOf(bed), Direction.UP, bed, false));
+            check(player.isSleeping(), "fell asleep");
+            check(player.getRespawnConfig() != null, "will wake here after dying");
+        });
+        context.waitTicks(140);
+        game.getServer().runOnServer(s -> check(Daylight.of(s.overworld().getOverworldClockTime(), 0) == Daylight.FINE && !player(s).isSleeping(), "it's morning"));
+        game.getServer().runCommand("difficulty peaceful");
+        game.getServer().runCommand("time set noon");
+        visit(context, game, 1);
+    }
+
+    /** A camp nobody planned: found, named and kept because somebody walked past. */
+    private static void waysideCamp(ClientGameTestContext context, TestSingleplayerContext game) {
+        BlockPos camp = game.getServer().computeOnServer(s -> CampSites.around(s.overworld(), player(s).blockPosition(), 1500).stream()
+                .filter(c -> Outposts.get(s).all().stream().noneMatch(o -> o.pos().closerThan(c, 64)))
+                .min(java.util.Comparator.comparingDouble(player(s).blockPosition()::distSqr)).orElseThrow());
+        game.getServer().runCommand("effect give @a minecraft:slow_falling 60 0 true");
+        game.getServer().runCommand("tp @a %d %d %d".formatted(camp.getX(), camp.getY() + 20, camp.getZ()));
+        Outpost found = null;
+        for (int i = 0; i < 60 && (found == null || found.keeper() == null); i++) {
+            context.waitTicks(10);
+            found = game.getServer().computeOnServer(s -> Outposts.get(s).campWithin(camp, 16));
+        }
+        check(found != null && found.keeper() != null && !found.person.isEmpty() && !found.beds().isEmpty(), "a camp by the way, with a keeper and beds");
+        LongHaul.LOGGER.info("WAYSIDE {} at {} {}", found.person, found.name, found.pos());
+        BlockPos pos = found.pos();
+        game.getServer().runCommand("effect clear @a minecraft:slow_falling");
+        game.getServer().runCommand("tp @a %.1f %d %.1f 180 15".formatted(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.7));
+        game.getConnection().waitForChunksRender();
+        context.waitTicks(10);
+        talk(context);
+        context.takeScreenshot("road-wayside-talk");
+        context.setScreen(() -> null);
+        game.getServer().runCommand("gamemode spectator @a");
+        context.getInput().pressKey(o -> o.keyToggleGui);
+        game.getServer().runCommand("tp @a %.1f %d %.1f 180 58".formatted(pos.getX() + 0.5, pos.getY() + 15, pos.getZ() + 9.5));
+        context.waitTicks(20);
+        context.takeScreenshot("road-wayside");
+        context.getInput().pressKey(o -> o.keyToggleGui);
+        game.getServer().runCommand("gamemode survival @a");
+    }
+
+    private static void map(ClientGameTestContext context, String name) {
+        context.getInput().pressKey(PackKeys.MAP);
+        context.waitForScreen(MapScreen.class);
+        context.waitTicks(45);
+        for (int i = 0; i < 4 && name.endsWith("far"); i++) {
+            context.getInput().scroll(-1);
+            context.waitTicks(1);
+        }
+        context.waitTicks(5);
+        context.takeScreenshot(name);
+        context.runOnClient(c -> {
+            MapView view = MapTiles.view();
+            check(!MapTiles.isEmpty(), "land on the map");
+            check(view.places().size() >= 2 && !view.regions().isEmpty() && view.routes().size() == 1, "and places, names and the road: " + view);
+        });
         context.setScreen(() -> null);
     }
 
@@ -194,10 +335,19 @@ public class RoadClientGameTest implements FabricClientGameTest {
                 last = difficulty;
             }
         });
+        int generated = 0;
         for (int station : new int[] {7, 8, 10, 12}) {
             visit(context, game, station);
             context.takeScreenshot("road-keeper-" + station);
+            game.getServer().runOnServer(s -> {
+                Outpost camp = Outposts.get(s).stations().get(station);
+                LongHaul.LOGGER.info("CAMP {} at {} {}: generated {}, beds {}", camp.stop, camp.place(), camp.pos(), CampSites.at(s.overworld(), ChunkPos.containing(camp.pos())) != null, camp.beds());
+                check(!camp.beds().isEmpty() || !s.overworld().getFluidState(camp.pos().below(2)).isEmpty(), "somewhere to sleep at " + camp.stop);
+                check(!(s.overworld().getEntity(camp.keeper()) instanceof Monster m) || !m.isPreventingPlayerRest(s.overworld(), player(s)), camp.stop + " lets you sleep");
+            });
+            generated += game.getServer().computeOnServer(s -> CampSites.at(s.overworld(), ChunkPos.containing(Outposts.get(s).stations().get(station).pos())) != null ? 1 : 0);
         }
+        check(generated >= 3, "the road's camps come with the land, but only " + generated + " of 4 did");
         talk(context);
         context.takeScreenshot("road-end");
         context.setScreen(() -> null);

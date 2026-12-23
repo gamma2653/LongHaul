@@ -1,0 +1,109 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "longhaul:block/bedroll_head",
+    "particle": "longhaul:block/bedroll_head"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all"
+        },
+        "up": {
+          "texture": "#all"
+        },
+        "north": {
+          "texture": "#all"
+        },
+        "south": {
+          "texture": "#all"
+        },
+        "west": {
+          "texture": "#all"
+        },
+        "east": {
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        2
+      ],
+      "to": [
+        13,
+        4,
+        7
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4,
+            3,
+            12,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            4,
+            3,
+            12,
+            6
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            4,
+            3,
+            12,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            4,
+            3,
+            12,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            4,
+            3,
+            12,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            4,
+            3,
+            12,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

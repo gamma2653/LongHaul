@@ -1,4 +1,4 @@
-"""Draws the textures and icon, and writes the matching model and block state files.
+"""Draws the textures and icon, and writes the matching model and block state files, plus recipes and drops for canvas.
 
     python tools/gen_assets.py            write the files
     python tools/gen_assets.py --check    fail if any file is missing or out of date
@@ -11,7 +11,9 @@ import sys
 import zlib
 from pathlib import Path
 
-ASSETS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/longhaul"
+RESOURCES = Path(__file__).resolve().parent.parent / "src/main/resources"
+ASSETS = RESOURCES / "assets/longhaul"
+DATA = RESOURCES / "data/longhaul"
 
 PALETTE = {
     ".": (0, 0, 0, 0),
@@ -45,6 +47,24 @@ ART = {
 .kddtddddddtddk.
 .kddtddddddtddk.
 ..kkkkkkkkkkkk..
+................
+................
+""",
+    "bedroll": """
+................
+................
+................
+................
+....kkkkkkkkk...
+..kkccccccccck..
+.kcttbbbbbbbbdk.
+.kctckbbsbbbbsk.
+.ktckckbsbbbbsk.
+.ktckckbsbbbbsk.
+.kctckbbsbbbbsk.
+.kcttddddddddsk.
+..kkkkkkkkkkkk..
+................
 ................
 ................
 """,
@@ -240,8 +260,147 @@ def post(x, y):
     return shade(PALETTE["b"], 0.8 + 0.3 * grain("post", x, y // 5))
 
 
+CLOTH = {"canvas": (206, 186, 150), "red_canvas": (158, 74, 56), "blue_canvas": (82, 104, 134)}
+
+
+def weave(color):
+    """Coarse cloth: threads over and under, with a seam now and then."""
+    def rule(x, y):
+        thread = 1.03 if (x + y) % 2 else 0.95
+        seam = 0.84 if y == 15 or x == 7 and y % 3 == 0 else 1
+        return shade(color, thread * seam * (0.95 + 0.1 * grain("cloth", x // 2, y)))
+    return rule
+
+
+def crate(x, y):
+    if x in (0, 15) or y in (0, 15):
+        return shade(PALETTE["d"], 0.9 + 0.2 * grain("crate", x, y))
+    if x in (1, 2, 13, 14) or y in (1, 2, 13, 14) or abs(x - y) <= 1:
+        return shade(PALETTE["l"], 0.88 + 0.16 * grain("batten", x, y))
+    return shade(PALETTE["b"], (0.72 if y % 4 == 2 else 0.86) + 0.12 * grain("slat", x // 4, y))
+
+
+def bedroll_foot(x, y):
+    """Seen from above, with the head end at the top."""
+    if x in (0, 15) or y == 15:
+        return shade(PALETTE["t"], 0.85)
+    if y in (11, 12):
+        return shade((214, 180, 128), 0.95 + 0.1 * grain("stripe", x, y))
+    return shade((122, 62, 48), 0.88 + 0.18 * grain("blanket", x // 2, y))
+
+
+def bedroll_head(x, y):
+    if 3 <= x <= 12 and 2 <= y <= 6:
+        return shade(PALETTE["s"], 0.92 + 0.1 * grain("pillow", x, y))
+    if x in (0, 15) or y == 0:
+        return shade(PALETTE["t"], 0.85)
+    if y >= 10:
+        return shade((214, 180, 128), 1) if y == 10 else shade((122, 62, 48), 0.88 + 0.18 * grain("blanket", x // 2, y + 16))
+    return shade(PALETTE["c"], 0.9 + 0.12 * grain("mat", x, y // 2))
+
+
+def fieldstone(x, y):
+    edge = grain("cairn", x // 5, y // 4)
+    dark = 0.7 if y % 4 == 3 or x % 5 == 4 else 1
+    return shade((134, 134, 130), dark * (0.84 + 0.2 * edge + 0.1 * grain("lichen", x, y)))
+
+
 BLOCK_ART = {"road": stone, "paver_side": paver_side, "paver_front": paver_front, "paver_top": paver_top,
-             "rope_ladder": rope_ladder, "bridge_deck": planks, "zipline_anchor": post}
+             "rope_ladder": rope_ladder, "bridge_deck": planks, "zipline_anchor": post, "crate": crate,
+             "bedroll_foot": bedroll_foot, "bedroll_head": bedroll_head, "cairn": fieldstone,
+             **{name: weave(color) for name, color in CLOTH.items()}}
+
+
+def stairs_state(model):
+    """The same turns as vanilla's stairs."""
+    variants = {}
+    for facing, turn in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
+        for half in ("bottom", "top"):
+            for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
+                y = turn
+                if half == "bottom" and shape.endswith("_left"):
+                    y -= 90
+                elif half == "top" and shape.endswith("_right"):
+                    y += 90
+                kind = shape.split("_")[0]
+                entry = {"model": model + ("" if kind == "straight" else "_" + kind)}
+                if half == "top":
+                    entry["x"] = 180
+                if y % 360:
+                    entry["y"] = y % 360
+                if len(entry) > 1:
+                    entry["uvlock"] = True
+                variants[f"facing={facing},half={half},shape={shape}"] = entry
+    return {"variants": variants}
+
+
+def drops(item, **extra):
+    return {"type": "minecraft:block", "pools": [{"entries": [{"type": "minecraft:item", **extra, "name": item}], "rolls": 1}]}
+
+
+def shaped(pattern, key, result, count=1):
+    return {"type": "minecraft:crafting_shaped", "category": "building", "key": key, "pattern": pattern,
+            "result": {"id": result, "count": count}}
+
+
+def camp_gear(add_json, add_data):
+    """Canvas in its colours and shapes, the bedroll, the crate and the cairn."""
+    def tex(name):
+        return f"longhaul:block/{name}"
+
+    for cloth in CLOTH:
+        sides = {side: tex(cloth) for side in ("bottom", "top", "side")}
+        add_json(f"models/block/{cloth}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tex(cloth)}})
+        add_json(f"blockstates/{cloth}.json", {"variants": {"": {"model": tex(cloth)}}})
+        for model, parent in (("_stairs", "stairs"), ("_stairs_inner", "inner_stairs"), ("_stairs_outer", "outer_stairs"),
+                              ("_slab", "slab"), ("_slab_top", "slab_top")):
+            add_json(f"models/block/{cloth}{model}.json", {"parent": f"minecraft:block/{parent}", "textures": sides})
+        add_json(f"blockstates/{cloth}_stairs.json", stairs_state(tex(cloth + "_stairs")))
+        add_json(f"blockstates/{cloth}_slab.json", {"variants": {
+            "type=bottom": {"model": tex(cloth + "_slab")}, "type=top": {"model": tex(cloth + "_slab_top")}, "type=double": {"model": tex(cloth)}}})
+        for part in ("", "_stairs", "_slab"):
+            add_json(f"items/{cloth}{part}.json", {"model": {"type": "minecraft:model", "model": tex(cloth + part)}})
+        this = f"longhaul:{cloth}"
+        add_data(f"loot_table/blocks/{cloth}.json", drops(this))
+        add_data(f"loot_table/blocks/{cloth}_stairs.json", drops(this + "_stairs"))
+        add_data(f"loot_table/blocks/{cloth}_slab.json", drops(this + "_slab", modifier=[
+            {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": this + "_slab", "state": {"type": "double"}}, "count": 2}]))
+        add_data(f"recipe/{cloth}_stairs.json", shaped(["#  ", "## ", "###"], {"#": this}, this + "_stairs", 4))
+        add_data(f"recipe/{cloth}_slab.json", shaped(["###"], {"#": this}, this + "_slab", 6))
+        if cloth != "canvas":
+            add_data(f"recipe/{cloth}.json", shaped(["###", "#D#", "###"], {"#": "longhaul:canvas", "D": f"minecraft:{cloth.split('_')[0]}_dye"}, this, 8))
+    add_data("recipe/canvas.json", shaped(["WS", "SW"], {"W": "#minecraft:wool", "S": "minecraft:string"}, "longhaul:canvas", 4))
+
+    add_json("models/block/crate.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tex("crate")}})
+    add_json("blockstates/crate.json", {"variants": {"": {"model": tex("crate")}}})
+    add_json("items/crate.json", {"model": {"type": "minecraft:model", "model": tex("crate")}})
+    add_data("loot_table/blocks/crate.json", drops("longhaul:crate"))
+    add_data("recipe/crate.json", shaped(["SPS", "P P", "SPS"], {"P": "#minecraft:planks", "S": "minecraft:stick"}, "longhaul:crate", 2))
+
+    add_json("models/block/cairn.json", {"parent": "minecraft:block/block", "textures": {
+        "stone": tex("cairn"), "particle": tex("cairn")}, "elements": [
+        box([2, 0, 3], [14, 3, 13], "#stone"), box([3, 3, 2], [13, 5, 12], "#stone"), box([4, 5, 4], [12, 8, 12], "#stone"),
+        box([5, 8, 4], [11, 10, 11], "#stone"), box([6, 10, 5], [11, 12, 10], "#stone"), box([6, 12, 6], [9, 14, 9], "#stone")]})
+    add_json("blockstates/cairn.json", {"variants": {"": {"model": tex("cairn")}}})
+    add_json("items/cairn.json", {"model": {"type": "minecraft:model", "model": tex("cairn")}})
+    add_data("loot_table/blocks/cairn.json", drops("longhaul:cairn"))
+    add_data("recipe/cairn.json", shaped([" C ", "CCC"], {"C": "#minecraft:stone_crafting_materials"}, "longhaul:cairn"))
+
+    for part in ("foot", "head"):
+        elements = [box([0, 0, 0], [16, 2, 16], "#all")]
+        if part == "head":
+            elements.append(box([3, 2, 2], [13, 4, 7], "#all"))
+            elements[1]["faces"] = {n: {"texture": "#all", "uv": [4, 3, 12, 6]} for n in elements[1]["faces"]}
+        else:
+            elements.append(box([1, 2, 0], [15, 3, 13], "#all"))
+        add_json(f"models/block/bedroll_{part}.json", {"parent": "minecraft:block/block", "textures": {
+            "all": tex(f"bedroll_{part}"), "particle": tex(f"bedroll_{part}")}, "elements": elements})
+    add_json("blockstates/bedroll.json", {"variants": {
+        f"facing={f},part={part}": {"model": tex(f"bedroll_{part}"), **({"y": y} if y else {})}
+        for f, y in {"north": 0, "east": 90, "south": 180, "west": 270}.items() for part in ("foot", "head")}})
+    add_data("loot_table/blocks/bedroll.json", drops("longhaul:bedroll", condition={
+        "type": "minecraft:match_block", "blocks": "longhaul:bedroll", "state": {"part": "head"}}))
+    add_data("recipe/bedroll.json", shaped(["CCC", "SWS"], {"C": "longhaul:canvas", "S": "minecraft:string", "W": "#minecraft:wool"}, "longhaul:bedroll"))
 
 
 def box(start, end, texture, **faces):
@@ -293,6 +452,9 @@ def build():
     def add_json(name, value):
         files[ASSETS / name] = (json.dumps(value, indent=2) + "\n").encode()
 
+    def add_data(name, value):
+        files[DATA / name] = (json.dumps(value, indent=2) + "\n").encode()
+
     for item in ART:
         files[ASSETS / f"textures/item/{item}.png"] = png(parse(item))
         add_json(f"models/item/{item}.json",
@@ -303,6 +465,7 @@ def build():
     for block, rule in BLOCK_ART.items():
         files[ASSETS / f"textures/block/{block}.png"] = png(paint(rule))
     blocks(add_json)
+    camp_gear(add_json, add_data)
 
     scale = 8
     background = (96, 128, 104, 255)
@@ -318,7 +481,7 @@ def main():
     if "--check" in sys.argv[1:]:
         stale = [p for p, data in files.items() if not p.exists() or content(p, p.read_bytes()) != content(p, data)]
         for path in stale:
-            print(f"Out of date: {path.relative_to(ASSETS)}")
+            print(f"Out of date: {path.relative_to(RESOURCES)}")
         if stale:
             sys.exit("Run: python tools/gen_assets.py")
         print(f"{len(files)} generated files are up to date")

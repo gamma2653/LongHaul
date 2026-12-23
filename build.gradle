@@ -39,7 +39,7 @@ fabricApi {
 	}
 }
 
-// The client tests come in two halves that can run side by side: runClientGameTest and runRoadClientGameTest.
+// The client tests come in parts that can run side by side: runClientGameTest, runRoadClientGameTest and runRoadEndClientGameTest.
 loom.runs {
 	clientGameTest {
 		property 'longhaul.clientTest', 'features'
@@ -48,6 +48,11 @@ loom.runs {
 		inherit clientGameTest
 		property 'longhaul.clientTest', 'road'
 		runDir 'build/run/roadClientGameTest'
+	}
+	roadEndClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'roadEnd'
+		runDir 'build/run/roadEndClientGameTest'
 	}
 	// Not a test: takes the README's pictures. -Pshots=bridge,camp takes only those.
 	readmeScreenshots {

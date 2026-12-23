@@ -6,6 +6,7 @@ import net.longhaul.data.Settings;
 import net.longhaul.net.OutpostActionPayload;
 import net.longhaul.net.OutpostActionPayload.Action;
 import net.longhaul.road.Cargo;
+import net.longhaul.road.Daylight;
 import net.longhaul.road.OutpostView;
 import net.longhaul.road.OutpostView.Talk;
 import net.longhaul.road.Stop;
@@ -23,7 +24,7 @@ public class OutpostScreen extends Screen {
     }
 
     private static final int WIDTH = 320;
-    private static final int HEIGHT = 158;
+    private static final int HEIGHT = 180;
     private static final int PAD = 10;
     private static final int BODY = 32;
     private static final int ROW = 32;
@@ -40,9 +41,20 @@ public class OutpostScreen extends Screen {
     private int top;
 
     public OutpostScreen(OutpostView view) {
-        super(Component.translatable(view.name()));
+        super(title(view));
         this.view = view;
         this.stop = Settings.client().road().stream().filter(s -> s.id().equals(view.stop())).findFirst().orElse(null);
+    }
+
+    /** Who you're talking to, and where. */
+    private static Component title(OutpostView view) {
+        if (view.other().isEmpty()) {
+            return Component.translatable(view.name());
+        }
+        boolean wayside = view.stop().isEmpty() && Settings.client().road().stream().noneMatch(s -> s.key("name").equals(view.name()));
+        Component name = Component.translatable(view.name());
+        Component other = Component.translatable(view.other());
+        return wayside ? Component.translatable("screen.longhaul.keeper_at", other, name) : Component.translatable("screen.longhaul.keeper_at", name, other);
     }
 
     @Override
@@ -194,13 +206,19 @@ public class OutpostScreen extends Screen {
             case OFFER -> {
                 graphics.text(font, Component.translatable("screen.longhaul.delivery", Component.translatable(stop.key("title")), Component.translatable(stop.key("name"))), x, y, Ui.GOLD, false);
                 y = Ui.cargo(graphics, font, stop.cargo(), x, y + 12);
-                Ui.route(graphics, font, view.route(), stop.cargo(), x, y + 2, inner);
+                y = Ui.route(graphics, font, view.route(), stop.cargo(), x, y + 2, inner);
+                Daylight hour = Daylight.of(minecraft.level.getOverworldClockTime(), view.route().effort());
+                if (hour != Daylight.FINE) {
+                    Component warning = Component.translatable(hour == Daylight.NIGHT ? "screen.longhaul.hour_night" : "screen.longhaul.hour_late");
+                    Ui.text(graphics, font, warning, x, y + 2, inner, Ui.WARN);
+                }
             }
             case DELIVERED -> {
                 y = Ui.text(graphics, font, Component.translatable("screen.longhaul.delivered", Component.translatable(stop.key("title")), view.value()), x, y, inner, Ui.GOLD);
                 Ui.text(graphics, font, Component.translatable(stop.key("lesson")).withStyle(s -> s.withItalic(true)), x, y + 8, inner, Ui.TEXT);
             }
             case AFTER -> Ui.text(graphics, font, Component.translatable(stop.key("after")), x, y, inner, Ui.TEXT);
+            case CAMP -> Ui.text(graphics, font, Component.translatable("screen.longhaul.talk.camp." + view.value()), x, y, inner, Ui.TEXT);
             default -> Ui.text(graphics, font, Component.translatable("screen.longhaul.talk." + view.talk().name().toLowerCase(java.util.Locale.ROOT), view.value()), x, y, inner, Ui.TEXT);
         }
     }

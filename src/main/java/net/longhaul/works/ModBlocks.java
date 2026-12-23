@@ -18,9 +18,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundCollection;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 
 /** Blocks for making the way easier, for you and whoever comes after. */
 public final class ModBlocks {
@@ -36,9 +39,27 @@ public final class ModBlocks {
     public static final Block ROPE_LADDER = block("rope_ladder", RopeLadderBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
     public static final Block BRIDGE_DECK = block("bridge_deck", BridgeDeckBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion().noLootTable());
     public static final Block ZIPLINE_ANCHOR = block("zipline_anchor", ZiplineAnchorBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion());
-    private static final List<Block> WORKS = List.of(ROAD, ROAD_PAVER, ROPE_LADDER, BRIDGE_DECK, ZIPLINE_ANCHOR);
+    public static final Block CAIRN = block("cairn", CairnBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).strength(1, 6).noOcclusion());
+    private static final List<Block> WORKS = List.of(ROAD, ROAD_PAVER, ROPE_LADDER, BRIDGE_DECK, ZIPLINE_ANCHOR, CAIRN);
+
+    // Camp gear.
+    public static final Block BEDROLL = block("bedroll", BedrollBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STRAW_BED).mapColor(MapColor.COLOR_BROWN));
+    public static final Block CRATE = block("crate", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS));
+    public static final Block CANVAS = block("canvas", Block::new, cloth(MapColor.SAND));
+    public static final Block CANVAS_STAIRS = block("canvas_stairs", p -> new StairBlock(CANVAS.defaultBlockState(), p), cloth(MapColor.SAND));
+    public static final Block CANVAS_SLAB = block("canvas_slab", SlabBlock::new, cloth(MapColor.SAND));
+    public static final Block RED_CANVAS = block("red_canvas", Block::new, cloth(MapColor.TERRACOTTA_RED));
+    public static final Block RED_CANVAS_STAIRS = block("red_canvas_stairs", p -> new StairBlock(RED_CANVAS.defaultBlockState(), p), cloth(MapColor.TERRACOTTA_RED));
+    public static final Block RED_CANVAS_SLAB = block("red_canvas_slab", SlabBlock::new, cloth(MapColor.TERRACOTTA_RED));
+    public static final Block BLUE_CANVAS = block("blue_canvas", Block::new, cloth(MapColor.TERRACOTTA_BLUE));
+    public static final Block BLUE_CANVAS_STAIRS = block("blue_canvas_stairs", p -> new StairBlock(BLUE_CANVAS.defaultBlockState(), p), cloth(MapColor.TERRACOTTA_BLUE));
+    public static final Block BLUE_CANVAS_SLAB = block("blue_canvas_slab", SlabBlock::new, cloth(MapColor.TERRACOTTA_BLUE));
 
     private ModBlocks() {
+    }
+
+    private static BlockBehaviour.Properties cloth(MapColor color) {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.white()).mapColor(color);
     }
 
     private static Block block(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {

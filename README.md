@@ -53,9 +53,24 @@ A story in twelve deliveries, told by the people you carry for. Near spawn, Mare
 - **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
 - **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The road also gives you every frame you need.
 
+## Camps
+
+Camps are part of the world. They generate all over the Overworld, in the look of the land they stand in, and the story road stops at them or has new ones generated where it goes. Every world has its own.
+
+- **Safe firelight.** Within 24 blocks of a camp's fire no monsters appear, none hunt you, and any that stray in leave. Caves below don't count, and neither do raids. Hit something from the firelight and it may hit back.
+- **A bed for the night.** Every camp has a spare bedroll to sleep in, which also sets your respawn point. Keepers warn you when a delivery would run into the dark, but you can still go. Maren sends you off with torches and bread, and Tobin adds a shield.
+- **They grow.** A camp that gets deliveries puts up more tents and stores.
+- **Names.** Camps, keepers, villages and whole regions get names that suit the land: a taiga sounds different from a desert.
+
+## The map
+
+Press M for a map of everywhere you've been. It shows the regions you've entered, the camps and villages you know with their land and your standing, the routes you've delivered along, and what you've built. Cairns, which are four stones from your pocket, show up on everybody's map once they've been there.
+
+![The map: explored land with named regions, camps, and the road between them](docs/images/map.jpg)
+
 ## Outposts
 
-Every camp on the road is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. The road, outposts and land are Overworld only.
+Every camp is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. The road, outposts and land are Overworld only.
 
 - **Orders.** Outposts offer three deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed.
 - **Land and standing.** An outpost's land is the 7 by 7 chunks around it. How many blocks you may have placed there depends on your standing, which deliveries raise. Breaking your own blocks gives the room back. Road tools below don't count.
@@ -83,12 +98,17 @@ Build anything you like with normal blocks. These help with the rest, and anyone
 
 Press G on something another player built to thank them, once a day for each builder and chunk. They get some experience for it, and a little standing if it's on an outpost's land.
 
+## Building blocks
+
+Canvas (plain, red and blue, with stairs and slabs), crates, bedrolls and cairns can be crafted, so you can build camps of your own. Only keepers' camps keep monsters away.
+
 ## Controls
 
 | Key | Action |
 |---|---|
 | Q / E | lean left / right **while you carry a load**. They don't drop items or open the inventory until the pack is empty |
 | J | open the journal |
+| M | open the map |
 | G | thank the builder of what you're standing on or riding |
 | B | open the pack. Its *Inventory* button leads to armour and crafting |
 
@@ -99,12 +119,12 @@ All of them can be rebound. If you move leaning to other keys, Q and E go back t
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.4.1.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `longhaul-<version>.jar` in the `mods` folder. For multiplayer, the server and every player need both.
 
-You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps are set up in existing worlds too, and only fill empty space. If you remove the mod you lose its own items and blocks, anything in lockers, and your progress on the road. The rest of your inventory is safe.
+You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps generate in land nobody has explored yet. In land that has been explored, the story road's camps are set up in empty space, and camps from older versions get a bedroll. If you remove the mod you lose its own items and blocks, anything in lockers, and your progress on the road. The rest of your inventory is safe.
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
-- Item weights, frames, the road's stops and the outposts' orders are data pack files: see `weights`, `frames`, `road` and `orders` under `data/longhaul` in `src/main/resources`.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches and when camps grow (`camps`), how far you see for the map (`map_radius_chunks`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- Item weights, frames, the road's stops, the outposts' orders and the lands (how camps look and what things are called) are data pack files: see `weights`, `frames`, `road`, `orders` and `lands` under `data/longhaul` in `src/main/resources`.
 
 ## Build
 
@@ -112,7 +132,7 @@ You can add it to an existing world. Items beyond your frame's height stay where
 ./gradlew build
 ```
 
-The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest runRoadClientGameTest` for automated play-throughs with screenshots.
+The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest` for automated play-throughs with screenshots.
 
 ### Checks
 
@@ -121,7 +141,7 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 | `./gradlew spotlessApply` | fixes formatting, which `build` checks |
 | `python tools/gen_assets.py` | redraws the textures and writes the models |
 | `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | retakes the pictures above in the real game (needs Pillow). Most porters in them are posed stand-ins |
-| `python tools/check_resources.py` | finds missing translations, recipes, models and textures, and deliveries that are no harder than the one before |
+| `python tools/check_resources.py` | finds missing translations, recipes, models and textures, name patterns that can't be filled in, and deliveries that are no harder than the one before |
 
 GitHub Actions runs all of these, the tests and the client play-throughs on every pull request, and keeps the jar and screenshots as downloads.
 

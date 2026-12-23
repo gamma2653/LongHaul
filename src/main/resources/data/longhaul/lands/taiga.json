@@ -1,0 +1,28 @@
+{
+  "priority": 10,
+  "biomes": ["#minecraft:is_taiga"],
+  "look": {
+    "cloth": "red_canvas",
+    "wood": "spruce",
+    "shelters": ["hut", "lean_to"],
+    "paths": ["minecraft:gravel", "minecraft:gravel", "minecraft:dirt_path"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:spruce_log", "minecraft:barrel", "minecraft:hay_block", "minecraft:cauldron"],
+    "trades": ["minecraft:leatherworker", "minecraft:butcher", "minecraft:toolsmith", "minecraft:cartographer"]
+  },
+  "words": {
+    "mood": ["Black", "Tall", "Cold", "Resin", "Lone", "Wolfish", "Grey", "Hard", "Northern"],
+    "stem": ["Pine", "Wolf", "Spruce", "Elk", "Larch", "Lynx", "Needle", "Tarn", "Berry", "Marten", "Birk"],
+    "ground": ["Pines", "Timbers", "Tarns", "Ridges", "Stands", "Wilds"],
+    "field": ["fell", "pine", "tarn", "mark", "garth"],
+    "keepsake": ["Wolves", "Resin", "Smoke", "Embers", "Antlers"],
+    "thing": ["Kettle", "Sled", "Snowshoe", "Hatchet", "Bearskin", "Trap"],
+    "halt": ["Hearth", "Fire", "Lodge", "Camp", "Hut", "Smoke"],
+    "camp_end": ["garth", "lodge", "stead", "hearth"],
+    "town": ["Lodge", "Timber"],
+    "town_end": ["gard", "by", "thorp", "stead", "vik", "fell"],
+    "start": ["As", "Bjor", "Dag", "Ei", "Fre", "Gun", "Hal", "In", "Jor", "Ket", "Lei", "Nor", "Od", "Rag", "Sig", "Tor", "Ulf", "Yr"],
+    "middle": ["a", "i", "e"],
+    "end": ["mund", "rid", "run", "vald", "dis", "rik", "ne", "ja", "ulf", "stein"]
+  }
+}

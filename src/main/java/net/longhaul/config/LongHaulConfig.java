@@ -21,7 +21,7 @@ import net.longhaul.data.FrameStats;
  */
 public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                              BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
-                             boolean road, List<Rank> ranks, Territory territory) {
+                             boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius) {
 
     /** What finished story deliveries do for a carrier: more rated weight (0.1 is 10%) and stability from any frame. */
     public record Rank(int deliveries, float rating, float stability) {
@@ -71,6 +71,22 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
         }
     }
 
+    /**
+     * @param safeRadius how far from a camp's fire monsters keep away, in blocks. 0 turns this off
+     * @param growth     how many deliveries a camp must have had for each time it grows
+     */
+    public record Camps(int safeRadius, List<Integer> growth) {
+        public static final Camps DEFAULT = new Camps(24, List.of(1, 3, 6));
+        public static final Codec<Camps> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 64).optionalFieldOf("safe_radius", DEFAULT.safeRadius).forGetter(Camps::safeRadius),
+                Codec.intRange(0, 100_000).listOf().optionalFieldOf("growth", DEFAULT.growth).forGetter(Camps::growth)
+        ).apply(i, Camps::new));
+
+        public int stage(int deliveries) {
+            return (int) growth.stream().filter(needed -> deliveries >= needed).count();
+        }
+    }
+
     /** What a load does to its carrier once weight / rating goes above {@code above}. */
     public record LoadTier(float above, float speed, float jump, float fallDamage,
                            boolean sprint, boolean sprintUphill, boolean climb) {
@@ -109,7 +125,9 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
             60,
             true,
             List.of(new Rank(3, 0.15F, 0.04F), new Rank(6, 0.30F, 0.08F), new Rank(9, 0.45F, 0.12F), new Rank(12, 0.60F, 0.16F)),
-            Territory.DEFAULT);
+            Territory.DEFAULT,
+            Camps.DEFAULT,
+            6);
 
     public static final Codec<LongHaulConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.BOOL.optionalFieldOf("block_main_inventory", DEFAULT.blockMainInventory).forGetter(LongHaulConfig::blockMainInventory),
@@ -120,7 +138,9 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
             Codec.intRange(1, 86400).optionalFieldOf("seconds_per_redstone", DEFAULT.secondsPerRedstone).forGetter(LongHaulConfig::secondsPerRedstone),
             Codec.BOOL.optionalFieldOf("road", DEFAULT.road).forGetter(LongHaulConfig::road),
             Rank.CODEC.listOf().optionalFieldOf("ranks", DEFAULT.ranks).forGetter(LongHaulConfig::ranks),
-            Territory.CODEC.optionalFieldOf("territory", DEFAULT.territory).forGetter(LongHaulConfig::territory)
+            Territory.CODEC.optionalFieldOf("territory", DEFAULT.territory).forGetter(LongHaulConfig::territory),
+            Camps.CODEC.optionalFieldOf("camps", DEFAULT.camps).forGetter(LongHaulConfig::camps),
+            Codec.intRange(0, 16).optionalFieldOf("map_radius_chunks", DEFAULT.mapRadius).forGetter(LongHaulConfig::mapRadius)
     ).apply(i, LongHaulConfig::new));
 
     /** The heaviest tier whose limit the ratio has passed. */

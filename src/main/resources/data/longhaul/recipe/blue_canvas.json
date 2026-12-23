@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "longhaul:canvas",
+    "D": "minecraft:blue_dye"
+  },
+  "pattern": [
+    "###",
+    "#D#",
+    "###"
+  ],
+  "result": {
+    "id": "longhaul:blue_canvas",
+    "count": 8
+  }
+}

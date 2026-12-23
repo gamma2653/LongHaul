@@ -77,6 +77,14 @@ final class ConfigTemplate {
         }
         territory.add("tiers", allowances);
         root.add("territory", territory);
+
+        JsonObject camps = new JsonObject();
+        camps.addProperty("safe_radius", c.camps().safeRadius());
+        JsonArray growth = new JsonArray();
+        c.camps().growth().forEach(growth::add);
+        camps.add("growth", growth);
+        root.add("camps", camps);
+        root.addProperty("map_radius_chunks", c.mapRadius());
         return root;
     }
 }

@@ -62,7 +62,9 @@ public final class Territories {
             return;
         }
         BuiltBlocks built = BuiltBlocks.get(player.level().getServer());
-        if (ModBlocks.isWork(block)) {
+        if (block == ModBlocks.CAIRN) {
+            built.addCairn(player, pos);
+        } else if (ModBlocks.isWork(block)) {
             built.add(player, pos, true);
         } else if (land(player, pos) != null && !PackSlots.isExempt(player)) {
             built.add(player, pos, false);

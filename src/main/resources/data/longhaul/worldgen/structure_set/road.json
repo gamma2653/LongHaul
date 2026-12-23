@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "longhaul:road"
+  },
+  "structures": [
+    {
+      "structure": "longhaul:camp",
+      "weight": 1
+    }
+  ]
+}

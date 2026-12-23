@@ -1,0 +1,25 @@
+{
+  "priority": 35,
+  "biomes": ["#minecraft:is_river"],
+  "look": {
+    "cloth": "canvas",
+    "wood": "oak",
+    "shelters": ["lean_to", "tent"],
+    "paths": ["minecraft:gravel", "minecraft:dirt_path"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:barrel", "minecraft:hay_block"],
+    "trades": ["minecraft:fisherman"]
+  },
+  "words": {
+    "mood": ["Bright", "Winding", "Silver", "Slow", "Talking", "Cold"],
+    "stem": ["Trout", "Otter", "Willow", "Minnow", "Kingfisher", "Ferry"],
+    "ground": ["Water", "Run", "Bends", "Fords", "Banks"],
+    "keepsake": ["Ferries", "Willows", "Stones"],
+    "halt": ["Ford", "Ferry", "Landing", "Rest"],
+    "camp_end": ["ford", "ferry", "bank"],
+    "town_end": ["ford", "bridge", "ferry"]
+  },
+  "patterns": {
+    "region": ["The {mood} {ground}", "{stem} {ground}", "The {ground} of {keepsake}"]
+  }
+}

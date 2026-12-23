@@ -1,0 +1,24 @@
+{
+  "priority": 10,
+  "biomes": ["#minecraft:is_forest", "minecraft:dappled_forest"],
+  "look": {
+    "cloth": "canvas",
+    "wood": "birch",
+    "shelters": ["tent", "lean_to", "hut"],
+    "paths": ["minecraft:dirt_path", "minecraft:dirt_path", "minecraft:gravel"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:birch_log", "minecraft:oak_log", "minecraft:bee_nest", "minecraft:composter"],
+    "trades": ["minecraft:fletcher", "minecraft:cartographer", "minecraft:shepherd", "minecraft:leatherworker"]
+  },
+  "words": {
+    "mood": ["Green", "Dappled", "Hushed", "Deep", "Winding", "Leafy", "Tangled", "Kindly", "Shaded", "Rustling"],
+    "stem": ["Fox", "Oak", "Birch", "Bramble", "Hazel", "Owl", "Fern", "Jay", "Bracken", "Acorn", "Badger", "Wren", "Ivy", "Thorn"],
+    "ground": ["Woods", "Wealds", "Thickets", "Boughs", "Glades", "Coppice", "Holts"],
+    "field": ["wood", "holt", "shaw", "weald", "glade", "grove"],
+    "keepsake": ["Leaves", "Owls", "Whispers", "Acorns", "Rain", "Foxes"],
+    "thing": ["Axe", "Lantern", "Antler", "Stump", "Birdcage", "Honeypot"],
+    "camp_end": ["hollow", "holt", "den", "bower", "dell"],
+    "town": ["Clearing", "Hollow", "Glade"],
+    "town_end": ["wood", "ley", "hurst", "grove", "den", "shaw"]
+  }
+}

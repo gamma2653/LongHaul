@@ -20,6 +20,9 @@ public final class RoutePlanner {
     private static final float WATER = 2.5F;
     private static final int MAX_CELLS = 120_000;
     private static final int MAX_POINTS = 96;
+    private static final float CAMP_BONUS = 0.35F;
+    /** Two outposts closer than this would share their land. */
+    private static final int CAMP_ROOM = 128;
 
     /** @param height the first free block above the surface */
     public record Sample(int height, boolean water) {
@@ -73,6 +76,16 @@ public final class RoutePlanner {
         return length * slope * (water ? WATER : 1);
     }
 
+    public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start,
+                               float minEffort, float target, float grade, Collection<BlockPos> visited) {
+        return choose(ground, allowed, start, minEffort, target, grade, visited, List.of());
+    }
+
+    /** How hard a delivery will be aimed at being. */
+    static float aim(float minEffort, float target) {
+        return Math.max(target, minEffort * 1.05F);
+    }
+
     /**
      * Picks the destination for a delivery.
      *
@@ -80,31 +93,61 @@ public final class RoutePlanner {
      * @param target    how hard it should be
      * @param grade     the average climb to look for
      * @param visited   places to keep away from, so the road leads somewhere new
+     * @param camps     places where there will be a camp anyway. One of these is taken if it's about as good, and
+     *                  otherwise somewhere well away from all of them
      */
     public static Route choose(Ground ground, BiPredicate<Integer, Integer> allowed, BlockPos start,
-                               float minEffort, float target, float grade, Collection<BlockPos> visited) {
-        float aim = Math.max(target, minEffort * 1.05F);
+                               float minEffort, float target, float grade, Collection<BlockPos> visited, Collection<BlockPos> camps) {
+        float aim = aim(minEffort, target);
         RoutePlanner planner = new RoutePlanner(ground, allowed, start);
         planner.search(null, aim * 1.15F);
 
         Cell best = null;
+        BlockPos camp = null;
         float bestScore = Float.MAX_VALUE;
+        for (BlockPos site : camps) {
+            Cell cell = planner.cells.get(key(Math.round((site.getX() - start.getX()) / (float) STEP), Math.round((site.getZ() - start.getZ()) / (float) STEP)));
+            if (cell != null && cell.settled && cell.cost >= Math.max(minEffort, aim * 0.9F)) {
+                float score = planner.score(cell, aim, grade, visited) - CAMP_BONUS;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = cell;
+                    camp = site;
+                }
+            }
+        }
         for (Cell cell : planner.cells.values()) {
             if (!cell.settled || cell.cost < Math.max(minEffort, aim * 0.9F)) {
                 continue;
             }
-            float score = Math.abs(cell.cost / aim - 1) + 2 * Math.max(0, grade - cell.grade()) + (cell.ground.water ? 100 : 0);
-            float spread = aim * 0.6F;
-            for (BlockPos other : visited) {
-                float distance = (float) Math.hypot(planner.x(cell) - other.getX(), planner.z(cell) - other.getZ());
-                score += Math.max(0, 1 - distance / spread);
+            float score = planner.score(cell, aim, grade, visited);
+            for (BlockPos site : camps) {
+                score += Math.hypot(planner.x(cell) - site.getX(), planner.z(cell) - site.getZ()) < CAMP_ROOM ? 2 : 0;
             }
             if (score < bestScore) {
                 bestScore = score;
                 best = cell;
+                camp = null;
             }
         }
-        return best == null ? null : planner.trace(best);
+        if (best == null) {
+            return null;
+        }
+        return camp == null ? planner.trace(best) : planner.trace(best).endingAt(camp);
+    }
+
+    private float score(Cell cell, float aim, float grade, Collection<BlockPos> visited) {
+        float score = Math.abs(cell.cost / aim - 1) + 2 * Math.max(0, grade - cell.grade()) + (cell.ground.water ? 100 : 0);
+        float spread = aim * 0.6F;
+        for (BlockPos other : visited) {
+            float distance = (float) Math.hypot(x(cell) - other.getX(), z(cell) - other.getZ());
+            score += Math.max(0, 1 - distance / spread);
+        }
+        return score;
+    }
+
+    private static long key(int cx, int cz) {
+        return (long) cx << 32 | cz & 0xFFFFFFFFL;
     }
 
     /** The easiest route to a known place, or null if there is none within reach. */
@@ -123,7 +166,7 @@ public final class RoutePlanner {
     }
 
     private Cell cell(int cx, int cz) {
-        long key = (long) cx << 32 | cz & 0xFFFFFFFFL;
+        long key = key(cx, cz);
         Cell cell = cells.get(key);
         if (cell == null) {
             int x = start.getX() + cx * STEP;

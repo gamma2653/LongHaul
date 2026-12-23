@@ -24,6 +24,13 @@ public record Route(List<BlockPos> path, int distance, int climb, int steepest, 
             Codec.INT.fieldOf("effort").forGetter(Route::effort)
     ).apply(i, Route::new));
 
+    /** The same route, ending at a spot a few steps from where it did. */
+    public Route endingAt(BlockPos end) {
+        List<BlockPos> moved = new java.util.ArrayList<>(path);
+        moved.set(moved.size() - 1, end);
+        return new Route(List.copyOf(moved), distance, climb, steepest, effort);
+    }
+
     public BlockPos end() {
         return path.getLast();
     }

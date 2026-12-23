@@ -8,6 +8,8 @@
     "InventoryMixin",
     "LivingEntityMixin",
     "MobMixin",
+    "MonsterMixin",
+    "NaturalSpawnerMixin",
     "PlayerMixin"
   ],
   "injectors": {

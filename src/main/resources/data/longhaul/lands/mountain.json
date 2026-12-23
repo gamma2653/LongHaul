@@ -1,0 +1,25 @@
+{
+  "priority": 28,
+  "biomes": ["minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest", "minecraft:stony_peaks", "minecraft:meadow", "minecraft:cherry_grove"],
+  "look": {
+    "cloth": "blue_canvas",
+    "wood": "spruce",
+    "shelters": ["hut", "tent", "lean_to"],
+    "paths": ["minecraft:gravel", "minecraft:cobblestone", "minecraft:stone"],
+    "fill": "minecraft:stone",
+    "extras": ["minecraft:cobblestone", "minecraft:spruce_log", "minecraft:barrel", "minecraft:iron_bars"],
+    "trades": ["minecraft:mason", "minecraft:armorer", "minecraft:toolsmith", "minecraft:cartographer"]
+  },
+  "words": {
+    "mood": ["High", "Windy", "Steep", "Bare", "Thin", "Sheer", "Lonely", "Stony", "Weathered"],
+    "stem": ["Eagle", "Crag", "Goat", "Slate", "Cairn", "Granite", "Kestrel", "Echo", "Scree", "Raven"],
+    "ground": ["Heights", "Peaks", "Fells", "Crags", "Shoulders", "Steeps", "Tors"],
+    "field": ["crag", "fell", "tor", "scar", "ridge"],
+    "keepsake": ["Echoes", "Goats", "Wind", "Cairns", "Eagles", "Thunder"],
+    "thing": ["Rope", "Anvil", "Horn", "Piton", "Goat", "Bell"],
+    "halt": ["Ledge", "Refuge", "Rest", "Watch", "Overlook", "Hut"],
+    "camp_end": ["ledge", "cairn", "watch", "scar"],
+    "town": ["Heights", "Ledge"],
+    "town_end": ["crag", "fell", "ridge", "tor", "stone"]
+  }
+}

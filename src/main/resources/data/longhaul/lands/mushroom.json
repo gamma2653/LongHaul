@@ -1,0 +1,21 @@
+{
+  "priority": 40,
+  "biomes": ["minecraft:mushroom_fields"],
+  "look": {
+    "cloth": "red_canvas",
+    "wood": "dark_oak",
+    "shelters": ["tent"],
+    "paths": ["minecraft:mycelium", "minecraft:mycelium", "minecraft:packed_mud"],
+    "fill": "minecraft:dirt",
+    "extras": ["minecraft:red_mushroom_block", "minecraft:brown_mushroom_block", "minecraft:mushroom_stem"],
+    "trades": ["minecraft:cleric", "minecraft:farmer"]
+  },
+  "words": {
+    "mood": ["Soft", "Spored", "Dreaming", "Strange", "Mild"],
+    "stem": ["Spore", "Toadstool", "Morel", "Cap", "Puff", "Mycel"],
+    "ground": ["Caps", "Fields", "Dream", "Isle"],
+    "field": ["cap", "spore", "morel"],
+    "keepsake": ["Spores", "Cows", "Dreams"],
+    "camp_end": ["cap", "stool"]
+  }
+}

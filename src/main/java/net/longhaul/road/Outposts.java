@@ -2,6 +2,7 @@ package net.longhaul.road;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,8 +23,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 /** Every outpost in the world, with players' lockers and the goods travelling between them. All in the Overworld. */
 public final class Outposts extends SavedData {
     public static final int LOCKER_SIZE = 27;
+    private static final int CELL = 64;
 
-    /** A keeper's camp on the story road, or a village that somebody rang the bell of. */
+    /** A keeper's camp, on the story road or by the wayside, or a village that somebody rang the bell of. */
     public static final class Outpost {
         static final Codec<Outpost> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("id").forGetter(o -> o.id),
@@ -32,19 +34,41 @@ public final class Outposts extends SavedData {
                 BlockPos.CODEC.fieldOf("pos").forGetter(o -> o.pos),
                 Codec.BOOL.optionalFieldOf("built", false).forGetter(o -> o.built),
                 UUIDUtil.CODEC.optionalFieldOf("keeper").forGetter(o -> Optional.ofNullable(o.keeper)),
-                Route.CODEC.optionalFieldOf("route", Route.NONE).forGetter(o -> o.route)
+                Route.CODEC.optionalFieldOf("route", Route.NONE).forGetter(o -> o.route),
+                Codec.STRING.optionalFieldOf("person", "").forGetter(o -> o.person),
+                Codec.STRING.optionalFieldOf("place", "").forGetter(o -> o.place),
+                Codec.STRING.optionalFieldOf("land", "").forGetter(o -> o.land),
+                Codec.INT.optionalFieldOf("turn", 0).forGetter(o -> o.turn),
+                Codec.INT.optionalFieldOf("stage", 0).forGetter(o -> o.stage),
+                Codec.INT.optionalFieldOf("deliveries", 0).forGetter(o -> o.deliveries),
+                BlockPos.CODEC.listOf().optionalFieldOf("beds", List.of()).forGetter(o -> o.beds)
         ).apply(i, Outpost::new));
 
         public final int id;
-        /** Id of the {@link Stop}, or empty for a village. */
+        /** Id of the {@link Stop}, or empty away from the story road. */
         public final String stop;
+        /** The keeper on the story road, as a translation key, or else the name of the place. */
         public final String name;
         public final Route route;
+        /** The keeper of a wayside camp. Empty for story camps, whose keeper is in {@link #name}, and for villages. */
+        public final String person;
         BlockPos pos;
+        /** What the camp itself is called, on the story road. */
+        String place;
+        /** Id of the {@link net.longhaul.camp.Land} it was built for. */
+        String land;
+        /** Quarter turns of its layout. */
+        int turn;
+        /** How often it has grown. */
+        int stage;
+        int deliveries;
+        /** Foot ends of the bedrolls that belong to the camp. */
+        final List<BlockPos> beds;
         boolean built;
         UUID keeper;
 
-        private Outpost(int id, String stop, String name, BlockPos pos, boolean built, Optional<UUID> keeper, Route route) {
+        private Outpost(int id, String stop, String name, BlockPos pos, boolean built, Optional<UUID> keeper, Route route,
+                        String person, String place, String land, int turn, int stage, int deliveries, List<BlockPos> beds) {
             this.id = id;
             this.stop = stop;
             this.name = name;
@@ -52,6 +76,13 @@ public final class Outposts extends SavedData {
             this.built = built;
             this.keeper = keeper.orElse(null);
             this.route = route;
+            this.person = person;
+            this.place = place;
+            this.land = land;
+            this.turn = turn;
+            this.stage = stage;
+            this.deliveries = deliveries;
+            this.beds = new ArrayList<>(beds);
         }
 
         public BlockPos pos() {
@@ -66,8 +97,24 @@ public final class Outposts extends SavedData {
             return keeper;
         }
 
+        public String place() {
+            return place;
+        }
+
+        public int stage() {
+            return stage;
+        }
+
+        public List<BlockPos> beds() {
+            return List.copyOf(beds);
+        }
+
+        public boolean isStation() {
+            return !stop.isEmpty();
+        }
+
         public boolean isVillage() {
-            return stop.isEmpty();
+            return stop.isEmpty() && person.isEmpty();
         }
     }
 
@@ -90,6 +137,8 @@ public final class Outposts extends SavedData {
     private final List<Outpost> all;
     private final Map<String, List<ItemStack>> lockers;
     final List<Shipment> shipments;
+    /** Built camps by the {@value #CELL}-block square they are in. Null when it needs working out again. */
+    private Long2ObjectOpenHashMap<List<Outpost>> camps;
 
     private Outposts() {
         this(List.of(), Map.of(), List.of());
@@ -111,7 +160,7 @@ public final class Outposts extends SavedData {
 
     /** The camps of the story road, in order. */
     public List<Outpost> stations() {
-        return all.stream().filter(o -> !o.isVillage()).toList();
+        return all.stream().filter(Outpost::isStation).toList();
     }
 
     public Outpost byId(int id) {
@@ -119,10 +168,60 @@ public final class Outposts extends SavedData {
     }
 
     public Outpost add(String stop, String name, BlockPos pos, Route route) {
-        Outpost outpost = new Outpost(all.size(), stop, name, pos, stop.isEmpty(), Optional.empty(), route);
+        return add(new Outpost(all.size(), stop, name, pos, stop.isEmpty(), Optional.empty(), route, "", "", "", 0, 0, 0, List.of()));
+    }
+
+    /** A camp off the story road, with a keeper of its own. */
+    public Outpost addWayside(String name, String person, BlockPos pos) {
+        return add(new Outpost(all.size(), "", name, pos, false, Optional.empty(), Route.NONE, person, "", "", 0, 0, 0, List.of()));
+    }
+
+    private Outpost add(Outpost outpost) {
         all.add(outpost);
-        setDirty();
+        changed();
         return outpost;
+    }
+
+    /** Call this when a camp has been built or moved. */
+    void changed() {
+        camps = null;
+        setDirty();
+    }
+
+    void delivered(Outpost to) {
+        to.deliveries++;
+        setDirty();
+    }
+
+    /** The nearest built camp no further away than this, or null. Villages aren't camps. {@code radius} is at most {@value #CELL}. */
+    public Outpost campWithin(BlockPos pos, int radius) {
+        if (camps == null) {
+            Long2ObjectOpenHashMap<List<Outpost>> index = new Long2ObjectOpenHashMap<>();
+            for (Outpost o : all) {
+                if (o.built && !o.isVillage()) {
+                    index.computeIfAbsent(cell(Math.floorDiv(o.pos.getX(), CELL), Math.floorDiv(o.pos.getZ(), CELL)), k -> new ArrayList<>()).add(o);
+                }
+            }
+            camps = index;
+        }
+        Outpost best = null;
+        double nearest = radius;
+        int x = Math.floorDiv(pos.getX(), CELL);
+        int z = Math.floorDiv(pos.getZ(), CELL);
+        for (int i = 0; i < 9 && !camps.isEmpty(); i++) {
+            for (Outpost o : camps.getOrDefault(cell(x + i % 3 - 1, z + i / 3 - 1), List.of())) {
+                double distance = Math.hypot(o.pos.getX() - pos.getX(), o.pos.getZ() - pos.getZ());
+                if (distance <= nearest) {
+                    nearest = distance;
+                    best = o;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static long cell(int x, int z) {
+        return (long) x << 32 | z & 0xFFFFFFFFL;
     }
 
     /** The outpost whose land this is, or null. Where two overlap, the nearer one has it. */

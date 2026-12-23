@@ -1,0 +1,25 @@
+{
+  "priority": 25,
+  "biomes": ["#minecraft:is_badlands"],
+  "look": {
+    "cloth": "red_canvas",
+    "wood": "dark_oak",
+    "shelters": ["tent", "lean_to"],
+    "paths": ["minecraft:red_sandstone", "minecraft:smooth_red_sandstone", "minecraft:red_sand"],
+    "fill": "minecraft:red_sandstone",
+    "extras": ["minecraft:terracotta", "minecraft:orange_terracotta", "minecraft:barrel"],
+    "trades": ["minecraft:mason", "minecraft:toolsmith", "minecraft:weaponsmith"]
+  },
+  "words": {
+    "mood": ["Red", "Broken", "Rusted", "Painted", "Hollow", "Cracked", "Lawless"],
+    "stem": ["Rust", "Vulture", "Copper", "Ember", "Dust", "Coyote", "Clay", "Gulch", "Pickaxe", "Cinder", "Mule", "Spade", "Brass", "Tinder"],
+    "ground": ["Mesas", "Gulches", "Badlands", "Terraces", "Breaks", "Canyons"],
+    "field": ["gulch", "rock", "mesa", "rust"],
+    "keepsake": ["Rust", "Gold", "Echoes", "Vultures", "Clay"],
+    "thing": ["Pickaxe", "Lantern", "Minecart", "Spur", "Coffeepot", "Shovel"],
+    "halt": ["Claim", "Shaft", "Camp", "Diggings", "Stop", "Rest"],
+    "camp_end": ["gulch", "claim", "rock"],
+    "town": ["Diggings", "Claim"],
+    "town_end": ["gulch", "rock", "ville", "bluff"]
+  }
+}

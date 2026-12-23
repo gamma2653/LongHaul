@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "longhaul:block/blue_canvas",
+    "top": "longhaul:block/blue_canvas",
+    "side": "longhaul:block/blue_canvas"
+  }
+}
