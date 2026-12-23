@@ -24,12 +24,20 @@ public final class PackSlots {
 
     /** How many slots the player may fill right now. */
     public static int capacity(Player player) {
-        Settings settings = Settings.of(player);
-        if (!settings.config().blockMainInventory() || isExempt(player)) {
+        FrameStats frame = Settings.of(player).frame(player.getItemBySlot(EquipmentSlot.CHEST));
+        return usable(player, frame.height() + Attachments.stats(player).extraHeight());
+    }
+
+    /** How many slots the player could fill with this frame on and nothing fitted to it. */
+    public static int capacity(Player player, FrameStats frame) {
+        return usable(player, frame.height());
+    }
+
+    private static int usable(Player player, int height) {
+        if (!Settings.of(player).config().blockMainInventory() || isExempt(player)) {
             return PackLoad.SLOT_COUNT;
         }
-        FrameStats frame = settings.frame(player.getItemBySlot(EquipmentSlot.CHEST));
-        return Math.min(frame.height() + Attachments.stats(player).extraHeight(), PackLoad.SLOT_COUNT);
+        return Math.min(height, PackLoad.SLOT_COUNT);
     }
 
     /** False only for main slots above the frame's height. */
