@@ -55,7 +55,7 @@ public class KeeperScreen extends Screen {
     private int top;
     /** The screen shows the keeper's thanks until the player has read them. */
     private boolean thanked;
-    private Request thanks;
+    private String thanks;
     private Button handOver;
     /** By job. They light up when something is done. */
     private final Map<Job, Button> collect = new HashMap<>();
@@ -248,7 +248,7 @@ public class KeeperScreen extends Screen {
 
     private void asks(GuiGraphicsExtractor graphics, int x, int inner) {
         if (thanked) {
-            Ui.text(graphics, font, Component.translatable(thanks.key("thanks")), x, top + BODY, inner, Ui.TEXT);
+            Ui.text(graphics, font, Component.translatable(thanks), x, top + BODY, inner, Ui.TEXT);
             return;
         }
         KeeperView.Asks asks = view.asks();

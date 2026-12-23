@@ -73,8 +73,8 @@ public final class KeeperBusiness {
         show(player, here, update, null);
     }
 
-    /** @param thanks the request that was finished just now, or null */
-    private static void show(ServerPlayer player, Outpost here, boolean update, Request thanks) {
+    /** @param finished the request that was finished just now, or null */
+    private static void show(ServerPlayer player, Outpost here, boolean update, Requests.Finished finished) {
         if (player.connection == null || !ServerPlayNetworking.canSend(player, KeeperView.TYPE)) {
             return;
         }
@@ -87,7 +87,7 @@ public final class KeeperBusiness {
         Requests.Progress asks = Requests.progress(player, here);
         ServerPlayNetworking.send(player, new KeeperView(here.id, here.isStation() ? here.name : here.person, here.isStation() ? here.place() : here.name,
                 update, mind, new KeeperView.Shop(goods),
-                new KeeperView.Asks(asks.open(), Outposts.get(player.level().getServer()).canGrow(here), asks.done(), asks.all(), Optional.ofNullable(thanks))));
+                new KeeperView.Asks(asks.open(), Outposts.get(player.level().getServer()).canGrow(here), asks.done(), asks.all(), Optional.ofNullable(finished).map(Requests.Finished::thanks))));
     }
 
     // Minding

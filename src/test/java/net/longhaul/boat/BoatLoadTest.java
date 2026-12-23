@@ -56,6 +56,17 @@ class BoatLoadTest {
     }
 
     @Test
+    void warnsAgainAfterDraining() {
+        assertEquals(1, BoatLoad.warning(0, 0.1F, 1.5F));
+        assertEquals(2, BoatLoad.warning(1, 0.7F, 1.5F));
+        assertEquals(2, BoatLoad.warning(2, 0.65F, 1.5F), "a wave or two is no news");
+        assertEquals(1, BoatLoad.warning(2, 0.3F, 1.5F), "drained on a sandbank");
+        assertEquals(0, BoatLoad.warning(2, 0.8F, 0.9F), "lighter");
+        assertEquals(2, BoatLoad.warning(0, 0.8F, 1.5F), "and overloaded again");
+        assertEquals(0, BoatLoad.warning(1, 0, 1.5F));
+    }
+
+    @Test
     void statesChangeInSteps() {
         BoatState state = BoatState.of(0.7012F, 0.31F, 0.42F, 0.9F);
         assertEquals(state, BoatState.of(0.6981F, 0.29F, 0.38F, 0.9F));

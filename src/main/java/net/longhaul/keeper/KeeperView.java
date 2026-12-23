@@ -60,16 +60,16 @@ public record KeeperView(int outpost, String keeper, String place, boolean updat
      * @param grows  whether the camp can still grow, or a camp upgrade pays something else
      * @param done   how many requests are finished
      * @param all    how many there are. 0 for a keeper who doesn't ask
-     * @param thanks what was handed over just now, if anything
+     * @param thanks translation key of the keeper's thanks, if something was handed over just now
      */
-    public record Asks(Optional<Request> open, boolean grows, int done, int all, Optional<Request> thanks) {
+    public record Asks(Optional<Request> open, boolean grows, int done, int all, Optional<String> thanks) {
         static final Asks NONE = new Asks(Optional.empty(), false, 0, 0, Optional.empty());
         static final Codec<Asks> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Request.CODEC.optionalFieldOf("open").forGetter(Asks::open),
                 Codec.BOOL.optionalFieldOf("grows", false).forGetter(Asks::grows),
                 Codec.INT.optionalFieldOf("done", 0).forGetter(Asks::done),
                 Codec.INT.optionalFieldOf("all", 0).forGetter(Asks::all),
-                Request.CODEC.optionalFieldOf("thanks").forGetter(Asks::thanks)
+                Codec.STRING.optionalFieldOf("thanks").forGetter(Asks::thanks)
         ).apply(i, Asks::new));
     }
 

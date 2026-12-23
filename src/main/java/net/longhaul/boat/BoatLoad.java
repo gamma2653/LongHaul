@@ -7,6 +7,8 @@ public final class BoatLoad {
     /** Blocks a second a boat does in vanilla, on still water with both oars. */
     public static final float TOP_SPEED = 8;
     private static final int TICKS = 20;
+    /** Water in a boat that will sink soon. */
+    private static final float GOING_DOWN = 0.7F;
 
     private BoatLoad() {
     }
@@ -24,6 +26,17 @@ public final class BoatLoad {
     public static float water(float water, float ratio, Hull hull) {
         float change = ratio > 1 ? (ratio - 1) / (hull.fillSeconds() * TICKS) : -1F / (hull.drainSeconds() * TICKS);
         return Math.clamp(water + change, 0F, 1F);
+    }
+
+    /**
+     * What the people in a boat have been told: 0 nothing, 1 that it's filling, 2 that it's going down. Goes back as the boat
+     * drains or gets lighter, so that they hear about the next time too, but not for every little wave.
+     */
+    public static int warning(int before, float water, float ratio) {
+        if (ratio <= 1 || water == 0) {
+            return 0;
+        }
+        return water >= GOING_DOWN || before == 2 && water > GOING_DOWN / 2 ? 2 : 1;
     }
 
     /** The same after some time without an overload. */

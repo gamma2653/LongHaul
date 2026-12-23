@@ -133,6 +133,32 @@ public final class CampWorks {
         return origin.offset(marker(fitting).rotate(turn));
     }
 
+    /** Whether some of a garden's soil has been trodden down or lost. Soil that somebody put something on is theirs. */
+    public static boolean isTrampled(ServerLevel level, BlockPos garden) {
+        return Direction.Plane.HORIZONTAL.stream().anyMatch(side -> isTrampled(level, garden, side));
+    }
+
+    private static boolean isTrampled(ServerLevel level, BlockPos garden, Direction side) {
+        BlockPos at = garden.relative(side);
+        BlockState soil = level.getBlockState(at);
+        // Without its soil, the basin leaks.
+        boolean lost = soil.is(Blocks.DIRT) || soil.canBeReplaced() && !soil.getFluidState().isSource();
+        return lost && !isBuilt(level, at) && CampBuilder.isEmpty(level, at.above()) && CampBuilder.holds(level, at.below());
+    }
+
+    /** Digs over what was trodden down and plants it again. The rest stays as it is, picked or not. */
+    public static void mendGarden(ServerLevel level, BlockPos garden, Rotation turn, List<CampLayout.Prop> layout) {
+        CampLayout.Prop prop = layout.stream().filter(p -> p.kind().equals(Station.GARDEN.kind)).findFirst().orElseThrow();
+        List<BlockPos> trampled = Direction.Plane.HORIZONTAL.stream().filter(side -> isTrampled(level, garden, side)).map(garden::relative).toList();
+        // The soil comes before what grows on it.
+        for (CampLayout.Part part : prop.parts()) {
+            BlockPos at = garden.offset(part.at().subtract(marker(prop)).rotate(turn));
+            if (trampled.contains(at) || trampled.contains(at.below())) {
+                level.setBlockAndUpdate(at, part.state().rotate(turn));
+            }
+        }
+    }
+
     private static BlockPos marker(CampLayout.Prop prop) {
         return prop.parts().getFirst().at();
     }
