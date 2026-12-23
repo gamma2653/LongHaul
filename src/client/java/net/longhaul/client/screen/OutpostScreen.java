@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.data.Settings;
+import net.longhaul.net.KeeperActionPayload;
 import net.longhaul.net.OutpostActionPayload;
 import net.longhaul.net.OutpostActionPayload.Action;
 import net.longhaul.road.Cargo;
@@ -111,6 +112,16 @@ public class OutpostScreen extends Screen {
         checkLoads();
     }
 
+    /** Along the top of the panel, where there is room for {@value Ui#TABS}. */
+    private Button tab(int index, String key, Runnable action) {
+        return button(key, Ui.tabX(left, WIDTH, index), top - Ui.TAB_HEIGHT, Ui.tabWidth(WIDTH), action);
+    }
+
+    /** Villages have a bell, not a keeper. */
+    private boolean hasKeeper() {
+        return !view.other().isEmpty() || Settings.client().road().stream().anyMatch(s -> s.key("name").equals(view.name()));
+    }
+
     private void show(Tab newTab) {
         tab = newTab;
         rebuildWidgets();
@@ -124,9 +135,12 @@ public class OutpostScreen extends Screen {
         int right = left + WIDTH - PAD;
         loaders.clear();
 
-        button("talk", left + PAD, y, 40, () -> show(Tab.TALK)).active = tab != Tab.TALK;
-        button("orders", left + PAD + 43, y, 46, () -> show(Tab.ORDERS)).active = tab != Tab.ORDERS;
-        button("locker", left + PAD + 92, y, 46, () -> show(Tab.LOCKER)).active = tab != Tab.LOCKER && view.land().linked();
+        tab(0, "talk", () -> show(Tab.TALK)).active = tab != Tab.TALK;
+        tab(1, "orders", () -> show(Tab.ORDERS)).active = tab != Tab.ORDERS;
+        tab(2, "locker", () -> show(Tab.LOCKER)).active = tab != Tab.LOCKER && view.land().linked();
+        if (hasKeeper()) {
+            tab(3, "keeper", () -> ClientPlayNetworking.send(new KeeperActionPayload(view.outpost(), KeeperActionPayload.Action.OPEN, 0)));
+        }
 
         switch (tab) {
             case TALK -> talkButtons(right, y);
