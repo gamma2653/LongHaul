@@ -1,10 +1,14 @@
 package net.longhaul.client.screen;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.client.HaulTooltips;
 import net.longhaul.client.PackKeys;
 import net.longhaul.client.hud.LoadHud;
 import net.longhaul.config.LongHaulConfig.LoadTier;
+import net.longhaul.data.AttachmentStats;
+import net.longhaul.item.Attachments;
 import net.longhaul.menu.PackMenu;
+import net.longhaul.net.AttachmentPayload;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.pack.PackSlots;
 import net.longhaul.pack.PackSystem;
@@ -34,6 +38,9 @@ public class PackScreen extends AbstractContainerScreen<PackMenu> {
     private static final int PORTRAIT_TOP = 18;
     private static final int PORTRAIT_BOTTOM = 120;
 
+    private Button craft;
+    private Button smelt;
+
     public PackScreen(PackMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, PackMenu.WIDTH, PackMenu.HEIGHT);
     }
@@ -44,6 +51,30 @@ public class PackScreen extends AbstractContainerScreen<PackMenu> {
         // E is a lean key while loaded, so this is the way to armour and the crafting grid.
         addRenderableWidget(Button.builder(Component.translatable("button.longhaul.inventory"), button -> openInventory())
                 .bounds(leftPos + INFO_X, topPos + 122, 66, 18).build());
+        craft = addRenderableWidget(Button.builder(Component.translatable("button.longhaul.craft"), button -> use(AttachmentPayload.Action.CRAFT))
+                .bounds(0, topPos + 144, 37, 12).build());
+        smelt = addRenderableWidget(Button.builder(Component.translatable("button.longhaul.smelt"), button -> use(AttachmentPayload.Action.SMELT))
+                .bounds(0, topPos + 144, 37, 12).build());
+        placeButtons();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        placeButtons();
+    }
+
+    /** A button for each thing on the frame that opens something, side by side under the slots. */
+    private void placeButtons() {
+        AttachmentStats fitted = Attachments.stats(minecraft.player);
+        craft.setVisible(fitted.crafting());
+        smelt.setVisible(fitted.smeltTicks() > 0);
+        craft.setX(leftPos + PackMenu.FRAME_X);
+        smelt.setX(leftPos + PackMenu.FRAME_X + (fitted.crafting() ? 39 : 0));
+    }
+
+    private static void use(AttachmentPayload.Action action) {
+        ClientPlayNetworking.send(new AttachmentPayload(action));
     }
 
     private void openInventory() {

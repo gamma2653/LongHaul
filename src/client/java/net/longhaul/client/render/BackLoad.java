@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.longhaul.data.Settings;
+import net.longhaul.item.Attachments;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackLoad;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /** What to draw on one player's back this frame. */
-public record BackLoad(List<Layer> layers, ItemStackRenderState frame, float balance) {
+public record BackLoad(List<Layer> layers, ItemStackRenderState frame, List<ItemStackRenderState> attachments, float balance) {
     /** One pack slot, drawn as a few copies of its item. */
     public record Layer(ItemStackRenderState item, int copies) {
     }
@@ -50,8 +51,9 @@ public record BackLoad(List<Layer> layers, ItemStackRenderState frame, float bal
         for (ItemStack stack : visible.subList(0, Math.min(visible.size(), MAX_LAYERS))) {
             layers.add(new Layer(resolve(player, stack), stack.getCount()));
         }
+        List<ItemStackRenderState> attachments = hasFrame ? Attachments.fitted(worn).stream().map(stack -> resolve(player, stack)).toList() : List.of();
         float balance = player.getAttachedOrElse(PackAttachments.BALANCE, 0) / (float) PackAttachments.BALANCE_STEPS;
-        return new BackLoad(layers, hasFrame ? resolve(player, worn) : null, Math.clamp(balance, -1F, 1F));
+        return new BackLoad(layers, hasFrame ? resolve(player, worn) : null, attachments, Math.clamp(balance, -1F, 1F));
     }
 
     private static ItemStackRenderState resolve(Player player, ItemStack stack) {

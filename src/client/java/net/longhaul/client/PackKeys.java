@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.LongHaul;
 import net.longhaul.client.screen.JournalScreen;
 import net.longhaul.client.screen.MapScreen;
+import net.longhaul.item.Attachments;
+import net.longhaul.net.AttachmentPayload;
 import net.longhaul.net.LeanPayload;
 import net.longhaul.net.OpenPackPayload;
 import net.longhaul.net.OutpostActionPayload;
@@ -33,6 +35,7 @@ public final class PackKeys {
     public static final KeyMapping JOURNAL = key("journal", InputConstants.KEY_J);
     public static final KeyMapping MAP = key("map", InputConstants.KEY_M);
     public static final KeyMapping THANK = key("thank", InputConstants.KEY_G);
+    public static final KeyMapping VENT = key("vent", InputConstants.KEY_V);
 
     private static int sentLean;
 
@@ -88,6 +91,12 @@ public final class PackKeys {
         }
         while (THANK.consumeClick()) {
             ClientPlayNetworking.send(new OutpostActionPayload(-1, OutpostActionPayload.Action.THANK, 0));
+        }
+
+        while (VENT.consumeClick()) {
+            if (Attachments.stats(player).boost().isPresent()) {
+                ClientPlayNetworking.send(new AttachmentPayload(AttachmentPayload.Action.BLOW));
+            }
         }
 
         // The ground can turn into a slope, or the load grow, in the middle of a sprint.
