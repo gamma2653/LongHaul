@@ -25,6 +25,7 @@ import net.longhaul.camp.CampBuilder;
 import net.longhaul.camp.CampLayout;
 import net.longhaul.camp.CampPiece;
 import net.longhaul.camp.CampSites;
+import net.longhaul.camp.CampWorks;
 import net.longhaul.camp.Land;
 import net.longhaul.camp.Lands;
 import net.longhaul.camp.Names;
@@ -41,6 +42,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -93,6 +96,13 @@ public final class OutpostSystem {
     private static final Map<BlockPos, Long> LOST_BEDS = new HashMap<>();
     /** Camps with no room for a bed. Not tried again until the world is loaded again. */
     private static final Set<Integer> BEDLESS = new HashSet<>();
+    private static final Map<BlockPos, Long> LOST_WORKS = new HashMap<>();
+
+    private record NoRoom(int camp, CampWorks.Station station) {
+    }
+
+    /** Workstations that didn't fit. Not tried again until the world is loaded again. */
+    private static final Set<NoRoom> CRAMPED = new HashSet<>();
 
     private OutpostSystem() {
     }
@@ -104,6 +114,8 @@ public final class OutpostSystem {
             LAST_LAND.clear();
             LOST_BEDS.clear();
             BEDLESS.clear();
+            LOST_WORKS.clear();
+            CRAMPED.clear();
             RoadPlacement.clear();
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -121,6 +133,15 @@ public final class OutpostSystem {
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
             if (level instanceof ServerLevel serverLevel && !player.isCreative() && isCampBed(serverLevel, pos, state)) {
                 player.sendOverlayMessage(Component.translatable("message.longhaul.camp_bed"));
+                return false;
+            }
+            return true;
+        });
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            if (level instanceof ServerLevel serverLevel && !player.isCreative() && isCampWork(serverLevel, pos, state)) {
+                if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
+                    player.sendOverlayMessage(Component.translatable("message.longhaul.camp_work"));
+                }
                 return false;
             }
             return true;
@@ -320,7 +341,8 @@ public final class OutpostSystem {
 
     // Camps and keepers
 
-    private static void tend(ServerLevel level, Outposts outposts, Outpost outpost) {
+    /** Looks after one outpost, if it's loaded. Public for tests. */
+    public static void tend(ServerLevel level, Outposts outposts, Outpost outpost) {
         Stop stop = Settings.server().road().stream().filter(s -> s.id().equals(outpost.stop)).findFirst().orElse(null);
         if (outpost.isVillage() || outpost.isStation() && stop == null
                 || !level.isPositionEntityTicking(outpost.pos) || !level.areEntitiesLoaded(ChunkPos.pack(outpost.pos))) {
@@ -347,7 +369,11 @@ public final class OutpostSystem {
             keeper.snapTo(Vec3.atBottomCenterOf(outpost.pos));
         }
         keepBeds(level, outposts, outpost);
-        grow(level, outposts, outpost);
+        boolean grew = grow(level, outposts, outpost);
+        List<CampWorks.Station> news = keepWorks(level, outposts, outpost, level.getGameTime());
+        if (grew) {
+            tellOfGrowth(level, outpost, news);
+        }
     }
 
     private static void nameCamp(ServerLevel level, Outpost camp) {
@@ -380,7 +406,7 @@ public final class OutpostSystem {
             camp.turn = CampLayout.turn(Names.seed(level.getSeed(), camp.pos.getX(), camp.pos.getZ())).ordinal();
             camp.beds.addAll(CampBuilder.beds(level, camp.pos, Rotation.values()[camp.turn], layout(level, camp)));
         } else {
-            put(level, camp, layout(level, camp).stream().filter(p -> p.stage() == 0).toList());
+            put(level, camp, layout(level, camp).stream().filter(p -> p.stage() == 0 && !CampWorks.isStation(p)).toList());
         }
         List<Identifier> decor = stop != null ? stop.decor() : List.of(workplace(camp, level));
         for (int i = 0; i < Math.min(CampLayout.DECOR.size(), decor.size()); i++) {
@@ -443,21 +469,69 @@ public final class OutpostSystem {
         }
     }
 
-    /** A camp that things get delivered to does well. */
-    private static void grow(ServerLevel level, Outposts outposts, Outpost camp) {
-        int stage = Math.min(Settings.server().config().camps().stage(camp.deliveries), 3);
-        if (stage <= camp.stage) {
-            return;
+    /**
+     * Every camp has the workstations for how far it has grown, whether it came with the land, was built by the road or is
+     * from before there were any. Lost ones are replaced after a while. Returns the ones the camp didn't have before.
+     */
+    public static List<CampWorks.Station> keepWorks(ServerLevel level, Outposts outposts, Outpost camp, long now) {
+        List<CampWorks.Station> news = new ArrayList<>();
+        for (CampWorks.Station station : CampWorks.Station.values()) {
+            NoRoom key = new NoRoom(camp.id, station);
+            if (station.stage() > camp.stage || CRAMPED.contains(key)) {
+                continue;
+            }
+            BlockPos old = camp.works.get(station.kind());
+            if (old != null) {
+                if (station.stands(level.getBlockState(old))) {
+                    LOST_WORKS.remove(old);
+                    continue;
+                }
+                if (now - LOST_WORKS.computeIfAbsent(old, b -> now) <= NEW_BED_TICKS) {
+                    continue;
+                }
+                LOST_WORKS.remove(old);
+            }
+            nameCamp(level, camp);
+            List<CampLayout.Prop> layout = layout(level, camp);
+            BlockPos at = CampWorks.set(level, camp.pos, Rotation.values()[camp.turn], layout, station, old);
+            if (at == null) {
+                CRAMPED.add(key);
+                camp.works.remove(station.kind());
+            } else {
+                camp.works.put(station.kind(), at);
+                if (old == null) {
+                    news.add(station);
+                }
+            }
+            outposts.setDirty();
         }
-        List<CampLayout.Prop> news = layout(level, camp).stream().filter(p -> p.stage() > camp.stage && p.stage() <= stage).toList();
+        return news;
+    }
+
+    /** A camp that things get delivered to does well. Returns whether it grew. */
+    private static boolean grow(ServerLevel level, Outposts outposts, Outpost camp) {
+        int stage = Math.min(Settings.server().config().camps().stage(camp.deliveries), Outposts.TOP_STAGE);
+        if (stage <= camp.stage) {
+            return false;
+        }
+        List<CampLayout.Prop> news = layout(level, camp).stream().filter(p -> p.stage() > camp.stage && p.stage() <= stage && !CampWorks.isStation(p)).toList();
         Rotation turn = Rotation.values()[camp.turn];
         news.forEach(prop -> CampBuilder.place(level, camp.pos, turn, prop));
         camp.beds.addAll(CampBuilder.beds(level, camp.pos, turn, news));
         camp.stage = stage;
         outposts.setDirty();
+        return true;
+    }
+
+    private static void tellOfGrowth(ServerLevel level, Outpost camp, List<CampWorks.Station> news) {
+        MutableComponent text = Component.translatable("message.longhaul.camp_grows", camp.isStation() ? camp.place : camp.name);
+        if (!news.isEmpty()) {
+            text.append(" ").append(Component.translatable("message.longhaul.camp_gains",
+                    ComponentUtils.formatList(news.stream().map(CampWorks.Station::label).toList(), Component.literal(", "))));
+        }
         for (ServerPlayer player : level.players()) {
             if (player.blockPosition().closerThan(camp.pos, BUILD_RANGE)) {
-                Deliveries.tell(player, Component.translatable("message.longhaul.camp_grows", camp.isStation() ? camp.place : camp.name));
+                Deliveries.tell(player, text);
             }
         }
     }
@@ -469,6 +543,12 @@ public final class OutpostSystem {
         }
         BlockPos foot = state.getValue(BedrollBlock.PART) == BedPart.FOOT ? pos : pos.relative(state.getValue(BedrollBlock.FACING).getOpposite());
         return Outposts.get(level.getServer()).all().stream().anyMatch(o -> o.beds.contains(foot));
+    }
+
+    /** Whether this is part of a camp's workstations. Those are for everybody too. */
+    private static boolean isCampWork(ServerLevel level, BlockPos pos, BlockState state) {
+        return level.dimension() == Level.OVERWORLD
+                && Outposts.get(level.getServer()).all().stream().anyMatch(o -> !o.works.isEmpty() && CampWorks.isPart(o, pos, state));
     }
 
     /** Adds the camps that were generated around a player to the world's outposts. */

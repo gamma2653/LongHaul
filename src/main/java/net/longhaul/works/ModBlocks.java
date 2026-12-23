@@ -45,6 +45,7 @@ public final class ModBlocks {
     // Camp gear.
     public static final Block BEDROLL = block("bedroll", BedrollBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STRAW_BED).mapColor(MapColor.COLOR_BROWN));
     public static final Block CRATE = block("crate", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS));
+    public static final Block STEW_POT = block("stew_pot", StewPotBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).noOcclusion().noLootTable());
     public static final Block CANVAS = block("canvas", Block::new, cloth(MapColor.SAND));
     public static final Block CANVAS_STAIRS = block("canvas_stairs", p -> new StairBlock(CANVAS.defaultBlockState(), p), cloth(MapColor.SAND));
     public static final Block CANVAS_SLAB = block("canvas_slab", SlabBlock::new, cloth(MapColor.SAND));

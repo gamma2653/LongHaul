@@ -83,6 +83,9 @@ final class ConfigTemplate {
         JsonArray growth = new JsonArray();
         c.camps().growth().forEach(growth::add);
         camps.add("growth", growth);
+        camps.addProperty("stew_food", c.camps().stewFood());
+        camps.addProperty("stew_saturation", c.camps().stewSaturation());
+        camps.addProperty("stew_per_day", c.camps().stewPerDay());
         root.add("camps", camps);
         root.addProperty("map_radius_chunks", c.mapRadius());
         return root;

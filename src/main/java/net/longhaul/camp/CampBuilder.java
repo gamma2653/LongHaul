@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /** Adds to camps in land that is already there. Only ever fills empty space, and leaves out what doesn't fit. */
 public final class CampBuilder {
     /** How far above or below the keeper a thing may stand. */
-    private static final int UNEVEN = 2;
+    static final int UNEVEN = 2;
     private static final int BED_SEARCH = 9;
 
     private CampBuilder() {
@@ -31,13 +32,13 @@ public final class CampBuilder {
     }
 
     /** The keeper's spot at the height this would stand, or null unless there is level, empty ground for all of it. */
-    private static BlockPos base(ServerLevel level, BlockPos centre, Rotation turn, CampLayout.Prop prop) {
+    static BlockPos base(ServerLevel level, BlockPos centre, Rotation turn, CampLayout.Prop prop) {
         int base = Integer.MIN_VALUE;
         for (CampLayout.Part part : prop.parts()) {
             if (part.at().getY() == 0) {
                 BlockPos at = centre.offset(part.at().rotate(turn));
                 int ground = surface(level, at.getX(), at.getZ());
-                if (base != Integer.MIN_VALUE && ground != base || !level.getBlockState(at.atY(ground - 1)).isFaceSturdy(level, at.atY(ground - 1), Direction.UP)) {
+                if (base != Integer.MIN_VALUE && ground != base || !holds(level, at.atY(ground - 1))) {
                     return null;
                 }
                 base = ground;
@@ -62,12 +63,18 @@ public final class CampBuilder {
         return true;
     }
 
+    /** Whether things can stand on this. A camp's own trodden paths are a little too low to count as sturdy. */
+    static boolean holds(ServerLevel level, BlockPos ground) {
+        BlockState state = level.getBlockState(ground);
+        return state.isFaceSturdy(level, ground, Direction.UP) || state.is(Blocks.DIRT_PATH);
+    }
+
     /** Known shape, so that the first half of a bed doesn't fall apart before the second is there. */
-    private static void set(ServerLevel level, BlockPos pos, BlockState state) {
+    static void set(ServerLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
-    private static boolean isEmpty(ServerLevel level, BlockPos pos) {
+    static boolean isEmpty(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.canBeReplaced() && state.getFluidState().isEmpty();
     }
@@ -119,7 +126,7 @@ public final class CampBuilder {
     }
 
     static boolean canLie(ServerLevel level, BlockPos pos) {
-        return isEmpty(level, pos) && isEmpty(level, pos.above()) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+        return isEmpty(level, pos) && isEmpty(level, pos.above()) && holds(level, pos.below());
     }
 
     /** Puts back a bedroll that was there before. */

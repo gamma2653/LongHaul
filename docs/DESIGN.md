@@ -67,6 +67,8 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - Camps are world generation: a structure in every Overworld biome, dressed by a **land** (cloth, wood, shelters, paths, trades and words for names). The road is planned a few legs ahead of anybody, picks generated camps where they suit, and otherwise has one generated where it stops.
 - **Night is for the open country.** Monsters don't spawn or hunt in a camp's firelight, and every camp has a bedroll. The offer says when a walk would run into the dark. The player decides.
 - Camps grow in three steps with the deliveries they get.
+- **Workstations are for everybody.** A crafting table, a furnace and a stew pot from the start, then a smoker and a garden, a stonecutter and a grindstone, and an anvil. A camp that already stands gets them in free space, never in place of anything a player built.
+- **Stew** takes the edge off the first days without replacing food: a bowl for each player, in each camp, each day.
 - **Regions** of about 640 blocks, camps, villages and keepers are named from patterns of words that belong to the land.
 
 ### Map

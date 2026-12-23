@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
 import net.longhaul.balance.BalanceSystem;
 import net.longhaul.camp.CampStructure;
+import net.longhaul.camp.Meals;
 import net.longhaul.camp.SafeCamps;
 import net.longhaul.data.HaulDataLoader;
 import net.longhaul.data.Settings;
@@ -41,6 +42,7 @@ public class LongHaul implements ModInitializer {
         CampStructure.init();
         PackAttachments.init();
         Journey.init();
+        Meals.init();
         ModNetworking.init();
 
         DataResourceLoader.get().registerReloadListener(HaulDataLoader.ID, new HaulDataLoader());

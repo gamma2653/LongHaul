@@ -23,11 +23,13 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 /** Every outpost in the world, with players' lockers and the goods travelling between them. All in the Overworld. */
 public final class Outposts extends SavedData {
     public static final int LOCKER_SIZE = 27;
+    /** How often a camp can grow. */
+    static final int TOP_STAGE = 3;
     private static final int CELL = 64;
 
     /** A keeper's camp, on the story road or by the wayside, or a village that somebody rang the bell of. */
     public static final class Outpost {
-        static final Codec<Outpost> CODEC = RecordCodecBuilder.create(i -> i.group(
+        public static final Codec<Outpost> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("id").forGetter(o -> o.id),
                 Codec.STRING.optionalFieldOf("stop", "").forGetter(o -> o.stop),
                 Codec.STRING.fieldOf("name").forGetter(o -> o.name),
@@ -41,7 +43,8 @@ public final class Outposts extends SavedData {
                 Codec.INT.optionalFieldOf("turn", 0).forGetter(o -> o.turn),
                 Codec.INT.optionalFieldOf("stage", 0).forGetter(o -> o.stage),
                 Codec.INT.optionalFieldOf("deliveries", 0).forGetter(o -> o.deliveries),
-                BlockPos.CODEC.listOf().optionalFieldOf("beds", List.of()).forGetter(o -> o.beds)
+                BlockPos.CODEC.listOf().optionalFieldOf("beds", List.of()).forGetter(o -> o.beds),
+                Codec.unboundedMap(Codec.STRING, BlockPos.CODEC).optionalFieldOf("works", Map.of()).forGetter(o -> o.works)
         ).apply(i, Outpost::new));
 
         public final int id;
@@ -64,11 +67,13 @@ public final class Outposts extends SavedData {
         int deliveries;
         /** Foot ends of the bedrolls that belong to the camp. */
         final List<BlockPos> beds;
+        /** Where each {@link net.longhaul.camp.CampWorks.Station} of the camp stands, by its kind. */
+        final Map<String, BlockPos> works;
         boolean built;
         UUID keeper;
 
         private Outpost(int id, String stop, String name, BlockPos pos, boolean built, Optional<UUID> keeper, Route route,
-                        String person, String place, String land, int turn, int stage, int deliveries, List<BlockPos> beds) {
+                        String person, String place, String land, int turn, int stage, int deliveries, List<BlockPos> beds, Map<String, BlockPos> works) {
             this.id = id;
             this.stop = stop;
             this.name = name;
@@ -83,6 +88,7 @@ public final class Outposts extends SavedData {
             this.stage = stage;
             this.deliveries = deliveries;
             this.beds = new ArrayList<>(beds);
+            this.works = new HashMap<>(works);
         }
 
         public BlockPos pos() {
@@ -107,6 +113,11 @@ public final class Outposts extends SavedData {
 
         public List<BlockPos> beds() {
             return List.copyOf(beds);
+        }
+
+        /** The workstations that belong to the camp: their kind, and where they stand. */
+        public Map<String, BlockPos> works() {
+            return Map.copyOf(works);
         }
 
         public boolean isStation() {
@@ -168,12 +179,12 @@ public final class Outposts extends SavedData {
     }
 
     public Outpost add(String stop, String name, BlockPos pos, Route route) {
-        return add(new Outpost(all.size(), stop, name, pos, stop.isEmpty(), Optional.empty(), route, "", "", "", 0, 0, 0, List.of()));
+        return add(new Outpost(all.size(), stop, name, pos, stop.isEmpty(), Optional.empty(), route, "", "", "", 0, 0, 0, List.of(), Map.of()));
     }
 
     /** A camp off the story road, with a keeper of its own. */
     public Outpost addWayside(String name, String person, BlockPos pos) {
-        return add(new Outpost(all.size(), "", name, pos, false, Optional.empty(), Route.NONE, person, "", "", 0, 0, 0, List.of()));
+        return add(new Outpost(all.size(), "", name, pos, false, Optional.empty(), Route.NONE, person, "", "", 0, 0, 0, List.of(), Map.of()));
     }
 
     private Outpost add(Outpost outpost) {
@@ -183,7 +194,7 @@ public final class Outposts extends SavedData {
     }
 
     /** Call this when a camp has been built or moved. */
-    void changed() {
+    public void changed() {
         camps = null;
         setDirty();
     }
@@ -191,6 +202,18 @@ public final class Outposts extends SavedData {
     void delivered(Outpost to) {
         to.deliveries++;
         setDirty();
+    }
+
+    /** Lets a camp grow once more, as if enough had been delivered there. False if it is as big as it gets, or no camp at all. */
+    public boolean promote(Outpost camp) {
+        List<Integer> growth = Settings.server().config().camps().growth().stream().sorted().toList();
+        int stage = Math.max(camp.stage, Settings.server().config().camps().stage(camp.deliveries));
+        if (camp.isVillage() || stage >= Math.min(growth.size(), TOP_STAGE)) {
+            return false;
+        }
+        camp.deliveries = Math.max(camp.deliveries, growth.get(stage));
+        setDirty();
+        return true;
     }
 
     /** The nearest built camp no further away than this, or null. Villages aren't camps. {@code radius} is at most {@value #CELL}. */

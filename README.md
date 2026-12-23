@@ -58,8 +58,10 @@ A story in twelve deliveries, told by the people you carry for. Near spawn, Mare
 Camps are part of the world. They generate all over the Overworld, in the look of the land they stand in, and the story road stops at them or has new ones generated where it goes. Every world has its own.
 
 - **Safe firelight.** Within 24 blocks of a camp's fire no monsters appear, none hunt you, and any that stray in leave. Caves below don't count, and neither do raids. Hit something from the firelight and it may hit back.
-- **A bed for the night.** Every camp has a spare bedroll to sleep in, which also sets your respawn point. Keepers warn you when a delivery would run into the dark, but you can still go. Maren sends you off with torches and bread, and Tobin adds a shield.
-- **They grow.** A camp that gets deliveries puts up more tents and stores.
+- **A bed for the night.** Every camp has a spare bedroll to sleep in, which also sets your respawn point. Keepers warn you when a delivery would run into the dark, but you can still go. Maren sends you off with torches and a day's food, and Tobin adds a shield.
+- **Somewhere to work.** Every camp has a crafting table and a furnace that anybody may use. Nobody can break them, and lost ones are replaced after a while.
+- **Something to eat.** Every camp has a stew pot by the fire. If you're hungry, it's good for one bowl a day in each camp.
+- **They grow.** A camp that gets deliveries puts up more tents and stores. It adds a smoker and a small garden first, then a stonecutter and a grindstone, and an anvil in the end.
 - **Names.** Camps, keepers, villages and whole regions get names that suit the land: a taiga sounds different from a desert.
 
 ## The map
@@ -119,11 +121,11 @@ All of them can be rebound. If you move leaning to other keys, Q and E go back t
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.4.1.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `longhaul-<version>.jar` in the `mods` folder. For multiplayer, the server and every player need both.
 
-You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps generate in land nobody has explored yet. In land that has been explored, the story road's camps are set up in empty space, and camps from older versions get a bedroll. If you remove the mod you lose its own items and blocks, anything in lockers, and your progress on the road. The rest of your inventory is safe.
+You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps generate in land nobody has explored yet. In land that has been explored, the story road's camps are set up in empty space, and camps from older versions get a bedroll and the workstations they have grown into, wherever there's free space. If you remove the mod you lose its own items and blocks, anything in lockers, and your progress on the road. The rest of your inventory is safe.
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches and when camps grow (`camps`), how far you see for the map (`map_radius_chunks`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how far you see for the map (`map_radius_chunks`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
 - Item weights, frames, the road's stops, the outposts' orders and the lands (how camps look and what things are called) are data pack files: see `weights`, `frames`, `road`, `orders` and `lands` under `data/longhaul` in `src/main/resources`.
 
 ## Build

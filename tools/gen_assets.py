@@ -299,6 +299,25 @@ def bedroll_head(x, y):
     return shade(PALETTE["c"], 0.9 + 0.12 * grain("mat", x, y // 2))
 
 
+def pot_iron(x, y):
+    """Cast iron, sooty toward the bottom, with a pale rim."""
+    if y <= 4:
+        return shade(PALETTE["i"], 0.62 + 0.1 * grain("rim", x, y))
+    return shade(PALETTE["g"], 0.86 - 0.025 * y + 0.12 * grain("pot", x // 2, y))
+
+
+def stew(x, y):
+    """Brown broth with carrot, potato and something green."""
+    bit = grain("bit", x // 2, y // 2)
+    if bit > 0.9:
+        return shade((214, 120, 44), 0.9 + 0.15 * grain("carrot", x, y))
+    if bit > 0.78:
+        return shade((206, 178, 110), 0.9 + 0.12 * grain("potato", x, y))
+    if bit < 0.07:
+        return shade((96, 122, 52), 0.95)
+    return shade((128, 78, 42), 0.88 + 0.18 * grain("broth", x, y))
+
+
 def fieldstone(x, y):
     edge = grain("cairn", x // 5, y // 4)
     dark = 0.7 if y % 4 == 3 or x % 5 == 4 else 1
@@ -308,6 +327,7 @@ def fieldstone(x, y):
 BLOCK_ART = {"road": stone, "paver_side": paver_side, "paver_front": paver_front, "paver_top": paver_top,
              "rope_ladder": rope_ladder, "bridge_deck": planks, "zipline_anchor": post, "crate": crate,
              "bedroll_foot": bedroll_foot, "bedroll_head": bedroll_head, "cairn": fieldstone,
+             "stew_pot": pot_iron, "stew": stew,
              **{name: weave(color) for name, color in CLOTH.items()}}
 
 
@@ -385,6 +405,18 @@ def camp_gear(add_json, add_data):
     add_json("items/cairn.json", {"model": {"type": "minecraft:model", "model": tex("cairn")}})
     add_data("loot_table/blocks/cairn.json", drops("longhaul:cairn"))
     add_data("recipe/cairn.json", shaped([" C ", "CCC"], {"C": "#minecraft:stone_crafting_materials"}, "longhaul:cairn"))
+
+    # A round-bellied pot on short legs, with a ladle in it.
+    wood = tex("crate")
+    add_json("models/block/stew_pot.json", {"parent": "minecraft:block/block", "textures": {
+        "pot": tex("stew_pot"), "stew": tex("stew"), "wood": wood, "particle": tex("stew_pot")}, "elements": [
+        *(box([x, 0, z], [x + 2, 2, z + 2], "#pot") for x in (3, 11) for z in (3, 11)),
+        box([3, 2, 3], [13, 4, 13], "#pot"),
+        box([2, 4, 2], [14, 11, 4], "#pot"), box([2, 4, 12], [14, 11, 14], "#pot"),
+        box([2, 4, 4], [4, 11, 12], "#pot"), box([12, 4, 4], [14, 11, 12], "#pot"),
+        box([4, 4, 4], [12, 9, 12], "#stew"),
+        box([9, 9, 6], [10, 16, 7], "#wood")]})
+    add_json("blockstates/stew_pot.json", {"variants": {"": {"model": tex("stew_pot")}}})
 
     for part in ("foot", "head"):
         elements = [box([0, 0, 0], [16, 2, 16], "#all")]

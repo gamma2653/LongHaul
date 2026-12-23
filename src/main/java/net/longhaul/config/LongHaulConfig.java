@@ -72,15 +72,25 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
     }
 
     /**
-     * @param safeRadius how far from a camp's fire monsters keep away, in blocks. 0 turns this off
-     * @param growth     how many deliveries a camp must have had for each time it grows
+     * @param safeRadius     how far from a camp's fire monsters keep away, in blocks. 0 turns this off
+     * @param growth         how many deliveries a camp must have had for each time it grows
+     * @param stewFood       hunger that a bowl from a camp's stew pot restores
+     * @param stewSaturation how long a bowl lasts, as a saturation modifier like food has
+     * @param stewPerDay     bowls for each player, in each camp, each day
      */
-    public record Camps(int safeRadius, List<Integer> growth) {
-        public static final Camps DEFAULT = new Camps(24, List.of(1, 3, 6));
+    public record Camps(int safeRadius, List<Integer> growth, int stewFood, float stewSaturation, int stewPerDay) {
+        public static final Camps DEFAULT = new Camps(24, List.of(1, 3, 6), 6, 0.6F, 1);
         public static final Codec<Camps> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 64).optionalFieldOf("safe_radius", DEFAULT.safeRadius).forGetter(Camps::safeRadius),
-                Codec.intRange(0, 100_000).listOf().optionalFieldOf("growth", DEFAULT.growth).forGetter(Camps::growth)
+                Codec.intRange(0, 100_000).listOf().optionalFieldOf("growth", DEFAULT.growth).forGetter(Camps::growth),
+                Codec.intRange(0, 20).optionalFieldOf("stew_food", DEFAULT.stewFood).forGetter(Camps::stewFood),
+                Codec.floatRange(0, 10).optionalFieldOf("stew_saturation", DEFAULT.stewSaturation).forGetter(Camps::stewSaturation),
+                Codec.intRange(0, 64).optionalFieldOf("stew_per_day", DEFAULT.stewPerDay).forGetter(Camps::stewPerDay)
         ).apply(i, Camps::new));
+
+        public Camps(int safeRadius, List<Integer> growth) {
+            this(safeRadius, growth, DEFAULT.stewFood, DEFAULT.stewSaturation, DEFAULT.stewPerDay);
+        }
 
         public int stage(int deliveries) {
             return (int) growth.stream().filter(needed -> deliveries >= needed).count();
