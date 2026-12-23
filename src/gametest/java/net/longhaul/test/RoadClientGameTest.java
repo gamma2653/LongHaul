@@ -38,7 +38,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -49,6 +51,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
@@ -172,6 +175,30 @@ public class RoadClientGameTest implements FabricClientGameTest {
         context.setScreen(() -> null);
     }
 
+    /** Four places 11 blocks from a fire that something could have walked in from: dry land, all the way out of the light. */
+    private static List<BlockPos> waysIn(ServerLevel level, BlockPos fire) {
+        int angles = 32;
+        List<BlockPos> dry = new ArrayList<>();
+        for (int i = 0; i < angles; i++) {
+            double angle = 2 * Math.PI * i / angles;
+            boolean open = true;
+            for (int out = 11; out <= 27 && open; out += 2) {
+                BlockState ground = level.getBlockState(surface(level, fire, angle, out).below());
+                open = ground.getFluidState().isEmpty() && !ground.is(BlockTags.ICE);
+            }
+            if (open) {
+                dry.add(surface(level, fire, angle, 11));
+            }
+        }
+        check(dry.size() >= 4, "there is land around the camp");
+        return List.of(dry.get(0), dry.get(dry.size() / 4), dry.get(dry.size() / 2), dry.get(dry.size() * 3 / 4));
+    }
+
+    private static BlockPos surface(ServerLevel level, BlockPos fire, double angle, int out) {
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                fire.offset((int) Math.round(Math.cos(angle) * out), 0, (int) Math.round(Math.sin(angle) * out)));
+    }
+
     /** Normal difficulty, midnight, nothing but a fire. */
     private static void nightAtCamp(ClientGameTestContext context, TestSingleplayerContext game) {
         visit(context, game, 1);
@@ -181,8 +208,7 @@ public class RoadClientGameTest implements FabricClientGameTest {
         game.getServer().runCommand("clear @a");
         List<UUID> strays = game.getServer().computeOnServer(s -> {
             List<UUID> ids = new ArrayList<>();
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos at = s.overworld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fire.relative(side, 11));
+            for (BlockPos at : waysIn(s.overworld(), fire)) {
                 Mob zombie = EntityTypes.ZOMBIE.create(s.overworld(), EntitySpawnReason.COMMAND);
                 zombie.snapTo(Vec3.atBottomCenterOf(at));
                 zombie.setPersistenceRequired();
@@ -208,7 +234,7 @@ public class RoadClientGameTest implements FabricClientGameTest {
                 left += zombie.position().distanceTo(Vec3.atCenterOf(fire)) > 18 ? 1 : 0;
                 zombie.discard();
             }
-            // One of them starts with its back to a lake.
+            // One of them may run into a cliff or a pond.
             check(left >= strays.size() - 1, "strays leave, but only " + left + " did");
             int near = 0;
             int far = 0;
