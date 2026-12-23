@@ -63,6 +63,8 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - **Theme:** a burden is what ties people to each other. Every delivery has a reason that starts from something in the game (iron golems, zombie villagers, trail ruins, illagers, piglins, the deep dark, endermen) and a lesson about carrying. The story's reading of that lore is ours, not official.
 - **Difficulty** = effort of the easiest route x load. Effort counts distance, climbs (steeper is much worse), descents and water. The load factor grows with weight and number of parcels. Each delivery is at least 5% harder than the one before.
 - Ranks for every three deliveries raise rated weight and stability and teach tool recipes. Frames are given along the way, so the story can be finished without crafting.
+- **Tools are handed over before they help:** rope ladders and a road paver at Anselm, bridge kits at Wyke, a zipline at Halden, each just after the rank that teaches them. The leg that follows has a `crossing` (cliff, canyon, drop): it goes where one use of the tool saves at least 15% of the walk and 60 metres of effort, if the land has such a place. The route, and the difficulty, are still those of walking. A ladder counts for cliffs 8 to 24 down, or 12 up, because it only unrolls downwards and two are given.
+- Keepers say what a load needs in slots and weight before it's taken on, for the story and for orders.
 
 ### Camps, night and names
 

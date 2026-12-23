@@ -64,8 +64,10 @@ A story in twelve deliveries, told by the people you carry for. Near spawn, Mare
 
   ![Maren's offer: a bell for Tobin, with the route's profile, distance, climb and difficulty](docs/images/offer.jpg)
 - **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route.
+- **Know the load first.** Before you take anything on, the keeper tells you how many pack slots it needs and how many you have free, and what you'd be carrying against your frame's rating. You can't take what you have no room for.
 - **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. Rain slowly wears fragile cargo too, unless you have a rain cover. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
-- **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The road also gives you every frame you need.
+- **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The message says which. The road also gives you every frame you need.
+- **Tools when they help.** Brother Anselm hands you rope ladders and a road paver, Captain Wyke bridge kits, and Halden a zipline. Those legs lead past a cliff, a canyon or a long drop if the land has one in reach. You can always walk round, but the offer says where the tool goes and roughly what it saves, and the map marks the place.
 
 ## Camps
 
@@ -103,12 +105,12 @@ Every camp is an outpost. A village becomes one when you use its bell, if at lea
 
 ## Road tools
 
-Build anything you like with normal blocks. These help with the rest, and anyone can use them:
+Build anything you like with normal blocks. These help with the rest, and anyone can use them. The road gives you your first ones, and your rank teaches you to make more:
 
 | Tool | Use |
 |---|---|
 | Road Paver | Feed it 32 stone, cobblestone or gravel (anyone can add some). It lays 12 blocks of road ahead, three wide, over natural ground, and moves on. Roads and dirt paths make you 20% faster and much steadier |
-| Rope Ladder | Use it at the edge of a cliff and it unrolls up to 24 blocks down. Climbable under any load |
+| Rope Ladder | Use it at the edge of a cliff and it unrolls up to 24 blocks down. From below, hang one as high as you can reach, climb it and hang the next. Climbable under any load |
 | Bridge Kit | Use it at the edge of a gap, facing the other side at the same height. One kit for every 8 blocks, up to 32. Bridge decks drop nothing when broken |
 | Zipline Anchor | Join two with a lead, 6 to 96 blocks apart, one higher than the other. Use the higher one to ride |
 

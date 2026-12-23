@@ -118,6 +118,12 @@ def check_road(lang):
     for stop, name in stops:
         needed = ["name", "after"] + (["title", "reason", "lesson", "offer.1", "arrive.1"] if stop["order"] else [])
         problems += [f"No translation for road.longhaul.{name}.{part}" for part in needed if f"road.longhaul.{name}.{part}" not in lang]
+        if stop.get("crossing", "cliff") not in ("cliff", "canyon", "drop"):
+            problems.append(f"{name}: there is no crossing called {stop['crossing']}")
+        for gift in stop.get("gifts", []):
+            item = gift["item"].removeprefix("longhaul:")
+            if item != gift["item"] and not (ASSETS / f"items/{item}.json").exists():
+                problems.append(f"{name}: there is no {gift['item']} to give")
         if not stop["order"]:
             continue
         parcels = sum(c.get("count", 1) for c in stop["cargo"])

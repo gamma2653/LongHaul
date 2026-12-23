@@ -28,7 +28,13 @@
       "fragile": true
     }
   ],
-  "gifts": [],
+  "crossing": "canyon",
+  "gifts": [
+    {
+      "item": "longhaul:bridge_kit",
+      "count": 4
+    }
+  ],
   "rewards": [
     {
       "item": "minecraft:emerald",
