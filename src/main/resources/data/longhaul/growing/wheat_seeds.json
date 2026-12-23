@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:wheat_seeds",
+  "crop": "minecraft:wheat",
+  "yield": 1,
+  "minutes": 0.5
+}

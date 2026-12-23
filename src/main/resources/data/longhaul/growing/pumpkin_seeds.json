@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:pumpkin_seeds",
+  "crop": "minecraft:pumpkin",
+  "yield": 1,
+  "minutes": 2
+}

@@ -10,6 +10,13 @@
     "extras": ["minecraft:dark_oak_log", "minecraft:red_mushroom_block", "minecraft:brown_mushroom_block", "minecraft:carved_pumpkin"],
     "trades": ["minecraft:cleric", "minecraft:librarian", "minecraft:fletcher"]
   },
+  "goods": [
+    {"item": "minecraft:red_mushroom", "count": 8, "price": 1, "stock": 3},
+    {"item": "minecraft:brown_mushroom", "count": 8, "price": 1, "stock": 3},
+    {"item": "minecraft:dark_oak_sapling", "count": 4, "price": 1, "stock": 3},
+    {"item": "minecraft:dark_oak_log", "count": 16, "price": 2, "stock": 4},
+    {"item": "minecraft:pale_oak_sapling", "count": 1, "price": 4, "stock": 2}
+  ],
   "words": {
     "mood": ["Dark", "Lidded", "Moonless", "Heavy", "Sunken", "Watchful", "Old", "Pale", "Silent"],
     "stem": ["Gloam", "Raven", "Yew", "Murk", "Moth", "Toadstool", "Night", "Hollow", "Crook", "Shade"],

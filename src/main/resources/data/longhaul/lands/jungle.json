@@ -10,6 +10,13 @@
     "extras": ["minecraft:melon", "minecraft:jungle_log", "minecraft:mossy_cobblestone", "minecraft:bamboo_block"],
     "trades": ["minecraft:cartographer", "minecraft:librarian", "minecraft:farmer", "minecraft:cleric"]
   },
+  "goods": [
+    {"item": "minecraft:cocoa_beans", "count": 12, "price": 1, "stock": 4},
+    {"item": "minecraft:bamboo", "count": 24, "price": 1, "stock": 4},
+    {"item": "minecraft:melon_slice", "count": 16, "price": 2, "stock": 4},
+    {"item": "minecraft:jungle_sapling", "count": 4, "price": 2, "stock": 2},
+    {"item": "minecraft:vine", "count": 8, "price": 1, "stock": 3}
+  ],
   "words": {
     "mood": ["Emerald", "Steaming", "Singing", "Tangled", "Forgotten", "Dripping", "Loud", "Vined"],
     "stem": ["Vine", "Parrot", "Cocoa", "Ocelot", "Orchid", "Panda", "Bamboo", "Liana", "Moss", "Mango"],

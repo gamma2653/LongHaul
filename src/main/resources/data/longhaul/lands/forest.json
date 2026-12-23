@@ -10,6 +10,13 @@
     "extras": ["minecraft:birch_log", "minecraft:oak_log", "minecraft:bee_nest", "minecraft:composter"],
     "trades": ["minecraft:fletcher", "minecraft:cartographer", "minecraft:shepherd", "minecraft:leatherworker"]
   },
+  "goods": [
+    {"item": "minecraft:honeycomb", "count": 4, "price": 3, "stock": 3},
+    {"item": "minecraft:honey_bottle", "count": 2, "price": 2, "stock": 3},
+    {"item": "minecraft:birch_sapling", "count": 4, "price": 1, "stock": 3},
+    {"item": "minecraft:oak_log", "count": 16, "price": 2, "stock": 4},
+    {"item": "minecraft:lily_of_the_valley", "count": 4, "price": 1, "stock": 2}
+  ],
   "words": {
     "mood": ["Green", "Dappled", "Hushed", "Deep", "Winding", "Leafy", "Tangled", "Kindly", "Shaded", "Rustling"],
     "stem": ["Fox", "Oak", "Birch", "Bramble", "Hazel", "Owl", "Fern", "Jay", "Bracken", "Acorn", "Badger", "Wren", "Ivy", "Thorn"],

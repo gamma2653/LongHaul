@@ -97,7 +97,8 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
                 prepared.frames().size(), prepared.road().size(), prepared.orders().size());
     }
 
-    private static <T> Map<Identifier, T> read(ResourceManager manager, FileToIdConverter converter, Codec<T> codec) {
+    /** Every readable file of a kind. Broken ones are logged and left out. */
+    public static <T> Map<Identifier, T> read(ResourceManager manager, FileToIdConverter converter, Codec<T> codec) {
         Map<Identifier, T> out = new java.util.TreeMap<>();
         for (Map.Entry<Identifier, Resource> entry : converter.listMatchingResources(manager).entrySet()) {
             try (Reader reader = entry.getValue().openAsReader()) {

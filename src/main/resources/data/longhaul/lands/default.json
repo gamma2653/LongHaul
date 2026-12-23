@@ -9,6 +9,13 @@
     "extras": ["minecraft:hay_block", "minecraft:composter", "minecraft:pumpkin", "minecraft:barrel"],
     "trades": ["minecraft:cartographer", "minecraft:farmer", "minecraft:fletcher", "minecraft:mason"]
   },
+  "goods": [
+    {"item": "minecraft:bread", "count": 6, "price": 2, "stock": 4},
+    {"item": "minecraft:apple", "count": 8, "price": 2, "stock": 3},
+    {"item": "minecraft:wheat_seeds", "count": 16, "price": 1, "stock": 3},
+    {"item": "minecraft:hay_block", "count": 4, "price": 2, "stock": 4},
+    {"item": "minecraft:leather", "count": 4, "price": 2, "stock": 3}
+  ],
   "patterns": {
     "region": ["The {mood} {ground}", "{stem}{field}", "{stem} {ground}", "The {ground} of {keepsake}", "{person}'s {ground}", "{mood}{field}"],
     "camp": ["{stem}{camp_end}", "{stem} {halt}", "{person}'s {halt}", "{mood} {halt}", "{thing} {halt}"],

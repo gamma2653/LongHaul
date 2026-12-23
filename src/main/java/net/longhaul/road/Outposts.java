@@ -107,6 +107,10 @@ public final class Outposts extends SavedData {
             return place;
         }
 
+        public String land() {
+            return land;
+        }
+
         public int stage() {
             return stage;
         }

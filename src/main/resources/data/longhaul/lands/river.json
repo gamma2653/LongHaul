@@ -10,6 +10,13 @@
     "extras": ["minecraft:barrel", "minecraft:hay_block"],
     "trades": ["minecraft:fisherman"]
   },
+  "goods": [
+    {"item": "minecraft:salmon", "count": 8, "price": 2, "stock": 4},
+    {"item": "minecraft:clay_ball", "count": 24, "price": 2, "stock": 4},
+    {"item": "minecraft:sugar_cane", "count": 12, "price": 1, "stock": 4},
+    {"item": "minecraft:gravel", "count": 32, "price": 1, "stock": 4},
+    {"item": "minecraft:flint", "count": 8, "price": 1, "stock": 3}
+  ],
   "words": {
     "mood": ["Bright", "Winding", "Silver", "Slow", "Talking", "Cold"],
     "stem": ["Trout", "Otter", "Willow", "Minnow", "Kingfisher", "Ferry"],

@@ -1,0 +1,6 @@
+{
+  "seed": "minecraft:cocoa_beans",
+  "crop": "minecraft:cocoa_beans",
+  "yield": 3,
+  "minutes": 1.5
+}

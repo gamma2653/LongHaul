@@ -94,6 +94,7 @@ final class ConfigTemplate {
         campKit.addProperty("clearance", c.campKit().clearance());
         campKit.addProperty("other_dimensions", c.campKit().otherDimensions());
         root.add("camp_kit", campKit);
+        root.add("keepers", c.keepers().template());
         return root;
     }
 }

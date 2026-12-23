@@ -22,13 +22,13 @@ import net.longhaul.data.FrameStats;
 public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                              BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
                              boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius,
-                             ExposureConfig exposure, CampKitRules campKit) {
+                             ExposureConfig exposure, CampKitRules campKit, Keepers keepers) {
 
     public LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                           BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
                           boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius) {
         this(blockMainInventory, noFrame, loadTiers, balance, stumble, secondsPerRedstone, road, ranks, territory, camps, mapRadius,
-                ExposureConfig.DEFAULT, CampKitRules.DEFAULT);
+                ExposureConfig.DEFAULT, CampKitRules.DEFAULT, Keepers.DEFAULT);
     }
 
     /** What finished story deliveries do for a carrier: more rated weight (0.1 is 10%) and stability from any frame. */
@@ -160,7 +160,8 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
             Camps.CODEC.optionalFieldOf("camps", DEFAULT.camps).forGetter(LongHaulConfig::camps),
             Codec.intRange(0, 16).optionalFieldOf("map_radius_chunks", DEFAULT.mapRadius).forGetter(LongHaulConfig::mapRadius),
             ExposureConfig.CODEC.optionalFieldOf("exposure", DEFAULT.exposure).forGetter(LongHaulConfig::exposure),
-            CampKitRules.CODEC.optionalFieldOf("camp_kit", DEFAULT.campKit).forGetter(LongHaulConfig::campKit)
+            CampKitRules.CODEC.optionalFieldOf("camp_kit", DEFAULT.campKit).forGetter(LongHaulConfig::campKit),
+            Keepers.CODEC.optionalFieldOf("keepers", DEFAULT.keepers).forGetter(LongHaulConfig::keepers)
     ).apply(i, LongHaulConfig::new));
 
     /** The heaviest tier whose limit the ratio has passed. */

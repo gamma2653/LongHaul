@@ -11,6 +11,7 @@ import net.longhaul.data.HaulDataLoader;
 import net.longhaul.data.Settings;
 import net.longhaul.item.AttachmentSystem;
 import net.longhaul.item.ModItems;
+import net.longhaul.keeper.Growing;
 import net.longhaul.kit.CampKits;
 import net.longhaul.map.MapSystem;
 import net.longhaul.menu.ModMenus;
@@ -49,6 +50,7 @@ public class LongHaul implements ModInitializer {
         ModNetworking.init();
 
         DataResourceLoader.get().registerReloadListener(HaulDataLoader.ID, new HaulDataLoader());
+        DataResourceLoader.get().registerReloadListener(Growing.Loader.ID, new Growing.Loader());
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
                 (client ? Settings.client() : Settings.server()).weights().clearCache());
 
