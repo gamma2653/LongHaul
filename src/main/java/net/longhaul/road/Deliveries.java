@@ -16,6 +16,8 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -173,14 +175,12 @@ public final class Deliveries {
         }
     }
 
-    private static boolean hasRoom(ServerPlayer player, List<Cargo> cargo) {
-        int needed = Cargo.parcels(cargo);
-        int room = Parcel.room(player);
-        if (room < needed) {
-            tell(player, Component.translatable("message.longhaul.no_room", needed, room));
-            return false;
+    private static boolean hasRoom(ServerPlayer player, List<Cargo> cargo, List<Stop.Reward> gifts) {
+        LoadCheck check = LoadCheck.of(player, cargo, gifts);
+        if (!check.fits()) {
+            tell(player, Component.translatable("message.longhaul.no_room", check.needed(), check.free()));
         }
-        return true;
+        return check.fits();
     }
 
     /** Takes on the next story delivery. Returns whether it worked. */
@@ -193,7 +193,7 @@ public final class Deliveries {
             return false;
         }
         Stop stop = road.get(at + 1);
-        if (!hasRoom(player, stop.cargo())) {
+        if (!hasRoom(player, stop.cargo(), stop.gifts())) {
             return false;
         }
         Outpost to = stations.get(at + 1);
@@ -272,7 +272,7 @@ public final class Deliveries {
 
         int rank = after.rank(config);
         if (rank > before.rank(config)) {
-            tell(player, Component.translatable("message.longhaul.rank", Component.translatable("rank.longhaul." + Math.min(rank, 4))));
+            tell(player, rankMessage(rank));
             if (rank <= RANK_RECIPES.size()) {
                 recipes(player, RANK_RECIPES.get(rank - 1).stream()
                         .<ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>>map(name -> ResourceKey.create(Registries.RECIPE, LongHaul.id(name))).toList());
@@ -280,6 +280,27 @@ public final class Deliveries {
         }
         sound(player, false);
         return condition;
+    }
+
+    /** Names of the recipes that come with a rank. */
+    static List<String> learned(int rank) {
+        return rank >= 1 && rank <= RANK_RECIPES.size() ? RANK_RECIPES.get(rank - 1) : List.of();
+    }
+
+    private static Component toolName(String recipe) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(LongHaul.id(recipe))).getHoverName();
+    }
+
+    /** What a carrier is told on reaching a rank, with the tools they can make from now on, if any. */
+    static Component rankMessage(int rank, List<Component> tools) {
+        MutableComponent message = Component.translatable("message.longhaul.rank", Component.translatable("rank.longhaul." + Math.min(rank, 4)));
+        return tools.isEmpty() ? message
+                : message.append("\n").append(Component.translatable("message.longhaul.rank_learned", ComponentUtils.formatList(tools, Component.literal(", "))));
+    }
+
+    /** The message for a rank, with the names of its tools. */
+    public static Component rankMessage(int rank) {
+        return rankMessage(rank, learned(rank).stream().map(Deliveries::toolName).toList());
     }
 
     private static void recipes(ServerPlayer player, List<ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>> recipes) {
@@ -343,7 +364,7 @@ public final class Deliveries {
     public static boolean takeOrder(ServerPlayer player, Outpost here, int index) {
         Journey journey = Journey.of(player);
         List<OutpostView.Offer> offers = offers(player, here);
-        if (index < 0 || index >= offers.size() || journey.order().isPresent() || !hasRoom(player, offers.get(index).cargo())) {
+        if (index < 0 || index >= offers.size() || journey.order().isPresent() || !hasRoom(player, offers.get(index).cargo(), List.of())) {
             return false;
         }
         OutpostView.Offer offer = offers.get(index);

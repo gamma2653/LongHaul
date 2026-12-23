@@ -10,6 +10,7 @@ import net.longhaul.map.MapRequestPayload;
 import net.longhaul.map.MapView;
 import net.longhaul.road.Haul;
 import net.longhaul.road.Journey;
+import net.longhaul.road.Route;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
@@ -205,6 +206,7 @@ public class MapScreen extends Screen {
         Journey journey = Journey.of(minecraft.player);
         journey.story().map(Haul::route).ifPresent(route -> route(graphics, route.path(), STORY, true));
         journey.order().map(Haul::route).ifPresent(route -> route(graphics, route.path(), ORDER, true));
+        journey.story().map(Haul::route).ifPresent(route -> route.works().forEach(work -> crossing(graphics, work)));
 
         for (BlockPos cairn : view.cairns()) {
             int cx = x(cairn.getX() + 0.5);
@@ -267,6 +269,14 @@ public class MapScreen extends Screen {
                 return;
             }
         }
+    }
+
+    /** Where a road tool would shorten the way. */
+    private void crossing(GuiGraphicsExtractor graphics, Route.Work work) {
+        route(graphics, List.of(work.from(), work.to()), WORKS, false);
+        int cx = x((work.from().getX() + work.to().getX()) / 2.0 + 0.5);
+        int cy = y((work.from().getZ() + work.to().getZ()) / 2.0 + 0.5);
+        graphics.outline(cx - 4, cy - 4, 9, 9, WORKS);
     }
 
     private void route(GuiGraphicsExtractor graphics, List<BlockPos> path, int color, boolean dashed) {

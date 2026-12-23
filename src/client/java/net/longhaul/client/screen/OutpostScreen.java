@@ -1,5 +1,6 @@
 package net.longhaul.client.screen;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.data.Settings;
@@ -7,6 +8,7 @@ import net.longhaul.net.OutpostActionPayload;
 import net.longhaul.net.OutpostActionPayload.Action;
 import net.longhaul.road.Cargo;
 import net.longhaul.road.Daylight;
+import net.longhaul.road.LoadCheck;
 import net.longhaul.road.OutpostView;
 import net.longhaul.road.OutpostView.Talk;
 import net.longhaul.road.Stop;
@@ -24,14 +26,19 @@ public class OutpostScreen extends Screen {
     }
 
     private static final int WIDTH = 320;
-    private static final int HEIGHT = 180;
+    private static final int HEIGHT = 200;
     private static final int PAD = 10;
     private static final int BODY = 32;
-    private static final int ROW = 32;
+    private static final int ROW = 42;
     /** Where the list of outposts to send to starts. */
     private static final int COLUMN = 112;
     private static final int TARGETS_SHOWN = 4;
 
+    /** A button that takes a load on, and what it says when the load fits. */
+    private record Loader(Button button, List<Cargo> cargo, List<Stop.Reward> gifts, Tooltip tip) {
+    }
+
+    private final List<Loader> loaders = new ArrayList<>();
     private final OutpostView view;
     private final Stop stop;
     private Tab tab = Tab.TALK;
@@ -82,6 +89,28 @@ public class OutpostScreen extends Screen {
         return addRenderableWidget(Button.builder(Component.translatable("button.longhaul." + key), b -> action.run()).bounds(x, y, width, 18).build());
     }
 
+    private LoadCheck check(List<Cargo> cargo, List<Stop.Reward> gifts) {
+        return LoadCheck.of(minecraft.player, cargo, gifts);
+    }
+
+    /** What's on your back can still change while you talk, and news of it can come after the keeper's. */
+    private void checkLoads() {
+        for (Loader loader : loaders) {
+            LoadCheck check = check(loader.cargo, loader.gifts);
+            if (loader.button.active != check.fits()) {
+                loader.button.active = check.fits();
+                loader.button.setTooltip(check.fits() ? loader.tip
+                        : Tooltip.create(Component.translatable("message.longhaul.no_room", check.needed(), check.free())));
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        checkLoads();
+    }
+
     private void show(Tab newTab) {
         tab = newTab;
         rebuildWidgets();
@@ -93,6 +122,7 @@ public class OutpostScreen extends Screen {
         top = height - HEIGHT - 8;
         int y = top + HEIGHT - 24;
         int right = left + WIDTH - PAD;
+        loaders.clear();
 
         button("talk", left + PAD, y, 40, () -> show(Tab.TALK)).active = tab != Tab.TALK;
         button("orders", left + PAD + 43, y, 46, () -> show(Tab.ORDERS)).active = tab != Tab.ORDERS;
@@ -103,10 +133,13 @@ public class OutpostScreen extends Screen {
             case ORDERS -> {
                 for (int i = 0; i < view.offers().size(); i++) {
                     int index = i;
-                    button("take", right - 40, top + BODY + i * ROW + 6, 40, () -> {
+                    Tooltip tip = Tooltip.create(Component.translatable(view.offers().get(i).reason()));
+                    Button take = button("take", right - 40, top + BODY + i * ROW + 1, 40, () -> {
                         send(Action.TAKE_ORDER, index);
                         onClose();
-                    }).setTooltip(Tooltip.create(Component.translatable(view.offers().get(i).reason())));
+                    });
+                    take.setTooltip(tip);
+                    loaders.add(new Loader(take, view.offers().get(i).cargo(), List.of(), tip));
                 }
                 button("leave", right - 50, y, 50, this::onClose);
             }
@@ -129,6 +162,7 @@ public class OutpostScreen extends Screen {
                 button("leave", right - 50, y, 50, this::onClose);
             }
         }
+        checkLoads();
     }
 
     private void talkButtons(int right, int y) {
@@ -139,10 +173,11 @@ public class OutpostScreen extends Screen {
                 rebuildWidgets();
             });
         } else if (view.talk() == Talk.OFFER) {
-            button("accept", right - 104, y, 50, () -> {
+            Button accept = button("accept", right - 104, y, 50, () -> {
                 send(Action.ACCEPT, 0);
                 onClose();
             });
+            loaders.add(new Loader(accept, stop.cargo(), stop.gifts(), null));
             button("leave", right - 50, y, 50, this::onClose);
         } else if (view.talk() == Talk.DELIVERED || view.talk() == Talk.ORDER_DONE) {
             button("continue", right - 60, y, 60, () -> send(Action.TALK, 0));
@@ -205,8 +240,13 @@ public class OutpostScreen extends Screen {
         switch (view.talk()) {
             case OFFER -> {
                 graphics.text(font, Component.translatable("screen.longhaul.delivery", Component.translatable(stop.key("title")), Component.translatable(stop.key("name"))), x, y, Ui.GOLD, false);
-                y = Ui.cargo(graphics, font, stop.cargo(), x, y + 12);
+                if (stop.cargo().stream().anyMatch(Cargo::fragile)) {
+                    Component fragile = Component.translatable("screen.longhaul.fragile");
+                    graphics.text(font, fragile, x + inner - font.width(fragile), y, Ui.BAD, false);
+                }
+                y = Ui.cargo(graphics, font, stop.cargo(), check(stop.cargo(), stop.gifts()), x, y + 12);
                 y = Ui.route(graphics, font, view.route(), stop.cargo(), x, y + 2, inner);
+                y = Ui.works(graphics, font, view.route(), x, y, inner);
                 Daylight hour = Daylight.of(minecraft.level.getOverworldClockTime(), view.route().effort());
                 if (hour != Daylight.FINE) {
                     Component warning = Component.translatable(hour == Daylight.NIGHT ? "screen.longhaul.hour_night" : "screen.longhaul.hour_late");
@@ -232,12 +272,13 @@ public class OutpostScreen extends Screen {
             Cargo cargo = offer.cargo().getFirst();
             Component line = Component.translatable("screen.longhaul.order", cargo.count(), Component.translatable(cargo.name()), Component.translatable(offer.toName()));
             graphics.text(font, line, x, y, Ui.GOLD, false);
-            Component terms = Component.translatable("screen.longhaul.order_terms", offer.distance(), Math.round(Cargo.weight(offer.cargo())), offer.pay());
+            Component terms = Component.translatable("screen.longhaul.order_terms", offer.distance(), offer.pay());
             if (offer.minutes() > 0) {
                 terms = Component.translatable("screen.longhaul.order_timed", terms, offer.minutes());
             }
             graphics.text(font, terms, x, y + 10, Ui.TEXT, false);
-            Ui.line(graphics, font, Component.translatable(offer.reason()), x, y + 20, inner - 46, Ui.DIM);
+            Ui.load(graphics, font, check(offer.cargo(), List.of()), x, y + 20);
+            Ui.line(graphics, font, Component.translatable(offer.reason()), x, y + 30, inner, Ui.DIM);
             y += ROW;
         }
     }

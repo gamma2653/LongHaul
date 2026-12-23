@@ -26,7 +26,17 @@
       "count": 5
     }
   ],
-  "gifts": [],
+  "crossing": "drop",
+  "gifts": [
+    {
+      "item": "longhaul:zipline_anchor",
+      "count": 2
+    },
+    {
+      "item": "minecraft:lead",
+      "count": 1
+    }
+  ],
   "rewards": [
     {
       "item": "minecraft:emerald",

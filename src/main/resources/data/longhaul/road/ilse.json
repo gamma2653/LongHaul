@@ -27,7 +27,17 @@
       "weight": 6
     }
   ],
-  "gifts": [],
+  "crossing": "cliff",
+  "gifts": [
+    {
+      "item": "longhaul:road_paver",
+      "count": 1
+    },
+    {
+      "item": "longhaul:rope_ladder",
+      "count": 2
+    }
+  ],
   "rewards": [
     {
       "item": "minecraft:emerald",

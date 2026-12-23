@@ -2,6 +2,7 @@ package net.longhaul.client.screen;
 
 import java.util.List;
 import net.longhaul.road.Cargo;
+import net.longhaul.road.LoadCheck;
 import net.longhaul.road.Route;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -56,27 +57,43 @@ final class Ui {
         return count;
     }
 
-    /** Icons with counts, weight and height. Returns the y below. */
-    static int cargo(GuiGraphicsExtractor graphics, Font font, List<Cargo> cargo, int x, int y) {
+    /** Icons with counts, slots and weight. Returns the y below. */
+    static int cargo(GuiGraphicsExtractor graphics, Font font, List<Cargo> cargo, LoadCheck check, int x, int y) {
         int at = x;
-        boolean fragile = false;
         for (Cargo c : cargo) {
             graphics.item(new ItemStack(BuiltInRegistries.ITEM.getValue(c.item())), at, y);
             String count = "x" + c.count();
             graphics.text(font, count, at + 17, y + 5, TEXT, false);
             at += 21 + font.width(count);
-            fragile |= c.fragile();
             if (at > x + 270) {
                 break;
             }
         }
-        y += 19;
-        Component line = Component.translatable("screen.longhaul.cargo", Cargo.parcels(cargo), Math.round(Cargo.weight(cargo)));
-        graphics.text(font, line, x, y, DIM, false);
-        if (fragile) {
-            graphics.text(font, Component.translatable("screen.longhaul.fragile"), x + font.width(line) + 6, y, BAD, false);
+        load(graphics, font, check, x, y + 19);
+        return y + 19 + LINE;
+    }
+
+    /** Slots and weight of a load against what the carrier has for it, each a warning if it's too much. */
+    static void load(GuiGraphicsExtractor graphics, Font font, LoadCheck check, int x, int y) {
+        Component slots = Component.translatable("screen.longhaul.slots", check.needed(), check.free());
+        graphics.text(font, slots, x, y, check.fits() ? DIM : WARN, false);
+        x += font.width(slots) + 4;
+        Component weight = Component.translatable("screen.longhaul.load", Math.round(check.load()), Math.round(check.total()), Math.round(check.rating()));
+        graphics.text(font, weight, x, y, check.overloads() ? WARN : DIM, false);
+    }
+
+    /** What a road tool could do for this route. Returns the y below. */
+    static int works(GuiGraphicsExtractor graphics, Font font, Route route, int x, int y, int width) {
+        for (Route.Work work : route.works()) {
+            BlockPos start = route.path().getFirst();
+            int dx = work.from().getX() - start.getX();
+            int dz = work.from().getZ() - start.getZ();
+            // As for a player's yaw: south is 0, and west comes next.
+            int direction = Math.floorMod(Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45), 8);
+            y = text(graphics, font, Component.translatable("screen.longhaul.crossing." + work.kind().getSerializedName(), Math.round(Math.hypot(dx, dz)),
+                    Component.translatable("screen.longhaul.direction." + direction), work.size(), work.saves()), x, y, width, GOOD);
         }
-        return y + LINE;
+        return y;
     }
 
     /** The lie of the land along a route, start on the left. */
