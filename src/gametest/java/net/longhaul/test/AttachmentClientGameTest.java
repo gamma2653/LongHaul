@@ -1,5 +1,6 @@
 package net.longhaul.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,8 +10,11 @@ import net.longhaul.item.Attachments;
 import net.longhaul.item.ModItems;
 import net.longhaul.pack.PackSlots;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -47,13 +51,18 @@ public class AttachmentClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             openPack(context);
             context.takeScreenshot("longhaul-attachments-pack");
-            context.clickScreenButton("button.longhaul.craft");
+            click(context, "button.longhaul.craft");
             context.waitForScreen(CraftingScreen.class);
             context.setScreen(() -> null);
             context.waitTicks(3);
             openPack(context);
-            context.clickScreenButton("button.longhaul.smelt");
+            click(context, "button.longhaul.smelt");
             context.waitForScreen(FurnaceScreen.class);
+            context.setScreen(() -> null);
+            context.waitTicks(3);
+            openPack(context);
+            click(context, "button.longhaul.inventory");
+            context.waitForScreen(InventoryScreen.class);
             context.setScreen(() -> null);
 
             wear(game, ModItems.WIND_VENT);
@@ -67,6 +76,20 @@ public class AttachmentClientGameTest implements FabricClientGameTest {
             openPack(context);
             context.takeScreenshot("longhaul-attachments-vent");
         }
+    }
+
+    /** With the mouse, unlike clickScreenButton, which also presses buttons that something else covers. */
+    private static void click(ClientGameTestContext context, String button) {
+        double[] at = context.computeOnClient(c -> {
+            Component label = Component.translatable(button);
+            AbstractWidget widget = c.gui.screen().children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                    .filter(w -> w.isActive() && w.getMessage().equals(label)).findFirst().orElseThrow(() -> new AssertionError("No button " + button));
+            double scale = c.getWindow().getGuiScale();
+            return new double[] {(widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTick();
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
     }
 
     private static void openPack(ClientGameTestContext context) {

@@ -1,5 +1,7 @@
 package net.longhaul.client.screen;
 
+import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.longhaul.client.HaulTooltips;
 import net.longhaul.client.PackKeys;
@@ -14,6 +16,7 @@ import net.longhaul.pack.PackSlots;
 import net.longhaul.pack.PackSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -56,6 +59,17 @@ public class PackScreen extends AbstractContainerScreen<PackMenu> {
         smelt = addRenderableWidget(Button.builder(Component.translatable("button.longhaul.smelt"), button -> use(AttachmentPayload.Action.SMELT))
                 .bounds(0, topPos + 144, 37, 12).build());
         placeButtons();
+    }
+
+    /** The game treats the frame, its attachments and the offhand as one block of slots, which covers the buttons between them. */
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        for (Button button : List.of(craft, smelt)) {
+            if (button.isMouseOver(x, y)) {
+                return Optional.of(button);
+            }
+        }
+        return super.getChildAt(x, y);
     }
 
     @Override
