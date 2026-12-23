@@ -1,32 +1,84 @@
-# Push a tag like v0.1.0 to publish that version as a GitHub release.
+# Every push to main opens or updates the pull request "Version Long Haul" from the changesets.
+# Once that is merged, main has a version with a changelog entry and no tag, and this publishes it.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# One at a time and never cut short, so nothing is released twice or halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
+  version:
+    name: Version
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      version: ${{ steps.state.outputs.version }}
+      release: ${{ steps.state.outputs.release }}
     steps:
       - uses: actions/checkout@v7
-      - name: Check that the tag matches mod_version
+        with:
+          # Changesets looks up the commit that added each changeset.
+          fetch-depth: 0
+      # Before the action below, which leaves its own raised version in the working tree.
+      - name: See whether this version still has to be released
+        id: state
         run: |
-          version="$(sed -n 's/^mod_version=//p' gradle.properties)"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match mod_version=$version in gradle.properties"
-            exit 1
-          fi
+          RELEASE_TAGS="$(git ls-remote --tags origin)"
+          export RELEASE_TAGS
+          node tools/release_state.mjs >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: changesets/action@v2
+        with:
+          version-script: npm run version
+          pr-title: Version Long Haul
+          commit-message: Version Long Haul
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  release:
+    name: Release
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/sync_version.mjs --check
       - uses: gradle/actions/wrapper-validation@v6
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
       - run: ./gradlew build --stacktrace
-      - run: gh release create "$GITHUB_REF_NAME" build/libs/*.jar --verify-tag --generate-notes
+      - name: Write the release notes
+        run: |
+          RELEASE_TAGS="$(git ls-remote --tags origin)"
+          export RELEASE_TAGS
+          node tools/release_state.mjs --notes "$RUNNER_TEMP/notes.md"
+      # This makes the tag as well, and fails if the release exists.
+      - name: Publish the release
+        run: |
+          gh release create "v$VERSION" build/libs/*.jar --target "$GITHUB_SHA" \
+            --title "Long Haul $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
