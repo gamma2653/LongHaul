@@ -73,6 +73,24 @@ ART = {
 ................
 ................
 """,
+    "camp_kit": """
+................
+.kk..........kk.
+.klk........klk.
+..klkkkkkkkklk..
+..kkccccccccdk..
+.kcctcctcctccdk.
+.kcttttttttttdk.
+.kssssssssssssk.
+.kctttttttttbdk.
+.kcttttttttbbdk.
+.kssssssssssssk.
+.kbbrbbbbbbrbdk.
+..kddddddddddk..
+...kkkgiigkkk...
+.....kgggk......
+......kkk.......
+""",
     "bridge_kit": """
 ................
 ................
@@ -573,6 +591,25 @@ def camp_gear(add_json, add_data):
     add_data("recipe/bedroll.json", shaped(["CCC", "SWS"], {"C": "longhaul:canvas", "S": "minecraft:string", "W": "#minecraft:wool"}, "longhaul:bedroll"))
 
 
+def camp_kit(add_json, add_data):
+    """A pitched camp kit wears the looks of the blocks it stands in for. Its pieces have no items and no drops."""
+    add_json("blockstates/kit_canvas_stairs.json", stairs_state("longhaul:block/canvas_stairs"))
+    add_json("blockstates/kit_canvas_slab.json", {"variants": {
+        "type=bottom": {"model": "longhaul:block/canvas_slab"}, "type=top": {"model": "longhaul:block/canvas_slab_top"},
+        "type=double": {"model": "longhaul:block/canvas"}}})
+    turns = {"south": 0, "west": 90, "north": 180, "east": 270}
+    add_json("blockstates/kit_bedroll.json", {"variants": {
+        f"facing={f},part={part}": {"model": f"longhaul:block/bedroll_{part}", **({"y": (y + 180) % 360} if (y + 180) % 360 else {})}
+        for f, y in turns.items() for part in ("foot", "head")}})
+    add_json("blockstates/kit_crafting_table.json", {"variants": {"": {"model": "minecraft:block/crafting_table"}}})
+    add_json("blockstates/kit_campfire.json", {"variants": {
+        f"facing={f},lit={lit}": {"model": "minecraft:block/campfire" + ("" if lit == "true" else "_off"), **({"y": y} if y else {})}
+        for f, y in turns.items() for lit in ("false", "true")}})
+    add_data("recipe/camp_kit.json", {**shaped(["CCC", "CCC", "BFT"], {
+        "C": "longhaul:canvas", "B": "longhaul:bedroll", "F": "minecraft:campfire", "T": "minecraft:crafting_table"}, "longhaul:camp_kit"),
+        "category": "equipment"})
+
+
 def box(start, end, texture, **faces):
     names = ("down", "up", "north", "south", "west", "east")
     return {"from": start, "to": end, "faces": {n: {"texture": faces.get(n, texture)} for n in names}}
@@ -639,6 +676,7 @@ def build():
         files[ASSETS / f"textures/block/{block}.png"] = png(paint(rule))
     blocks(add_json)
     camp_gear(add_json, add_data)
+    camp_kit(add_json, add_data)
 
     scale = 8
     background = (96, 128, 104, 255)

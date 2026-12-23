@@ -4,6 +4,8 @@
     "longhaul:rope_ladder",
     "longhaul:bridge_deck",
     "longhaul:zipline_anchor",
-    "longhaul:crate"
+    "longhaul:crate",
+    "longhaul:kit_crafting_table",
+    "longhaul:kit_campfire"
   ]
 }

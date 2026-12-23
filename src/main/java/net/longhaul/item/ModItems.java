@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.longhaul.LongHaul;
+import net.longhaul.kit.CampKitItem;
 import net.longhaul.road.Parcel;
 import net.longhaul.works.BridgeKitItem;
 import net.longhaul.works.ModBlocks;
@@ -76,6 +77,9 @@ public final class ModItems {
             block("red_canvas", ModBlocks.RED_CANVAS), block("red_canvas_stairs", ModBlocks.RED_CANVAS_STAIRS), block("red_canvas_slab", ModBlocks.RED_CANVAS_SLAB),
             block("blue_canvas", ModBlocks.BLUE_CANVAS), block("blue_canvas_stairs", ModBlocks.BLUE_CANVAS_STAIRS), block("blue_canvas_slab", ModBlocks.BLUE_CANVAS_SLAB));
 
+    /** Fireproof, since it can come out of a fire: that of a bed in the Nether, for one. */
+    public static final Item CAMP_KIT = item("camp_kit", CampKitItem::new, new Item.Properties().stacksTo(1).fireResistant());
+
     private ModItems() {
     }
 
@@ -111,6 +115,7 @@ public final class ModItems {
                     TOOLS.forEach(output::accept);
                     CAMP.forEach(output::accept);
                     ATTACHMENTS.forEach(output::accept);
+                    output.accept(CAMP_KIT);
                 })
                 .build());
     }

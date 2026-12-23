@@ -63,6 +63,10 @@ public final class HaulTooltips {
         } else if (stack.is(ModItems.ZIPLINE_ANCHOR)) {
             add(lines, "tooltip.longhaul.zipline_anchor");
         }
+        if (stack.is(ModItems.CAMP_KIT)) {
+            add(lines, "tooltip.longhaul.camp_kit");
+            add(lines, "tooltip.longhaul.camp_kit_unsafe");
+        }
         float total = settings.weights().weigh(stack);
         if (stack.getCount() > 1) {
             add(lines, "tooltip.longhaul.weight_stack", number(total), number(total / stack.getCount()));

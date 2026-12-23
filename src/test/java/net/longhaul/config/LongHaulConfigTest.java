@@ -47,6 +47,13 @@ class LongHaulConfigTest {
     }
 
     @Test
+    void filesFromBeforeTheCampKitKeepWorking() throws IOException {
+        assertEquals(CampKitRules.DEFAULT, LongHaulConfig.load(Files.writeString(dir.resolve("old.json"), "{\"road\": false}")).campKit());
+        Path partial = Files.writeString(dir.resolve("kit.json"), "{\"camp_kit\": {\"clearance\": 7}}");
+        assertEquals(new CampKitRules(7, CampKitRules.DEFAULT.otherDimensions()), LongHaulConfig.load(partial).campKit());
+    }
+
+    @Test
     void brokenFileIsLeftAloneAndDefaultsAreUsed() throws IOException {
         Path file = Files.writeString(dir.resolve("b.json"), "{oops");
         assertEquals(LongHaulConfig.DEFAULT, LongHaulConfig.load(file));

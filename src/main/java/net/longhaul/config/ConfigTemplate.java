@@ -89,6 +89,11 @@ final class ConfigTemplate {
         root.add("camps", camps);
         root.addProperty("map_radius_chunks", c.mapRadius());
         root.add("exposure", c.exposure().write());
+
+        JsonObject campKit = new JsonObject();
+        campKit.addProperty("clearance", c.campKit().clearance());
+        campKit.addProperty("other_dimensions", c.campKit().otherDimensions());
+        root.add("camp_kit", campKit);
         return root;
     }
 }

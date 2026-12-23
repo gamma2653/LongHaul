@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import net.longhaul.LongHaul;
+import net.longhaul.kit.KitBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -20,10 +21,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.sounds.BlockSoundCollection;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /** Blocks for making the way easier, for you and whoever comes after. */
 public final class ModBlocks {
@@ -56,7 +59,19 @@ public final class ModBlocks {
     public static final Block BLUE_CANVAS_STAIRS = block("blue_canvas_stairs", p -> new StairBlock(BLUE_CANVAS.defaultBlockState(), p), cloth(MapColor.TERRACOTTA_BLUE));
     public static final Block BLUE_CANVAS_SLAB = block("blue_canvas_slab", SlabBlock::new, cloth(MapColor.TERRACOTTA_BLUE));
 
+    // A pitched camp kit. Only the kit as a whole gives anything back, and nobody can knock it over for its owner.
+    public static final Block KIT_CANVAS_STAIRS = block("kit_canvas_stairs", KitBlocks.Stairs::new, kit(cloth(MapColor.SAND)));
+    public static final Block KIT_CANVAS_SLAB = block("kit_canvas_slab", KitBlocks.Slab::new, kit(cloth(MapColor.SAND)));
+    public static final Block KIT_BEDROLL = block("kit_bedroll", KitBlocks.Bedroll::new, kit(BlockBehaviour.Properties.ofFullCopy(BEDROLL)));
+    public static final Block KIT_CRAFTING_TABLE = block("kit_crafting_table", KitBlocks.Table::new, kit(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE)));
+    public static final Block KIT_CAMPFIRE = block("kit_campfire", KitBlocks.Fire::new, kit(BlockBehaviour.Properties.ofFullCopy(Blocks.CAMPFIRE)));
+    private static final List<Block> KIT = List.of(KIT_CANVAS_STAIRS, KIT_CANVAS_SLAB, KIT_BEDROLL, KIT_CRAFTING_TABLE, KIT_CAMPFIRE);
+
     private ModBlocks() {
+    }
+
+    private static BlockBehaviour.Properties kit(BlockBehaviour.Properties properties) {
+        return properties.noLootTable().pushReaction(PushReaction.IMMOVEABLE).explosionResistance(3_600_000);
     }
 
     private static BlockBehaviour.Properties cloth(MapColor color) {
@@ -70,13 +85,18 @@ public final class ModBlocks {
 
     public static void init() {
         // Loads the class, which registers the blocks.
+        BlockEntityTypes.CAMPFIRE.addValidBlock(KIT_CAMPFIRE);
     }
 
     public static boolean isWork(Block block) {
         return WORKS.contains(block);
     }
 
-    static void placeSound(Level level, BlockPos pos, BlockSoundCollection<Optional<Holder<SoundEvent>>> sounds) {
+    public static boolean isKitPiece(BlockState state) {
+        return KIT.contains(state.getBlock());
+    }
+
+    public static void placeSound(Level level, BlockPos pos, BlockSoundCollection<Optional<Holder<SoundEvent>>> sounds) {
         sounds.placeSound().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, 0.8F));
     }
 
