@@ -15,3 +15,6 @@ bin/
 .classpath
 .project
 .settings/
+
+# Release tooling
+node_modules/
