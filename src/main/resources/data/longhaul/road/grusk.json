@@ -1,0 +1,45 @@
+{
+  "order": 8,
+  "chapter": 3,
+  "keeper": {
+    "entity": "minecraft:piglin",
+    "nbt": "{IsImmuneToZombification:1b,IsBaby:0b,CannotHunt:1b,equipment:{chest:{id:\"minecraft:golden_chestplate\",count:1}}}"
+  },
+  "decor": [
+    "minecraft:gilded_blackstone",
+    "minecraft:crying_obsidian",
+    "minecraft:gold_block"
+  ],
+  "effort": 1000,
+  "grade": 0.2,
+  "xp": 240,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.gold",
+      "item": "minecraft:gold_block",
+      "weight": 62,
+      "count": 6
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 18
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    }
+  ]
+}

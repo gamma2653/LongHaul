@@ -12,6 +12,7 @@ import net.longhaul.item.FramePower;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.pack.PackSlots;
+import net.longhaul.works.ModBlocks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +30,8 @@ public final class BalanceSystem {
     }
 
     private static final double TELEPORT = 2;
+    /** Share of slope and sway felt on a road. */
+    private static final float ON_ROAD = 0.4F;
     private static final Map<UUID, Carrier> CARRIERS = new ConcurrentHashMap<>();
 
     private BalanceSystem() {
@@ -96,10 +99,11 @@ public final class BalanceSystem {
             c.noise += (c.noiseTarget - c.noise) * 0.08F;
 
             float speed = (float) moved.horizontalDistance();
-            float slope = player.onGround() ? Terrain.sideSlope(player) : 0;
+            boolean road = ModBlocks.onRoad(player);
+            float slope = player.onGround() ? Terrain.sideSlope(player) * (road ? ON_ROAD : 1) : 0;
             float steady = FramePower.steadying(player, load, Math.abs(c.state.balance) > 0.05F);
             BalanceModel.step(c.state,
-                    new BalanceModel.Input(load.instability(), slope, speed, turn, water(player, speed), c.lean, c.noise, steady),
+                    new BalanceModel.Input(load.instability(), slope, speed, turn, water(player, speed), c.lean, c.noise * (road ? ON_ROAD : 1), steady),
                     Settings.of(player).config().balance());
             if (c.state.fallen()) {
                 float side = Math.signum(c.state.balance);

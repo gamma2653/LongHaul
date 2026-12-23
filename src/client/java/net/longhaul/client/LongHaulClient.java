@@ -9,12 +9,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.longhaul.LongHaul;
 import net.longhaul.client.hud.BalanceHud;
 import net.longhaul.client.hud.LoadHud;
+import net.longhaul.client.hud.WaymarkHud;
 import net.longhaul.client.render.BackLoad;
 import net.longhaul.client.render.BackLoadLayer;
+import net.longhaul.client.screen.OutpostScreen;
 import net.longhaul.client.screen.PackScreen;
 import net.longhaul.data.Settings;
 import net.longhaul.menu.ModMenus;
 import net.longhaul.net.SettingsPayload;
+import net.longhaul.road.OutpostView;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -27,6 +30,8 @@ public class LongHaulClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(SettingsPayload.TYPE,
                 (payload, context) -> Settings.setClient(payload.settings()));
+        ClientPlayNetworking.registerGlobalReceiver(OutpostView.TYPE,
+                (payload, context) -> context.client().gui.setScreen(new OutpostScreen(payload)));
 
         PackKeys.init();
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
@@ -35,6 +40,7 @@ public class LongHaulClient implements ClientModInitializer {
 
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LongHaul.id("balance"), BalanceHud::extract);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LongHaul.id("load"), LoadHud::extract);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LongHaul.id("waymarks"), WaymarkHud::extract);
 
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatarRenderer) {

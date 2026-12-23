@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_stone",
+    "item": "minecraft:stone_bricks",
+    "weight": 60
+  },
+  "min": 2,
+  "max": 6,
+  "pay": 1.3,
+  "reason": "order.longhaul.stone"
+}

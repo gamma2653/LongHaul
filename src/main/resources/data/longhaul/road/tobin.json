@@ -1,0 +1,50 @@
+{
+  "order": 1,
+  "chapter": 1,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:shepherd\",type:\"minecraft:plains\",level:3}}"
+  },
+  "decor": [
+    "minecraft:white_wool",
+    "minecraft:loom",
+    "minecraft:hay_block"
+  ],
+  "effort": 160,
+  "grade": 0.04,
+  "xp": 40,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.bell",
+      "item": "minecraft:bell",
+      "weight": 26
+    },
+    {
+      "name": "cargo.longhaul.bell_rope",
+      "item": "minecraft:lead",
+      "weight": 6
+    }
+  ],
+  "gifts": [
+    {
+      "item": "longhaul:sack",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "minecraft:bread",
+      "count": 8
+    },
+    {
+      "item": "minecraft:emerald",
+      "count": 4
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:lantern",
+      "count": 2
+    }
+  ]
+}

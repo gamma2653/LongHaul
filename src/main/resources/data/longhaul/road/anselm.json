@@ -1,0 +1,53 @@
+{
+  "order": 3,
+  "chapter": 1,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:cleric\",type:\"minecraft:plains\",level:3}}"
+  },
+  "decor": [
+    "minecraft:brewing_stand",
+    "minecraft:lectern",
+    "minecraft:candle"
+  ],
+  "effort": 330,
+  "grade": 0.1,
+  "xp": 80,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.weakness",
+      "item": "minecraft:splash_potion",
+      "weight": 9,
+      "count": 3,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.golden_apple",
+      "item": "minecraft:golden_apple",
+      "weight": 8,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.bandages",
+      "item": "minecraft:white_wool",
+      "weight": 10
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 8
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 6
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:golden_apple",
+      "count": 1
+    }
+  ]
+}

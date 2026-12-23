@@ -6,6 +6,7 @@ import net.longhaul.LongHaul;
 import net.longhaul.balance.Terrain;
 import net.longhaul.config.LongHaulConfig.LoadTier;
 import net.longhaul.data.Settings;
+import net.longhaul.works.ModBlocks;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 /** Keeps each player's pack settled, applies what its weight does to them, and publishes what others see. */
 public final class PackSystem {
     private static final Identifier MODIFIER = LongHaul.id("load");
+    private static final Identifier ROAD_MODIFIER = LongHaul.id("road");
+    private static final double ROAD_SPEED = 0.2;
     private static final int PUBLISH_INTERVAL = 5;
 
     private PackSystem() {
@@ -36,6 +39,9 @@ public final class PackSystem {
 
         LoadTier tier = tier(player);
         apply(player, Attributes.MOVEMENT_SPEED, tier.speed());
+        if (player.onGround() || player.isInWater()) {
+            apply(player, Attributes.MOVEMENT_SPEED, ROAD_MODIFIER, ModBlocks.onRoad(player) ? ROAD_SPEED : 0);
+        }
         // Height goes with the square of jump strength.
         apply(player, Attributes.JUMP_STRENGTH, Math.sqrt(1 + tier.jump()) - 1);
         apply(player, Attributes.FALL_DAMAGE_MULTIPLIER, tier.fallDamage());
@@ -63,17 +69,21 @@ public final class PackSystem {
     }
 
     private static void apply(Player player, Holder<Attribute> attribute, double amount) {
+        apply(player, attribute, MODIFIER, amount);
+    }
+
+    private static void apply(Player player, Holder<Attribute> attribute, Identifier id, double amount) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) {
             return;
         }
-        AttributeModifier current = instance.getModifier(MODIFIER);
+        AttributeModifier current = instance.getModifier(id);
         if (amount == 0) {
             if (current != null) {
-                instance.removeModifier(MODIFIER);
+                instance.removeModifier(id);
             }
         } else if (current == null || current.amount() != amount) {
-            instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 

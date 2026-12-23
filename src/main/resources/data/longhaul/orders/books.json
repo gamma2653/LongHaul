@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_books",
+    "item": "minecraft:bookshelf",
+    "weight": 25
+  },
+  "min": 2,
+  "max": 5,
+  "pay": 1.0,
+  "reason": "order.longhaul.books"
+}

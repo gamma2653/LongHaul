@@ -31,11 +31,52 @@ For scale, a stack of stone weighs 64 and a stack of logs about 38.
 
 Creative and spectator players are exempt.
 
+## The road
+
+A story in twelve deliveries, told by the people you carry for. Near spawn, Maren the Carter has a bell that needs to go to a shepherd. Each person you reach has a reason for wanting what you brought, and something of their own to send on.
+
+- **Each delivery is harder than the last.** Destinations are picked by working out the easiest walkable route over the real terrain, counting distance, climbs, descents and water, and then the weight of the load. The offer shows the route's profile and a difficulty number. The first is a short stroll, the last a long haul.
+- **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route.
+- **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
+- **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The road also gives you every frame you need.
+
+## Outposts
+
+Every camp on the road is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. The road, outposts and land are Overworld only.
+
+- **Orders.** Outposts offer three deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed.
+- **Land and standing.** An outpost's land is the 7 by 7 chunks around it. How many blocks you may have placed there depends on your standing, which deliveries raise. Breaking your own blocks gives the room back. Road tools below don't count.
+
+| Standing | Needed | Blocks |
+|---|---|---|
+| Stranger | 0 | 32 |
+| Known face | 10 | 128 |
+| Neighbour | 30 | 512 |
+| Trusted | 60 | 2048 |
+| One of us | 100 | no limit |
+
+- **Lockers.** Once you've delivered to an outpost or taken on a delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance.
+
+## Road tools
+
+Build anything you like with normal blocks. These help with the rest, and anyone can use them:
+
+| Tool | Use |
+|---|---|
+| Road Paver | Feed it 32 stone, cobblestone or gravel (anyone can add some). It lays 12 blocks of road ahead, three wide, over natural ground, and moves on. Roads and dirt paths make you 20% faster and much steadier |
+| Rope Ladder | Use it at the edge of a cliff and it unrolls up to 24 blocks down. Climbable under any load |
+| Bridge Kit | Use it at the edge of a gap, facing the other side at the same height. One kit for every 8 blocks, up to 32. Bridge decks drop nothing when broken |
+| Zipline Anchor | Join two with a lead, 6 to 96 blocks apart, one higher than the other. Use the higher one to ride |
+
+Press G on something another player built to thank them, once a day for each builder and chunk. They get some experience for it, and a little standing if it's on an outpost's land.
+
 ## Controls
 
 | Key | Action |
 |---|---|
 | Q / E | lean left / right **while you carry a load**. They don't drop items or open the inventory until the pack is empty |
+| J | open the journal |
+| G | thank the builder of what you're standing on or riding |
 | B | open the pack. Its *Inventory* button leads to armour and crafting |
 
 All of them can be rebound. If you move leaning to other keys, Q and E go back to normal.
@@ -45,12 +86,12 @@ All of them can be rebound. If you move leaning to other keys, Q and E go back t
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.4.1.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `longhaul-<version>.jar` in the `mods` folder. For multiplayer, the server and every player need both.
 
-You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Nothing is lost if you remove the mod, except the frames themselves.
+You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps are set up in existing worlds too, and only fill empty space. If you remove the mod you lose its own items and blocks, anything in lockers, and your progress on the road. The rest of your inventory is safe.
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
-- Item weights and frames are data pack files: see `data/longhaul/weights` and `data/longhaul/frames` in `src/main/resources`.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- Item weights, frames, the road's stops and the outposts' orders are data pack files: see `weights`, `frames`, `road` and `orders` under `data/longhaul` in `src/main/resources`.
 
 ## Build
 
@@ -58,17 +99,17 @@ You can add it to an existing world. Items beyond your frame's height stay where
 ./gradlew build
 ```
 
-The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest` for an automated play-through with screenshots.
+The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest runRoadClientGameTest` for automated play-throughs with screenshots.
 
 ### Checks
 
 | Command | What it does |
 |---|---|
 | `./gradlew spotlessApply` | fixes formatting, which `build` checks |
-| `python tools/gen_assets.py` | redraws the item textures from the pixel art in the script |
-| `python tools/check_resources.py` | finds missing translations, recipes, models and textures |
+| `python tools/gen_assets.py` | redraws the textures and writes the models |
+| `python tools/check_resources.py` | finds missing translations, recipes, models and textures, and deliveries that are no harder than the one before |
 
-GitHub Actions runs all of these, the tests and the client play-through on every pull request, and keeps the jar and screenshots as downloads.
+GitHub Actions runs all of these, the tests and the client play-throughs on every pull request, and keeps the jar and screenshots as downloads.
 
 ### Release
 
@@ -76,4 +117,4 @@ Set `mod_version` in `gradle.properties`, merge it, then push a matching tag suc
 
 ## Not yet
 
-Outposts with delivery orders, cargo condition, a haul network between outposts, and structures shared between players.
+Sleds, pack animals and carts, and hazards such as storms and raiders. See the design.

@@ -5,6 +5,7 @@ import java.util.Locale;
 import net.longhaul.data.FrameStats;
 import net.longhaul.data.Settings;
 import net.longhaul.item.ModItems;
+import net.longhaul.road.Parcel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -34,6 +35,22 @@ public final class HaulTooltips {
                     add(lines, "tooltip.longhaul.frame_no_charge");
                 }
             }
+        }
+        Parcel parcel = Parcel.of(stack);
+        if (parcel != null) {
+            add(lines, "tooltip.longhaul.parcel", parcel.condition());
+            if (parcel.fragile()) {
+                add(lines, "tooltip.longhaul.parcel_fragile");
+            }
+        }
+        if (stack.is(ModItems.ROAD_PAVER)) {
+            add(lines, "tooltip.longhaul.road_paver");
+        } else if (stack.is(ModItems.ROPE_LADDER)) {
+            add(lines, "tooltip.longhaul.rope_ladder");
+        } else if (stack.is(ModItems.BRIDGE_KIT)) {
+            add(lines, "tooltip.longhaul.bridge_kit");
+        } else if (stack.is(ModItems.ZIPLINE_ANCHOR)) {
+            add(lines, "tooltip.longhaul.zipline_anchor");
         }
         float total = settings.weights().weigh(stack);
         if (stack.getCount() > 1) {

@@ -1,4 +1,4 @@
-"""Draws the item textures and icon, and writes the matching item model files.
+"""Draws the textures and icon, and writes the matching model and block state files.
 
     python tools/gen_assets.py            write the files
     python tools/gen_assets.py --check    fail if any file is missing or out of date
@@ -30,6 +30,42 @@ PALETTE = {
 }
 
 ART = {
+    "parcel": """
+................
+................
+..kkkkkkkkkkkk..
+.klltlllllltllk.
+.klltlllllltllk.
+.kttttttttttttk.
+.kbbtbbbbbbtbbk.
+.kbbtbbssbbtbbk.
+.kbbtbbssbbtbbk.
+.kttttttttttttk.
+.kbbtbbbbbbtbbk.
+.kddtddddddtddk.
+.kddtddddddtddk.
+..kkkkkkkkkkkk..
+................
+................
+""",
+    "bridge_kit": """
+................
+................
+..........kkk...
+........kkllbk..
+......kkllbbdk..
+....kkllbsdkk...
+..kkllbbsdkllk..
+.kllbsbdkkllbk..
+.kbbsddkllbbdk..
+.kddkkllbsdkk...
+..kkllbbsdkk....
+.kllbsbdkk......
+.kbbsddk........
+.kddkk..........
+..kk............
+................
+""",
     "sack": """
 ................
 .....k.ss.k.....
@@ -139,6 +175,118 @@ def content(path, data):
     return header, zlib.decompress(pixels)
 
 
+def grain(seed, x, y):
+    """A repeatable number from 0 to 1 for each pixel."""
+    return zlib.crc32(f"{seed}/{x}/{y}".encode()) % 1000 / 999
+
+
+def shade(color, amount):
+    return tuple(max(0, min(255, round(c * amount))) for c in color[:3]) + (255,)
+
+
+def paint(rule):
+    return [[rule(x, y) for x in range(16)] for y in range(16)]
+
+
+def stone(x, y):
+    """Flat stones with worn edges, in rows that don't line up."""
+    row = y // 4
+    across = (x + (row % 2) * 4 + (row // 2) * 2) % 16
+    if y % 4 == 3 or across % 8 == 7:
+        return shade((96, 88, 76), 0.85 + 0.2 * grain("gap", x, y))
+    stone_id = grain("stone", across // 8, row)
+    return shade((150, 142, 126), 0.86 + 0.16 * stone_id + 0.08 * grain("road", x, y))
+
+
+def planks(x, y):
+    if y % 4 == 3:
+        return shade(PALETTE["d"], 0.9)
+    return shade(PALETTE["b"], 0.92 + 0.2 * grain("plank", x // 5, y) + (0.08 if y % 4 == 0 else 0))
+
+
+def paver_side(x, y):
+    if x in (0, 15) or y in (0, 15):
+        return shade(PALETTE["g"], 0.9 + 0.2 * grain("rim", x, y))
+    return planks(x, y)
+
+
+def paver_front(x, y):
+    if 4 <= x <= 11 and 5 <= y <= 12:
+        return shade((40, 34, 28), 1) if (x in (4, 11) or y in (5, 12)) else stone(x, y)
+    return paver_side(x, y)
+
+
+def paver_top(x, y):
+    if 3 <= x <= 12 and 3 <= y <= 12:
+        # An arrow in the stones: which way it will go.
+        arrow = y >= 5 and abs(x - 7.5) < 1 or 4 <= y <= 7 and abs(x - 7.5) <= y - 3
+        return PALETTE["c"] if arrow else shade((112, 104, 92), 0.85 + 0.25 * grain("fill", x, y))
+    return paver_side(x, y)
+
+
+def rope_ladder(x, y):
+    if x in (3, 12):
+        return shade(PALETTE["t"], 0.8 if y % 3 == 0 else 1)
+    if y % 4 == 1 and 2 <= x <= 13:
+        return PALETTE["l"]
+    if y % 4 == 2 and 2 <= x <= 13:
+        return PALETTE["d"]
+    return PALETTE["."]
+
+
+def post(x, y):
+    if y in (2, 3, 12, 13):
+        return PALETTE["i"] if y in (2, 12) else PALETTE["g"]
+    return shade(PALETTE["b"], 0.8 + 0.3 * grain("post", x, y // 5))
+
+
+BLOCK_ART = {"road": stone, "paver_side": paver_side, "paver_front": paver_front, "paver_top": paver_top,
+             "rope_ladder": rope_ladder, "bridge_deck": planks, "zipline_anchor": post}
+
+
+def box(start, end, texture, **faces):
+    names = ("down", "up", "north", "south", "west", "east")
+    return {"from": start, "to": end, "faces": {n: {"texture": faces.get(n, texture)} for n in names}}
+
+
+def blocks(add_json):
+    """Models and block states for everything in BLOCK_ART."""
+    def tex(name):
+        return f"longhaul:block/{name}"
+
+    facing = {"north": 0, "east": 90, "south": 180, "west": 270}
+
+    def turned(model, y):
+        return {"model": model, **({"y": y} if y else {})}
+
+    add_json("models/block/road.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tex("road")}})
+    add_json("blockstates/road.json", {"variants": {"": {"model": tex("road")}}})
+
+    add_json("models/block/road_paver.json", {"parent": "minecraft:block/orientable", "textures": {
+        "front": tex("paver_front"), "side": tex("paver_side"), "top": tex("paver_top")}})
+    add_json("blockstates/road_paver.json", {"variants": {
+        f"facing={f}": turned(tex("road_paver"), y) for f, y in facing.items()}})
+
+    add_json("models/block/rope_ladder.json", {"parent": "minecraft:block/ladder", "textures": {
+        "texture": tex("rope_ladder"), "particle": tex("rope_ladder")}})
+    add_json("blockstates/rope_ladder.json", {"variants": {
+        f"facing={f}": turned(tex("rope_ladder"), y) for f, y in facing.items()}})
+
+    add_json("models/block/bridge_deck.json", {"parent": "minecraft:block/block", "textures": {
+        "all": tex("bridge_deck"), "particle": tex("bridge_deck")}, "elements": [box([0, 13, 0], [16, 16, 16], "#all")]})
+    add_json("blockstates/bridge_deck.json", {"variants": {"": {"model": tex("bridge_deck")}}})
+
+    add_json("models/block/zipline_anchor.json", {"parent": "minecraft:block/block", "textures": {
+        "post": tex("zipline_anchor"), "particle": tex("zipline_anchor")}, "elements": [
+        box([6, 0, 6], [10, 16, 10], "#post"), box([5, 11, 5], [11, 14, 11], "#post"), box([4, 0, 4], [12, 2, 12], "#post")]})
+    add_json("blockstates/zipline_anchor.json", {"variants": {"": {"model": tex("zipline_anchor")}}})
+
+    for item in ("road", "road_paver", "zipline_anchor"):
+        add_json(f"items/{item}.json", {"model": {"type": "minecraft:model", "model": tex(item)}})
+    add_json("models/item/rope_ladder.json", {"parent": "minecraft:item/generated", "textures": {"layer0": tex("rope_ladder")}})
+    add_json("items/rope_ladder.json", {"model": {"type": "minecraft:model", "model": "longhaul:item/rope_ladder"}})
+
+
 def build():
     files = {}
 
@@ -151,6 +299,10 @@ def build():
                  {"parent": "minecraft:item/generated", "textures": {"layer0": f"longhaul:item/{item}"}})
         add_json(f"items/{item}.json",
                  {"model": {"type": "minecraft:model", "model": f"longhaul:item/{item}"}})
+
+    for block, rule in BLOCK_ART.items():
+        files[ASSETS / f"textures/block/{block}.png"] = png(paint(rule))
+    blocks(add_json)
 
     scale = 8
     background = (96, 128, 104, 255)

@@ -5,6 +5,7 @@ import java.util.List;
 import net.longhaul.balance.BalanceModel;
 import net.longhaul.data.FrameStats;
 import net.longhaul.data.Settings;
+import net.longhaul.road.Journey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +44,7 @@ public final class PackLoad {
                 items.add(stack);
             }
         }
-        return of(items, settings, settings.frame(player.getItemBySlot(EquipmentSlot.CHEST)));
+        return of(items, settings, Journey.practised(player, settings.frame(player.getItemBySlot(EquipmentSlot.CHEST))));
     }
 
     public static PackLoad of(List<ItemStack> items, Settings settings, FrameStats frame) {

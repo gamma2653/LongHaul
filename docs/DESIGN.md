@@ -55,25 +55,41 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 - **Pack animals:** llamas, mules and donkeys get a load you can see and a balance of their own.
 - **Carts:** wheeled cargo for flat roads.
 
-### Outposts and deliveries (later)
+### The road
 
-- New outpost structures in the world, plus villages, post delivery orders: items, quantity, destination, fragility, time limit (optional).
-- Delivered condition (damage taken on the way) sets the reward.
-- Linking an outpost (first finished delivery) adds it to your **haul network**: shared storage between linked outposts, cargo transfer between them (not the player), new frame and tool recipes.
+- A story of twelve deliveries, the same road for everyone in a world. Whoever receives one hands over the next.
+- **Theme:** a burden is what ties people to each other. Every delivery has a reason that starts from something in the game (iron golems, zombie villagers, trail ruins, illagers, piglins, the deep dark, endermen) and a lesson about carrying. The story's reading of that lore is ours, not official.
+- **Difficulty** = effort of the easiest route x load. Effort counts distance, climbs (steeper is much worse), descents and water. The load factor grows with weight and number of parcels. Each delivery is at least 5% harder than the one before.
+- Ranks for every three deliveries raise rated weight and stability and teach tool recipes. Frames are given along the way, so the story can be finished without crafting.
 
-### Shared structures (later, servers)
+### Outposts and deliveries
 
-- Roads, ladders, ropes, ziplines and bridges placed with Long Haul tools are registered as shared. Other players can use them and give a thumbs-up, and the builder gets a small reward.
-- Road paver blocks take material contributions from anyone. A finished road segment speeds travel and steadies balance.
+- Keepers' camps on the road, plus villages whose bell somebody has used, post delivery orders: cargo, destination, fragility and sometimes a time limit.
+- Delivered condition (damage and drops on the way) sets the reward.
+- Delivering to an outpost, or taking the road's cargo from one, links it to your **haul network**: a private locker there, and shipping between lockers. Shipping takes time and never moves the player. Instant shared storage was left out, because it would make carrying pointless.
+
+### Land and standing
+
+- Each outpost covers a square of chunks. Players build there with vanilla blocks, up to a limit.
+- Deliveries raise your standing with an outpost. The limit goes up in steps (32, 128, 512, 2048) and disappears at the top.
+
+### Shared structures
+
+- Roads, rope ladders, ziplines and bridges placed with Long Haul tools can be used by anyone and don't count toward the land limit. Travellers can thank the builder, who gets some experience.
+- Road pavers take stone from anyone. A finished road speeds travel and steadies balance.
 
 ### Hazards (later, ideas to test)
 
 - **Weathering storms:** a weather type that wears down cargo condition and unroofed wooden structures.
 - **Cargo raiders:** illager variant camps along routes that target your pack, so stealth or fighting become route choices.
 
+## Decided
+
+- Minecraft 26.4.1 on Fabric.
+- The 27 main slots are the pack. Only as many as the frame holds are usable (configurable).
+- Q and E lean while a load is on, and do their vanilla jobs otherwise.
+
 ## Open questions
 
-- Minecraft version and loader (Fabric assumed).
-- Keep the 27 main slots as a small belt or remove them completely?
-- Lean key defaults (Q is drop item in vanilla).
 - Multiplayer: does other players' load rendering need throttling for performance?
+- Should other dimensions get outposts?

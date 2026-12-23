@@ -50,9 +50,14 @@ jobs:
             build/test-results/
 
   client:
-    name: Client play-through
+    name: Client play-through (${{ matrix.run }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # One for the pack, one for the road.
+        run: [clientGameTest, roadClientGameTest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -62,16 +67,18 @@ jobs:
           cache: gradle
       # Software rendering, since the runner has no GPU or screen.
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers
-      - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
+      - run: |
+          task="${{ matrix.run }}"
+          xvfb-run -a ./gradlew "run${task^}" --stacktrace
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: client-screenshots
-          path: build/run/clientGameTest/screenshots
+          name: screenshots-${{ matrix.run }}
+          path: build/run/${{ matrix.run }}/screenshots
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: client-logs
+          name: logs-${{ matrix.run }}
           path: |
-            build/run/clientGameTest/logs/
-            build/run/clientGameTest/crash-reports/
+            build/run/${{ matrix.run }}/logs/
+            build/run/${{ matrix.run }}/crash-reports/

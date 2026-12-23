@@ -15,17 +15,21 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.longhaul.LongHaul;
 import net.longhaul.config.LongHaulConfig;
+import net.longhaul.road.OrderTemplate;
+import net.longhaul.road.Stop;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-/** Loads {@code data/<namespace>/weights/*.json} and {@code data/<namespace>/frames/*.json}, plus the config file. */
+/** Loads {@code data/<namespace>/weights/*.json} frames, road and orders the same way, plus the config file. */
 public final class HaulDataLoader extends SimpleReloadListener<Settings> {
     public static final Identifier ID = LongHaul.id("haul_data");
 
     private static final FileToIdConverter WEIGHTS = FileToIdConverter.json("weights");
     private static final FileToIdConverter FRAMES = FileToIdConverter.json("frames");
+    private static final FileToIdConverter ROAD = FileToIdConverter.json("road");
+    private static final FileToIdConverter ORDERS = FileToIdConverter.json("orders");
 
     private record WeightFile(int priority, Optional<Float> defaultWeight, List<WeightTable.Rule> rules) {
         static final Codec<WeightFile> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -54,13 +58,20 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
         Map<Identifier, FrameStats> frames = new HashMap<>();
         read(manager, FRAMES, FrameFile.CODEC).values().forEach(f -> frames.put(f.item, f.stats));
 
-        return new Settings(LongHaulConfig.load(), new WeightTable(fallback, rules), Map.copyOf(frames));
+        List<Stop> road = read(manager, ROAD, Stop.CODEC).entrySet().stream()
+                .map(e -> e.getValue().withId(ROAD.fileToId(e.getKey()).getPath()))
+                .sorted(Comparator.comparingInt(Stop::order))
+                .toList();
+
+        return new Settings(LongHaulConfig.load(), new WeightTable(fallback, rules), Map.copyOf(frames),
+                road, List.copyOf(read(manager, ORDERS, OrderTemplate.CODEC).values()));
     }
 
     @Override
     protected void apply(Settings prepared, SharedState state) {
         Settings.setServer(prepared);
-        LongHaul.LOGGER.info("Loaded {} pack frames", prepared.frames().size());
+        LongHaul.LOGGER.info("Loaded {} pack frames, {} stops on the road and {} kinds of order",
+                prepared.frames().size(), prepared.road().size(), prepared.orders().size());
     }
 
     private static <T> Map<Identifier, T> read(ResourceManager manager, FileToIdConverter converter, Codec<T> codec) {

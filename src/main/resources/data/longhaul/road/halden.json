@@ -1,0 +1,45 @@
+{
+  "order": 9,
+  "chapter": 3,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:mason\",type:\"minecraft:snow\",level:5}}"
+  },
+  "decor": [
+    "minecraft:gray_wool",
+    "minecraft:sculk",
+    "minecraft:soul_lantern"
+  ],
+  "effort": 1180,
+  "grade": 0.22,
+  "xp": 290,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.wool",
+      "item": "minecraft:gray_wool",
+      "weight": 14,
+      "count": 11
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "longhaul:redstone_frame",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 32
+    },
+    {
+      "item": "minecraft:emerald",
+      "count": 20
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 3
+    }
+  ]
+}

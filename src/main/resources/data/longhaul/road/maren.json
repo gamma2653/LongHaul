@@ -1,0 +1,13 @@
+{
+  "order": 0,
+  "chapter": 0,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:leatherworker\",type:\"minecraft:plains\",level:5}}"
+  },
+  "decor": [
+    "minecraft:barrel",
+    "minecraft:hay_block",
+    "minecraft:cartography_table"
+  ]
+}

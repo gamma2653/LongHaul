@@ -1,0 +1,46 @@
+{
+  "order": 2,
+  "chapter": 1,
+  "keeper": {
+    "entity": "minecraft:villager",
+    "nbt": "{VillagerData:{profession:\"minecraft:toolsmith\",type:\"minecraft:taiga\",level:4}}"
+  },
+  "decor": [
+    "minecraft:smithing_table",
+    "minecraft:iron_bars",
+    "minecraft:poppy"
+  ],
+  "effort": 240,
+  "grade": 0.07,
+  "xp": 60,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.golem_iron",
+      "item": "minecraft:iron_block",
+      "weight": 18,
+      "count": 3
+    },
+    {
+      "name": "cargo.longhaul.golem_head",
+      "item": "minecraft:carved_pumpkin",
+      "weight": 5
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "longhaul:wooden_frame",
+      "count": 1
+    },
+    {
+      "item": "minecraft:emerald",
+      "count": 5
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    }
+  ]
+}

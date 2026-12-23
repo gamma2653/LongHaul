@@ -1,0 +1,102 @@
+{
+  "order": 12,
+  "chapter": 4,
+  "keeper": {
+    "entity": "minecraft:enderman",
+    "nbt": "{carriedBlockState:\"minecraft:grass_block\"}"
+  },
+  "decor": [
+    "minecraft:end_stone_bricks",
+    "minecraft:grass_block",
+    "minecraft:purpur_block"
+  ],
+  "effort": 1900,
+  "grade": 0.3,
+  "xp": 800,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.ks_bell",
+      "item": "minecraft:bell",
+      "weight": 40
+    },
+    {
+      "name": "cargo.longhaul.ks_iron",
+      "item": "minecraft:iron_block",
+      "weight": 60
+    },
+    {
+      "name": "cargo.longhaul.ks_linen",
+      "item": "minecraft:white_wool",
+      "weight": 20
+    },
+    {
+      "name": "cargo.longhaul.ks_pot",
+      "item": "minecraft:decorated_pot",
+      "weight": 35,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.ks_flower",
+      "item": "minecraft:torchflower",
+      "weight": 15,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.ks_net",
+      "item": "minecraft:cobweb",
+      "weight": 45
+    },
+    {
+      "name": "cargo.longhaul.ks_song",
+      "item": "minecraft:note_block",
+      "weight": 40
+    },
+    {
+      "name": "cargo.longhaul.ks_gold",
+      "item": "minecraft:gold_block",
+      "weight": 85
+    },
+    {
+      "name": "cargo.longhaul.ks_slate",
+      "item": "minecraft:deepslate_tiles",
+      "weight": 50
+    },
+    {
+      "name": "cargo.longhaul.ks_lead",
+      "item": "minecraft:lead",
+      "weight": 20
+    },
+    {
+      "name": "cargo.longhaul.ks_glass",
+      "item": "minecraft:lantern",
+      "weight": 30,
+      "fragile": true
+    },
+    {
+      "name": "cargo.longhaul.ks_boots",
+      "item": "minecraft:leather_boots",
+      "weight": 60
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 48
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 12
+    },
+    {
+      "item": "minecraft:grass_block",
+      "count": 1
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:elytra",
+      "count": 1
+    }
+  ]
+}

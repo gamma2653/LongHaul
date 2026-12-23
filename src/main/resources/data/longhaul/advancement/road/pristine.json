@@ -1,0 +1,20 @@
+{
+  "parent": "longhaul:road/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "translate": "advancement.longhaul.pristine"
+    },
+    "description": {
+      "translate": "advancement.longhaul.pristine.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

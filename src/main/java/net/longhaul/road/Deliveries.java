@@ -1,0 +1,442 @@
+package net.longhaul.road;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.longhaul.LongHaul;
+import net.longhaul.config.LongHaulConfig;
+import net.longhaul.data.Settings;
+import net.longhaul.net.OutpostActionPayload;
+import net.longhaul.road.OutpostView.Talk;
+import net.longhaul.road.Outposts.Outpost;
+import net.longhaul.works.BuiltBlocks;
+import net.longhaul.works.Thanks;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+
+/** What happens at an outpost: taking loads on, handing them in, orders, lockers and standing. */
+public final class Deliveries {
+    private static final double REACH = 10;
+    private static final int OFFERS = 3;
+    private static final int ORDER_RANGE = 4000;
+    private static final int TICKS_PER_BLOCK_SHIPPED = 4;
+    private static final int PRISTINE = 90;
+    /** Condition of cargo that had to be handed out a second time. */
+    private static final int REPACKED = 60;
+
+    private static final int STORY_STANDING = 15;
+    private static final int ORDER_STANDING = 12;
+    private static final int SENDER_STANDING = 6;
+    private static final int DROPPED_ORDER = -4;
+
+    /** Recipes shown to a carrier on reaching each rank. */
+    private static final List<List<String>> RANK_RECIPES = List.of(
+            List.of("road_paver", "rope_ladder"), List.of("bridge_kit"), List.of("zipline_anchor"), List.of());
+
+    private Deliveries() {
+    }
+
+    // Talking
+
+    /** The player walked up and said hello. Anything they brought is handed in first. */
+    public static void talk(ServerPlayer player, Outpost here) {
+        if (here == null || !isNear(player, here)) {
+            return;
+        }
+        Journey journey = Journey.of(player);
+
+        Haul order = journey.order().orElse(null);
+        if (order != null && order.to() == here.id) {
+            List<Integer> parcels = Parcel.find(player, order.run());
+            int missing = Cargo.parcels(order.cargo()) - parcels.size();
+            if (missing > 0) {
+                show(player, here, Talk.ORDER_MISSING, "", missing);
+            } else {
+                show(player, here, Talk.ORDER_DONE, "", finishOrder(player, here, order, parcels));
+            }
+            return;
+        }
+        if (here.isVillage()) {
+            show(player, here, Talk.VILLAGE, "", 0);
+            return;
+        }
+
+        List<Stop> road = Settings.server().road();
+        List<Outpost> stations = Outposts.get(player.level().getServer()).stations();
+        int index = stations.indexOf(here);
+        int at = journey.done().size();
+        Haul story = journey.story().orElse(null);
+        if (story != null && story.to() == here.id) {
+            List<Integer> parcels = Parcel.find(player, story.run());
+            int missing = Cargo.parcels(story.cargo()) - parcels.size();
+            if (missing > 0) {
+                show(player, here, Talk.MISSING, here.stop, missing);
+            } else {
+                show(player, here, Talk.DELIVERED, here.stop, finishStory(player, here, story, parcels));
+            }
+        } else if (index == at && story != null) {
+            show(player, here, Talk.CARRYING, "", 0);
+        } else if (index == at && at + 1 < road.size()) {
+            boolean ready = at + 1 < stations.size();
+            show(player, here, ready ? Talk.OFFER : Talk.SCOUTING, road.get(at + 1).id(), 0);
+        } else {
+            show(player, here, index <= at ? Talk.AFTER : Talk.STRANGER, here.stop, 0);
+        }
+    }
+
+    private static boolean isNear(ServerPlayer player, Outpost here) {
+        return player.level().dimension() == Level.OVERWORLD && player.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(here.pos())) <= REACH;
+    }
+
+    private static void show(ServerPlayer player, Outpost here, Talk talk, String stop, int value) {
+        if (player.connection == null || !ServerPlayNetworking.canSend(player, OutpostView.TYPE)) {
+            return;
+        }
+        Outposts outposts = Outposts.get(player.level().getServer());
+        Journey journey = Journey.of(player);
+        boolean linked = journey.isLinked(here.id);
+
+        List<OutpostView.Target> targets = new ArrayList<>();
+        for (Outpost other : outposts.all()) {
+            if (linked && other != here && journey.isLinked(other.id)) {
+                targets.add(new OutpostView.Target(other.id, other.name, Math.max(1, distance(here, other) * TICKS_PER_BLOCK_SHIPPED / 1200)));
+            }
+        }
+        Route route = Route.NONE;
+        if (talk == Talk.OFFER) {
+            route = outposts.stations().get(journey.done().size() + 1).route;
+        }
+        int stacks = (int) outposts.locker(here.id, player.getUUID()).stream().filter(s -> !s.isEmpty()).count();
+        ServerPlayNetworking.send(player, new OutpostView(here.id, here.name, talk, stop, value, land(player, here),
+                journey.order().isPresent() ? List.of() : offers(player, here), targets, stacks, route));
+    }
+
+    public static OutpostView.Land land(ServerPlayer player, Outpost here) {
+        LongHaulConfig.Territory rules = Settings.server().config().territory();
+        Journey journey = Journey.of(player);
+        int standing = journey.standingAt(here.id);
+        int tier = rules.tier(standing);
+        int next = tier + 1 < rules.tiers().size() ? rules.tiers().get(tier + 1).standing() : -1;
+        int used = BuiltBlocks.get(player.level().getServer()).countIn(player, here);
+        return new OutpostView.Land(journey.isLinked(here.id), standing, tier, used, rules.blocks(standing), next);
+    }
+
+    // Buttons
+
+    public static void act(ServerPlayer player, OutpostActionPayload request) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        switch (request.action()) {
+            case THANK -> Thanks.thank(player);
+            case DROP_ORDER -> dropOrder(player);
+            default -> {
+                Outpost here = Outposts.get(player.level().getServer()).byId(request.outpost());
+                if (here == null || !isNear(player, here)) {
+                    return;
+                }
+                switch (request.action()) {
+                    case TALK -> talk(player, here);
+                    case ACCEPT -> accept(player, here);
+                    case REPLACE -> replace(player, here);
+                    case TAKE_ORDER -> takeOrder(player, here, request.argument());
+                    case OPEN_LOCKER -> openLocker(player, here);
+                    case SEND_LOCKER -> sendLocker(player, here, request.argument());
+                    default -> {
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean hasRoom(ServerPlayer player, List<Cargo> cargo) {
+        int needed = Cargo.parcels(cargo);
+        int room = Parcel.room(player);
+        if (room < needed) {
+            tell(player, Component.translatable("message.longhaul.no_room", needed, room));
+            return false;
+        }
+        return true;
+    }
+
+    /** Takes on the next story delivery. Returns whether it worked. */
+    public static boolean accept(ServerPlayer player, Outpost here) {
+        Journey journey = Journey.of(player);
+        List<Stop> road = Settings.server().road();
+        List<Outpost> stations = Outposts.get(player.level().getServer()).stations();
+        int at = journey.done().size();
+        if (stations.indexOf(here) != at || at + 1 >= Math.min(stations.size(), road.size()) || journey.story().isPresent()) {
+            return false;
+        }
+        Stop stop = road.get(at + 1);
+        if (!hasRoom(player, stop.cargo())) {
+            return false;
+        }
+        Outpost to = stations.get(at + 1);
+        Haul haul = new Haul(journey.runs() + 1, here.id, to.id, to.name, to.pos(), stop.cargo(), stop.key("reason"), 0, -1, to.route);
+        journey.withStory(haul).addStanding(here.id, 0).save(player);
+        for (Stop.Reward gift : stop.gifts()) {
+            ItemStack stack = stack(gift);
+            if (Settings.server().isFrame(stack) && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+                player.setItemSlot(EquipmentSlot.CHEST, stack);
+            } else {
+                give(player, stack);
+            }
+        }
+        Parcel.create(player, haul, 100).forEach(parcel -> Parcel.load(player, parcel));
+        award(player, "root");
+        sound(player, true);
+        return true;
+    }
+
+    /** Hands out a delivery again after some of it was lost. The old parcels are void, and the new ones have been knocked about. */
+    public static boolean replace(ServerPlayer player, Outpost here) {
+        Journey journey = Journey.of(player);
+        Haul story = journey.story().orElse(null);
+        if (story == null || story.from() != here.id) {
+            return false;
+        }
+        int have = Parcel.find(player, story.run()).size();
+        int needed = Cargo.parcels(story.cargo());
+        if (Parcel.room(player) + have < needed) {
+            tell(player, Component.translatable("message.longhaul.no_room", needed, Parcel.room(player) + have));
+            return false;
+        }
+        Haul again = story.withRun(journey.runs() + 1);
+        journey.withStory(again).save(player);
+        Parcel.tidy(player);
+        Parcel.create(player, again, REPACKED).forEach(parcel -> Parcel.load(player, parcel));
+        sound(player, true);
+        return true;
+    }
+
+    // Handing in
+
+    private static int unload(ServerPlayer player, List<Integer> slots) {
+        int condition = 0;
+        for (int slot : slots) {
+            condition += Parcel.of(player.getInventory().getItem(slot)).condition();
+            player.getInventory().setItem(slot, ItemStack.EMPTY);
+        }
+        return slots.isEmpty() ? 100 : condition / slots.size();
+    }
+
+    private static int finishStory(ServerPlayer player, Outpost here, Haul haul, List<Integer> parcels) {
+        int condition = unload(player, parcels);
+        LongHaulConfig config = Settings.server().config();
+        Journey before = Journey.of(player);
+        Journey after = before.finishStory(condition)
+                .addStanding(here.id, STORY_STANDING)
+                .addStanding(haul.from(), SENDER_STANDING);
+        after.save(player);
+
+        List<Stop> road = Settings.server().road();
+        int index = after.done().size();
+        Stop stop = road.get(index);
+        stop.rewards().forEach(reward -> give(player, stack(reward)));
+        if (condition >= PRISTINE) {
+            stop.bonus().forEach(reward -> give(player, stack(reward)));
+            award(player, "pristine");
+        }
+        player.giveExperiencePoints(stop.xp() * (50 + condition / 2) / 100);
+        if (index + 1 >= road.size() || road.get(index + 1).chapter() != stop.chapter()) {
+            award(player, "chapter_" + stop.chapter());
+        }
+
+        int rank = after.rank(config);
+        if (rank > before.rank(config)) {
+            tell(player, Component.translatable("message.longhaul.rank", Component.translatable("rank.longhaul." + Math.min(rank, 4))));
+            if (rank <= RANK_RECIPES.size()) {
+                recipes(player, RANK_RECIPES.get(rank - 1).stream()
+                        .<ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>>map(name -> ResourceKey.create(Registries.RECIPE, LongHaul.id(name))).toList());
+            }
+        }
+        sound(player, false);
+        return condition;
+    }
+
+    private static void recipes(ServerPlayer player, List<ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>> recipes) {
+        if (player.connection != null) {
+            player.awardRecipesByKey(recipes);
+        }
+    }
+
+    private static int finishOrder(ServerPlayer player, Outpost here, Haul haul, List<Integer> parcels) {
+        int condition = unload(player, parcels);
+        boolean late = haul.deadline() >= 0 && player.level().getGameTime() > haul.deadline();
+        float worth = (0.5F + condition / 200F) * (late ? 0.5F : 1);
+        int pay = Math.max(1, Math.round(haul.pay() * worth));
+        Journey after = Journey.of(player).finishOrder()
+                .addStanding(here.id, Math.max(1, Math.round(ORDER_STANDING * worth)))
+                .addStanding(haul.from(), Math.max(1, Math.round(SENDER_STANDING * worth)));
+        after.save(player);
+        give(player, new ItemStack(Items.EMERALD, Math.min(pay, 64)));
+        player.giveExperiencePoints(pay * 3);
+        if (condition >= PRISTINE) {
+            award(player, "pristine");
+        }
+        if (after.orders() >= 10) {
+            award(player, "orders_10");
+        }
+        sound(player, false);
+        return pay;
+    }
+
+    // Orders
+
+    static int distance(Outpost a, Outpost b) {
+        return (int) Math.hypot(a.pos().getX() - b.pos().getX(), a.pos().getZ() - b.pos().getZ());
+    }
+
+    /** Today's orders. They depend only on the outpost, the day and which other outposts are known, so they hold still. */
+    public static List<OutpostView.Offer> offers(ServerPlayer player, Outpost here) {
+        List<OrderTemplate> templates = Settings.server().orders();
+        List<Outpost> known = Outposts.get(player.level().getServer()).all().stream()
+                .filter(o -> o != here && o.isBuilt() && distance(here, o) <= ORDER_RANGE).toList();
+        if (templates.isEmpty() || known.isEmpty()) {
+            return List.of();
+        }
+        Random random = new Random(here.id * 7919L + player.level().getGameTime() / 24000 * 104729L);
+        List<OutpostView.Offer> out = new ArrayList<>();
+        for (int i = 0; i < OFFERS; i++) {
+            OrderTemplate template = templates.get(random.nextInt(templates.size()));
+            Outpost to = known.get(random.nextInt(known.size()));
+            int count = template.min() + random.nextInt(Math.max(1, template.max() - template.min() + 1));
+            List<Cargo> cargo = List.of(template.cargo().withCount(count));
+            int distance = distance(here, to);
+            float work = distance + 8 * Math.abs(to.pos().getY() - here.pos().getY());
+            int pay = Math.clamp(Math.round(template.pay() * work / 100 * Cargo.loadFactor(cargo)), 1, 64);
+            int minutes = template.minutesPerKm() == 0 ? 0 : Math.max(3, Math.round(template.minutesPerKm() * distance / 1000));
+            out.add(new OutpostView.Offer(cargo, template.reason(), to.id, to.name, distance, pay, minutes));
+        }
+        return out;
+    }
+
+    public static boolean takeOrder(ServerPlayer player, Outpost here, int index) {
+        Journey journey = Journey.of(player);
+        List<OutpostView.Offer> offers = offers(player, here);
+        if (index < 0 || index >= offers.size() || journey.order().isPresent() || !hasRoom(player, offers.get(index).cargo())) {
+            return false;
+        }
+        OutpostView.Offer offer = offers.get(index);
+        Outpost to = Outposts.get(player.level().getServer()).byId(offer.to());
+        long deadline = offer.minutes() == 0 ? -1 : player.level().getGameTime() + offer.minutes() * 1200L;
+        Haul haul = new Haul(journey.runs() + 1, here.id, to.id, to.name, to.pos(), offer.cargo(), offer.reason(), offer.pay(), deadline, Route.NONE);
+        journey.withOrder(haul).save(player);
+        Parcel.create(player, haul, 100).forEach(parcel -> Parcel.load(player, parcel));
+        OutpostSystem.routeOrder(player, here, to, haul.run());
+        sound(player, true);
+        return true;
+    }
+
+    /** Gives up on an order, wherever the player is. The sender won't be pleased. */
+    public static void dropOrder(ServerPlayer player) {
+        Journey journey = Journey.of(player);
+        journey.order().ifPresent(order -> {
+            Journey after = journey.withOrder(null);
+            (after.isLinked(order.from()) ? after.addStanding(order.from(), DROPPED_ORDER) : after).save(player);
+            Parcel.tidy(player);
+            tell(player, Component.translatable("message.longhaul.order_dropped"));
+        });
+    }
+
+    // Lockers
+
+    private static void openLocker(ServerPlayer player, Outpost here) {
+        if (!Journey.of(player).isLinked(here.id)) {
+            return;
+        }
+        Outposts outposts = Outposts.get(player.level().getServer());
+        NonNullList<ItemStack> items = outposts.locker(here.id, player.getUUID());
+        SimpleContainer container = new SimpleContainer(items.toArray(ItemStack[]::new)) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                outposts.setLocker(here.id, player.getUUID(), getItems());
+            }
+
+            @Override
+            public void stopOpen(ContainerUser user) {
+                // Somebody is waiting for those.
+                for (int i = 0; i < getContainerSize(); i++) {
+                    if (Parcel.of(getItem(i)) != null) {
+                        Parcel.load(player, removeItemNoUpdate(i));
+                    }
+                }
+                setChanged();
+            }
+        };
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, container),
+                Component.translatable("container.longhaul.locker", Component.translatable(here.name))));
+    }
+
+    /** Sends everything in the locker here to the locker at another linked outpost. It takes as long as someone walking. */
+    public static boolean sendLocker(ServerPlayer player, Outpost here, int target) {
+        Outposts outposts = Outposts.get(player.level().getServer());
+        Outpost to = outposts.byId(target);
+        Journey journey = Journey.of(player);
+        if (to == null || to == here || !journey.isLinked(here.id) || !journey.isLinked(to.id)) {
+            return false;
+        }
+        // An open locker would write its contents back afterwards.
+        if (player.containerMenu != player.inventoryMenu) {
+            player.closeContainer();
+        }
+        int ticks = Math.max(1200, distance(here, to) * TICKS_PER_BLOCK_SHIPPED);
+        if (!outposts.ship(player.getUUID(), here.id, to.id, player.level().getGameTime() + ticks)) {
+            tell(player, Component.translatable("message.longhaul.locker_empty"));
+            return false;
+        }
+        tell(player, Component.translatable("message.longhaul.shipped", Component.translatable(to.name), ticks / 1200));
+        return true;
+    }
+
+    // Helpers
+
+    private static ItemStack stack(Stop.Reward reward) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(reward.item()), reward.count());
+    }
+
+    private static void give(ServerPlayer player, ItemStack stack) {
+        player.getInventory().add(stack);
+        if (!stack.isEmpty()) {
+            ItemEntity item = player.createItemStackToDrop(stack, false, false);
+            if (item != null) {
+                player.level().addFreshEntity(item);
+            }
+        }
+    }
+
+    public static void award(ServerPlayer player, String advancement) {
+        var holder = player.level().getServer().getAdvancements().get(LongHaul.id("road/" + advancement));
+        if (holder != null) {
+            player.getAdvancements().award(holder, "done");
+        }
+    }
+
+    static void tell(ServerPlayer player, Component message) {
+        if (player.connection != null) {
+            player.sendSystemMessage(message);
+        }
+    }
+
+    private static void sound(ServerPlayer player, boolean loading) {
+        player.level().playSound(null, player, loading ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1);
+    }
+}

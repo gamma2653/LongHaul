@@ -1,0 +1,50 @@
+{
+  "order": 10,
+  "chapter": 4,
+  "keeper": {
+    "entity": "minecraft:wandering_trader",
+    "nbt": "{DespawnDelay:0}"
+  },
+  "decor": [
+    "minecraft:blue_wool",
+    "minecraft:red_wool",
+    "minecraft:barrel"
+  ],
+  "effort": 1380,
+  "grade": 0.24,
+  "xp": 340,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.lodestone",
+      "item": "minecraft:lodestone",
+      "weight": 210
+    },
+    {
+      "name": "cargo.longhaul.trade_goods",
+      "item": "minecraft:brown_wool",
+      "weight": 40,
+      "count": 5
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 24
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 6
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:recovery_compass",
+      "count": 1
+    }
+  ]
+}

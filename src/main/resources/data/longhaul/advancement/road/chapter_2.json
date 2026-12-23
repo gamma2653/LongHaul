@@ -1,0 +1,20 @@
+{
+  "parent": "longhaul:road/chapter_1",
+  "display": {
+    "icon": {
+      "id": "minecraft:decorated_pot"
+    },
+    "title": {
+      "translate": "advancement.longhaul.chapter_2"
+    },
+    "description": {
+      "translate": "advancement.longhaul.chapter_2.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

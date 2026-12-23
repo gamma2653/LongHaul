@@ -39,6 +39,18 @@ fabricApi {
 	}
 }
 
+// The client tests come in two halves that can run side by side: runClientGameTest and runRoadClientGameTest.
+loom.runs {
+	clientGameTest {
+		property 'longhaul.clientTest', 'features'
+	}
+	roadClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'road'
+		runDir 'build/run/roadClientGameTest'
+	}
+}
+
 test {
 	useJUnitPlatform()
 }

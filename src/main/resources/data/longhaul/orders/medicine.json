@@ -1,0 +1,13 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_medicine",
+    "item": "minecraft:potion",
+    "weight": 10,
+    "fragile": true
+  },
+  "min": 2,
+  "max": 4,
+  "pay": 1.6,
+  "reason": "order.longhaul.medicine",
+  "minutes_per_km": 9
+}

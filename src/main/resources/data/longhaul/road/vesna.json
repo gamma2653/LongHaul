@@ -1,0 +1,52 @@
+{
+  "order": 7,
+  "chapter": 3,
+  "keeper": {
+    "entity": "minecraft:pillager",
+    "nbt": "{HandItems:[],equipment:{}}"
+  },
+  "decor": [
+    "minecraft:note_block",
+    "minecraft:amethyst_block",
+    "minecraft:dark_oak_fence"
+  ],
+  "effort": 850,
+  "grade": 0.18,
+  "xp": 200,
+  "cargo": [
+    {
+      "name": "cargo.longhaul.note_blocks",
+      "item": "minecraft:note_block",
+      "weight": 24,
+      "count": 5
+    },
+    {
+      "name": "cargo.longhaul.amethyst",
+      "item": "minecraft:amethyst_cluster",
+      "weight": 18,
+      "count": 3,
+      "fragile": true
+    }
+  ],
+  "gifts": [],
+  "rewards": [
+    {
+      "item": "minecraft:emerald",
+      "count": 16
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 16
+    },
+    {
+      "item": "minecraft:jukebox",
+      "count": 1
+    }
+  ],
+  "bonus": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 1
+    }
+  ]
+}
