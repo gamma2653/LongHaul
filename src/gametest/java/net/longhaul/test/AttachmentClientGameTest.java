@@ -5,9 +5,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.longhaul.client.PackKeys;
+import net.longhaul.client.render.BackLoad;
 import net.longhaul.client.screen.PackScreen;
 import net.longhaul.item.Attachments;
 import net.longhaul.item.ModItems;
+import net.longhaul.pack.PackLoad;
 import net.longhaul.pack.PackSlots;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -47,6 +49,7 @@ public class AttachmentClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("longhaul-attachments-back");
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
 
+            tallPack(context, game);
             wear(game, ModItems.CRAFTING_BOARD, ModItems.PACK_FURNACE);
             context.waitTicks(5);
             openPack(context);
@@ -76,6 +79,30 @@ public class AttachmentClientGameTest implements FabricClientGameTest {
             openPack(context);
             context.takeScreenshot("longhaul-attachments-vent");
         }
+    }
+
+    /** The tallest frame with a pouch: every stack is drawn, up to the top one. */
+    private static void tallPack(ClientGameTestContext context, TestSingleplayerContext game) {
+        game.getServer().runOnServer(server -> {
+            ItemStack frame = new ItemStack(ModItems.REDSTONE_FRAME);
+            Attachments.set(frame, 0, new ItemStack(ModItems.SIDE_POUCH));
+            player(server).setItemSlot(EquipmentSlot.CHEST, frame);
+            for (int i = 0; i < 17; i++) {
+                player(server).getInventory().setItem(PackLoad.FIRST_SLOT + i, new ItemStack(i == 16 ? Items.GOLD_BLOCK : Items.WOOL.white(), 4));
+            }
+        });
+        context.waitTicks(10);
+        check(context.computeOnClient(c -> PackSlots.capacity(c.player)) == 17, "a redstone frame and a pouch hold 17");
+        check(context.computeOnClient(c -> BackLoad.extract(c.player, 0).layers().size()) == 17, "and all 17 are drawn");
+        context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(10);
+        context.takeScreenshot("longhaul-tall-pack");
+        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+        game.getServer().runOnServer(server -> {
+            for (int i = 0; i < 17; i++) {
+                player(server).getInventory().setItem(PackLoad.FIRST_SLOT + i, i < 5 ? new ItemStack(Items.OAK_LOG, 16) : ItemStack.EMPTY);
+            }
+        });
     }
 
     /** With the mouse, unlike clickScreenButton, which also presses buttons that something else covers. */

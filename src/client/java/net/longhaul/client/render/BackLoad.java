@@ -26,7 +26,6 @@ public record BackLoad(List<Layer> layers, ItemStackRenderState frame, List<Item
 
     /** Past this distance the load is a few pixels, so skip it. */
     static final double MAX_DISTANCE_SQR = 64 * 64;
-    private static final int MAX_LAYERS = 16;
 
     private static ItemModelResolver resolver;
 
@@ -53,7 +52,7 @@ public record BackLoad(List<Layer> layers, ItemStackRenderState frame, List<Item
         }
 
         List<Layer> layers = new ArrayList<>();
-        for (ItemStack stack : visible.subList(0, Math.min(visible.size(), MAX_LAYERS))) {
+        for (ItemStack stack : visible) {
             layers.add(new Layer(resolve(player, stack), stack.getCount()));
         }
         List<ItemStackRenderState> attachments = hasFrame ? Attachments.fitted(worn).stream().map(stack -> resolve(player, stack)).toList() : List.of();
