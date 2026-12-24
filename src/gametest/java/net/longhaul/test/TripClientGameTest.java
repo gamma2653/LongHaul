@@ -163,11 +163,18 @@ public class TripClientGameTest implements FabricClientGameTest {
                 }
                 since = 0;
                 best = Double.MAX_VALUE;
-                Vec3 next = at.add(new Vec3(goal.x - at.x, 0, goal.z - at.z).normalize().scale(Math.min(left, 8)));
                 game.getServer().runOnServer(s -> {
-                    s.overworld().getChunkAt(BlockPos.containing(next));
-                    int y = s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(next.x), (int) Math.floor(next.z));
-                    player(s).teleportTo(next.x, y, next.z);
+                    Vec3 way = new Vec3(goal.x - at.x, 0, goal.z - at.z).normalize();
+                    // On past the hole: it may be wide, and its bottom is no place to go on from.
+                    for (double step = Math.min(left, 8); ; step += 4) {
+                        Vec3 next = at.add(way.scale(step));
+                        s.overworld().getChunkAt(BlockPos.containing(next));
+                        int y = s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(next.x), (int) Math.floor(next.z));
+                        if (y > at.y - 6 || step > 60) {
+                            player(s).teleportTo(next.x, y, next.z);
+                            break;
+                        }
+                    }
                     bringDonkey(s, false);
                 });
                 context.waitTicks(3);
