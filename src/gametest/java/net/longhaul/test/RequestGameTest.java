@@ -6,6 +6,8 @@ import com.mojang.serialization.JsonOps;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.longhaul.data.Settings;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -200,7 +203,7 @@ public class RequestGameTest {
         helper.succeed();
     }
 
-    /** A camp that really stands, so that it can grow. Its land has to load first, and test ticks don't wait for that. */
+    /** A camp that really stands, so that it can grow. Its land has to load first, which takes real time and not ticks. */
     @GameTest(maxTicks = 6000)
     public void upgradesRaiseTheCampOnceAndNoFurtherThanTheTop(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -232,6 +235,10 @@ public class RequestGameTest {
         helper.assertValueEqual(Requests.handIn(player, here, 0).thanks(), request.key("thanks"), "thanks");
         helper.assertValueEqual(count(player, attachment(request)), 0, "no stand-in while the camp can grow");
         helper.succeedWhen(() -> {
+            if (!level.isPositionEntityTicking(here.pos()) || !level.areEntitiesLoaded(ChunkPos.pack(here.pos()))) {
+                // Ticks run as fast as they can here, and a busy machine loads land slower than it runs through them all.
+                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
+            }
             OutpostSystem.tend(level, outposts, here);
             helper.assertValueEqual(here.stage(), 1, "stage");
             OutpostSystem.tend(level, outposts, here);
