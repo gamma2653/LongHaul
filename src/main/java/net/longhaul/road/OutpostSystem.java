@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -32,6 +33,9 @@ import net.longhaul.camp.Names;
 import net.longhaul.camp.RoadPlacement;
 import net.longhaul.data.Settings;
 import net.longhaul.pack.PackSlots;
+import net.longhaul.raider.RaiderCamps;
+import net.longhaul.raider.RaiderSites;
+import net.longhaul.raider.RaiderSystem;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Outposts.Shipment;
 import net.longhaul.works.BedrollBlock;
@@ -236,7 +240,10 @@ public final class OutpostSystem {
     }
 
     /** Where the next stop goes, and whether a camp should be generated there for it. */
-    private record Leg(Route route, boolean generate) {
+    private record Leg(Route route, boolean generate, RaiderSites.Site raiders) {
+        Leg(Route route, boolean generate) {
+            this(route, generate, null);
+        }
     }
 
     /**
@@ -256,11 +263,13 @@ public final class OutpostSystem {
         BlockPos spawn = level.getRespawnData().pos();
         List<BlockPos> visited = stations.stream().map(Outpost::pos).toList();
         List<BlockPos> known = outposts.all().stream().map(Outpost::pos).toList();
+        List<BlockPos> crowded = Stream.concat(known.stream(), RaiderCamps.get(level.getServer()).all().stream().map(RaiderCamps.Camp::pos)).toList();
         float minimum = index < 2 ? 0 : minimumEffort(road.get(index - 1), stations.getLast().route, stop);
 
         long began = Util.getMillis();
         planning = CompletableFuture
-                .supplyAsync(() -> index == 0 ? trailhead(level, spawn) : nextLeg(level, visited, known, minimum, stop), Util.backgroundExecutor())
+                .supplyAsync(() -> index == 0 ? trailhead(level, spawn)
+                        : withRaiders(level, nextLeg(level, visited, known, minimum, stop), index, crowded), Util.backgroundExecutor())
                 .handleAsync((leg, error) -> {
                     if (error != null || leg == null) {
                         LongHaul.LOGGER.error("Could not find a place for {}", stop.id(), error);
@@ -277,10 +286,22 @@ public final class OutpostSystem {
                     }
                     Outpost station = outposts.add(stop.id(), stop.key("name"), route.end(), route);
                     nameCamp(level, station);
+                    if (leg.raiders != null) {
+                        RaiderSystem.settle(level, leg.raiders, route, stations.getLast().id, station.id);
+                    }
                     LongHaul.LOGGER.info("The road goes on to {} at {}: {} blocks, climbs {}, steepest {}%, effort {} (worked out in {} ms)",
                             stop.id(), station.place, route.distance(), route.climb(), route.steepest(), route.effort(), Util.getMillis() - began);
                     return null;
                 }, level.getServer());
+    }
+
+    /** The same leg, with raiders beside it if there are to be any. */
+    private static Leg withRaiders(ServerLevel level, Leg leg, int index, List<BlockPos> crowded) {
+        if (leg == null) {
+            return null;
+        }
+        List<BlockPos> others = Stream.concat(crowded.stream(), Stream.of(leg.route.end())).toList();
+        return new Leg(leg.route, leg.generate, RaiderSystem.plan(level, ground(level), leg.route, index, others));
     }
 
     private static Leg nextLeg(ServerLevel level, List<BlockPos> visited, List<BlockPos> known, float minimum, Stop stop) {

@@ -26,6 +26,9 @@ import net.longhaul.config.BoatsConfig;
 import net.longhaul.item.ModItems;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackLoad;
+import net.longhaul.raider.RaiderCamps;
+import net.longhaul.raider.RaiderCamps.Camp;
+import net.longhaul.raider.RaiderSystem;
 import net.longhaul.road.Journey;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Parcel;
@@ -44,6 +47,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -170,6 +174,7 @@ public class TwoPlayersClientGameTest implements FabricClientGameTest {
             sharedBoat(server);
             thanks(server);
             spilledLoad(server);
+            raiders(server);
             done(10);
             waitForOther(10);
         }
@@ -408,6 +413,50 @@ public class TwoPlayersClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> Journey.of(host(s)).done().size() == 1 && Journey.of(guest(s)).done().size() == 1), "and both have come one delivery far");
     }
 
+    /** Raiders leave alone whoever paid, rob the other, and drop it when somebody else hits them. */
+    private void raiders(TestServerContext server) {
+        server.runCommand("clear @a");
+        server.runCommand("difficulty easy");
+        server.runCommand("fill -18 %d -8 18 %d 60 minecraft:grass_block".formatted(Y - 1, Y - 1));
+        server.runCommand("tp Host 0.5 %d 0.5 0 5".formatted(Y));
+        server.runCommand("tp Guest 1.5 %d 0.5 0 5".formatted(Y));
+        BlockPos at = new BlockPos(0, Y, 44);
+        server.runOnServer(s -> {
+            for (ServerPlayer player : s.getPlayerList().getPlayers()) {
+                player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.WOODEN_FRAME));
+                for (int i = 0; i < 4; i++) {
+                    player.getInventory().setItem(PackLoad.FIRST_SLOT + i, new ItemStack(Items.OAK_LOG, 16));
+                }
+            }
+            Camp camp = RaiderSystem.place(s.overworld(), at, 3);
+            check(camp != null, "there are raiders");
+            guest(s).getInventory().setItem(0, new ItemStack(Items.EMERALD, 64));
+            RaiderSystem.talk(RaiderSystem.crew(s.overworld(), camp).getFirst(), guest(s));
+            RaiderSystem.talk(RaiderSystem.crew(s.overworld(), camp).getFirst(), guest(s));
+            check(camp.lets(guest(s).getUUID(), s.overworld().getGameTime()), "the guest paid");
+        });
+        server.runCommand("tp Host 0.5 %d 30.5 0 5".formatted(Y));
+        server.runCommand("tp Guest 3.5 %d 30.5 0 5".formatted(Y));
+        waitUntil(() -> server.computeOnServer(s -> PackLoad.of(host(s)).height()) == 3, "the host to be robbed");
+        context.takeScreenshot("two-raiders");
+        server.runOnServer(s -> {
+            Camp camp = RaiderCamps.get(s).nearest(at, 16);
+            AbstractIllager thief = RaiderSystem.crew(s.overworld(), camp).stream().filter(r -> !camp.carriedBy(r.getUUID()).isEmpty()).findFirst().orElseThrow();
+            // Slow enough for the guest to have a look.
+            thief.setNoAi(true);
+        });
+        waitForOther(9);
+        server.runOnServer(s -> {
+            Camp camp = RaiderCamps.get(s).nearest(at, 16);
+            AbstractIllager thief = RaiderSystem.crew(s.overworld(), camp).stream().filter(r -> !camp.carriedBy(r.getUUID()).isEmpty()).findFirst().orElseThrow();
+            thief.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(guest(s)), 2);
+            check(camp.carriedBy(thief.getUUID()).isEmpty(), "the guest made them drop it");
+            check(PackLoad.of(guest(s)).height() == 4, "the guest still has everything");
+            RaiderSystem.remove(s.overworld(), camp);
+        });
+        server.runCommand("difficulty peaceful");
+    }
+
     private void platform(TestServerContext server) {
         server.runCommand("forceload add -16 -16 32 64");
         context.waitTicks(20);
@@ -480,12 +529,17 @@ public class TwoPlayersClientGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         context.getInput().pressKey(PackKeys.THANK);
 
+        waitUntilClient(c -> c.level.getEntitiesOfClass(AbstractIllager.class, c.player.getBoundingBox().inflate(60)).stream()
+                .map(r -> r.getAttachedOrElse(RaiderSystem.MANNER, null)).anyMatch(m -> m != null && !m.carries().isEmpty()), "somebody to run off with the host's logs");
+        context.takeScreenshot("two-guest-sees-thief");
+        done(9);
+
         waitForOther(10);
         // Leaving and coming back.
         leave();
         join();
         waitUntilClient(c -> Journey.of(c.player).done().size() == 1, "the guest's journey after coming back");
-        waitUntilClient(c -> !seen(other(c.player)).isEmpty(), "the host's load after coming back");
+        waitUntilClient(c -> c.level.players().size() == 2 && !seen(other(c.player)).isEmpty(), "the host's load after coming back");
         done(10);
         leave();
     }

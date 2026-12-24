@@ -7,8 +7,10 @@ import net.longhaul.data.Settings;
 import net.longhaul.net.KeeperActionPayload;
 import net.longhaul.net.OutpostActionPayload;
 import net.longhaul.net.OutpostActionPayload.Action;
+import net.longhaul.raider.Stolen;
 import net.longhaul.road.Cargo;
 import net.longhaul.road.Daylight;
+import net.longhaul.road.Journey;
 import net.longhaul.road.LoadCheck;
 import net.longhaul.road.OutpostView;
 import net.longhaul.road.OutpostView.Talk;
@@ -179,6 +181,11 @@ public class OutpostScreen extends Screen {
         checkLoads();
     }
 
+    /** Whether raiders have some of the delivery the player is on. */
+    private boolean isRobbed() {
+        return Journey.of(minecraft.player).story().filter(h -> Stolen.count(minecraft.player, h.run()) > 0).isPresent();
+    }
+
     private void talkButtons(int right, int y) {
         boolean story = page < storyPages();
         if (story) {
@@ -197,7 +204,7 @@ public class OutpostScreen extends Screen {
             button("continue", right - 60, y, 60, () -> send(Action.TALK, 0));
         } else {
             if (view.talk() == Talk.CARRYING) {
-                button("replace", right - 134, y, 80, () -> {
+                button(isRobbed() ? "give_up" : "replace", right - 134, y, 80, () -> {
                     send(Action.REPLACE, 0);
                     onClose();
                 });
@@ -261,6 +268,10 @@ public class OutpostScreen extends Screen {
                 y = Ui.cargo(graphics, font, stop.cargo(), check(stop.cargo(), stop.gifts()), x, y + 12);
                 y = Ui.route(graphics, font, view.route(), stop.cargo(), x, y + 2, inner);
                 y = Ui.works(graphics, font, view.route(), x, y, inner);
+                if (view.raiders() > 0) {
+                    int harder = Math.round(view.detour() * Cargo.loadFactor(stop.cargo()));
+                    y = Ui.text(graphics, font, Component.translatable("screen.longhaul.raiders_ahead", view.raiders(), harder), x, y, inner, Ui.BAD);
+                }
                 Daylight hour = Daylight.of(minecraft.level.getOverworldClockTime(), view.route().effort());
                 if (hour != Daylight.FINE) {
                     Component warning = Component.translatable(hour == Daylight.NIGHT ? "screen.longhaul.hour_night" : "screen.longhaul.hour_late");
@@ -295,6 +306,9 @@ public class OutpostScreen extends Screen {
                 terms = Component.translatable("screen.longhaul.order_timed", terms, offer.minutes());
             }
             graphics.text(font, terms, x, y + 10, Ui.TEXT, false);
+            if (offer.raiders()) {
+                graphics.text(font, Component.translatable("screen.longhaul.order_raiders"), x + font.width(terms) + 6, y + 10, Ui.BAD, false);
+            }
             Ui.load(graphics, font, check(offer.cargo(), List.of()), x, y + 20);
             Ui.line(graphics, font, Component.translatable(offer.reason()), x, y + 30, inner, Ui.DIM);
             y += ROW;

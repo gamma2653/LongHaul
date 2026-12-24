@@ -109,7 +109,7 @@ public class BoatGameTest {
         LongHaulConfig c = old.config();
         Settings.setServer(new Settings(new LongHaulConfig(c.blockMainInventory(), c.noFrame(), c.loadTiers(), c.balance(), c.stumble(),
                 c.secondsPerRedstone(), c.road(), c.ranks(), c.territory(), c.camps(), c.mapRadius(), c.exposure(), c.campKit(),
-                c.keepers(), boats, c.animals()),
+                c.keepers(), boats, c.animals(), c.raiders()),
                 old.weights(), old.frames(), old.road(), old.orders(), old.lands(), old.attachments(), old.animals(), old.tack()));
         try {
             test.run();

@@ -22,17 +22,18 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /** A whole camp, as it is before anybody has brought it anything. */
-public final class CampPiece extends StructurePiece {
+public class CampPiece extends StructurePiece {
     public static final ResourceKey<LootTable> STORES = ResourceKey.create(Registries.LOOT_TABLE, LongHaul.id("chests/camp"));
     /** How far down the ground is made up where it falls away. */
     private static final int FOOTING = 6;
     /** Nothing grows this close to the fire. */
     private static final int WORN = 5;
     /** Nobody has done much to land that players have been near for less than this. */
-    private static final int FRESH_TICKS = 1200;
+    static final int FRESH_TICKS = 1200;
     private static final int TALLEST_TREE = 32;
 
     private final BlockPos centre;
@@ -40,7 +41,11 @@ public final class CampPiece extends StructurePiece {
     private final String land;
 
     CampPiece(BlockPos centre, long seed, String land) {
-        super(CampStructure.PIECE, 0, new BoundingBox(centre.getX() - CampLayout.RADIUS, centre.getY(), centre.getZ() - CampLayout.RADIUS,
+        this(CampStructure.PIECE, centre, seed, land);
+    }
+
+    CampPiece(StructurePieceType type, BlockPos centre, long seed, String land) {
+        super(type, 0, new BoundingBox(centre.getX() - CampLayout.RADIUS, centre.getY(), centre.getZ() - CampLayout.RADIUS,
                 centre.getX() + CampLayout.RADIUS, centre.getY() + CampLayout.HEIGHT, centre.getZ() + CampLayout.RADIUS));
         this.centre = centre;
         this.seed = seed;
@@ -48,7 +53,11 @@ public final class CampPiece extends StructurePiece {
     }
 
     CampPiece(CompoundTag tag) {
-        super(CampStructure.PIECE, tag);
+        this(CampStructure.PIECE, tag);
+    }
+
+    CampPiece(StructurePieceType type, CompoundTag tag) {
+        super(type, tag);
         this.centre = tag.read("Centre", BlockPos.CODEC).orElseGet(() -> boundingBox.getCenter().atY(boundingBox.minY()));
         this.seed = tag.getLongOr("Seed", 0);
         this.land = tag.getStringOr("Land", Land.DEFAULT);
@@ -57,20 +66,40 @@ public final class CampPiece extends StructurePiece {
     /** Makes a camp on land that is generated already but that nobody has lived on. Null if somebody has. */
     public static CampPiece build(ServerLevel level, BlockPos centre, String land) {
         CampPiece piece = new CampPiece(centre, Names.seed(level.getSeed(), centre.getX(), centre.getZ()), land);
-        BoundingBox box = piece.getBoundingBox();
+        return piece.build(level, FRESH_TICKS) ? piece : null;
+    }
+
+    Land.Look look() {
+        return Lands.byId(land).look();
+    }
+
+    /** What stands in it. */
+    List<CampLayout.Prop> props(Land.Look look) {
+        return CampLayout.of(look, seed);
+    }
+
+    /** What is in its chests, or null for nothing. */
+    ResourceKey<LootTable> stores() {
+        return STORES;
+    }
+
+    /** Puts it on land that is there already. False if players have been near for longer than this, or have built there. */
+    final boolean build(ServerLevel level, long longest) {
+        BoundingBox box = getBoundingBox();
         List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4)).toList();
         for (ChunkPos pos : chunks) {
             LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
-            if (chunk == null || chunk.getInhabitedTime() > FRESH_TICKS || !chunk.getBlockEntities().isEmpty()) {
-                return null;
+            if (chunk == null || chunk.getInhabitedTime() > longest
+                    || chunk.getBlockEntities().keySet().stream().anyMatch(at -> longest == FRESH_TICKS || box.isInside(at))) {
+                return false;
             }
         }
-        piece.fell(level);
+        fell(level);
         for (ChunkPos pos : chunks) {
             BoundingBox part = new BoundingBox(pos.getMinBlockX(), level.getMinY(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxY(), pos.getMaxBlockZ());
-            piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), part, pos, centre);
+            postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), part, pos, centre);
         }
-        return piece;
+        return true;
     }
 
     /** Takes down the trees. In new land they grow after the camp is there. */
@@ -102,7 +131,7 @@ public final class CampPiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunk, ChunkPos chunkPos, BlockPos reference) {
-        Land.Look look = Lands.byId(land).look();
+        Land.Look look = look();
         BlockState fill = CampLayout.block(look.fill(), Blocks.DIRT).defaultBlockState();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = Math.max(chunk.minX(), boundingBox.minX()); x <= Math.min(chunk.maxX(), boundingBox.maxX()); x++) {
@@ -116,12 +145,15 @@ public final class CampPiece extends StructurePiece {
         }
 
         Rotation turn = CampLayout.turn(seed);
-        for (CampLayout.Prop prop : CampLayout.of(look, seed)) {
+        ResourceKey<LootTable> stores = stores();
+        for (CampLayout.Prop prop : props(look)) {
             for (CampLayout.Part part : prop.stage() == 0 ? prop.parts() : List.<CampLayout.Part>of()) {
                 BlockPos at = centre.offset(part.at().rotate(turn));
                 if (chunk.isInside(at)) {
                     level.setBlock(at, part.state().rotate(turn), Block.UPDATE_CLIENTS);
-                    RandomizableContainer.setBlockEntityLootTable(level, random, at, STORES);
+                    if (stores != null) {
+                        RandomizableContainer.setBlockEntityLootTable(level, random, at, stores);
+                    }
                 }
             }
         }

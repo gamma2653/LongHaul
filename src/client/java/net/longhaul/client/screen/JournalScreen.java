@@ -7,6 +7,7 @@ import net.longhaul.client.PackKeys;
 import net.longhaul.client.hud.WaymarkHud;
 import net.longhaul.data.Settings;
 import net.longhaul.net.OutpostActionPayload;
+import net.longhaul.raider.Stolen;
 import net.longhaul.road.Haul;
 import net.longhaul.road.Journey;
 import net.longhaul.road.Parcel;
@@ -188,6 +189,10 @@ public class JournalScreen extends Screen {
         }
         int total = haul.cargo().stream().mapToInt(c -> c.count()).sum();
         y = Ui.text(graphics, font, Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held), x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;
+        int stolen = Stolen.count(minecraft.player, haul.run());
+        if (stolen > 0) {
+            y = Ui.text(graphics, font, Component.translatable("screen.longhaul.stolen", stolen), x, y, inner, Ui.BAD) + 3;
+        }
         if (!haul.route().path().isEmpty()) {
             Ui.route(graphics, font, haul.route(), haul.cargo(), x, y, inner);
         }

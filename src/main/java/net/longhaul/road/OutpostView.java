@@ -18,12 +18,15 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param value depends on the talk: parcels missing, condition in percent, emeralds paid
  * @param limit blocks the player may place here, or -1
  * @param asks  whether the keeper is waiting for something the player could bring
+ * @param raiders how many blocks along the offered way raiders wait, or 0
+ * @param detour  how much more effort it takes to go round them
  */
 public record OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
-                          List<Offer> offers, List<Target> targets, int lockerStacks, Route route, boolean asks) implements CustomPacketPayload {
+                          List<Offer> offers, List<Target> targets, int lockerStacks, Route route, boolean asks,
+                          int raiders, int detour) implements CustomPacketPayload {
     public OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
                        List<Offer> offers, List<Target> targets, int lockerStacks, Route route) {
-        this(outpost, name, other, talk, stop, value, land, offers, targets, lockerStacks, route, false);
+        this(outpost, name, other, talk, stop, value, land, offers, targets, lockerStacks, route, false, 0, 0);
     }
 
     public enum Talk {
@@ -48,7 +51,11 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
         static final Codec<Talk> CODEC = Codec.intRange(0, values().length - 1).xmap(i -> values()[i], Talk::ordinal);
     }
 
-    public record Offer(List<Cargo> cargo, String reason, int to, String toName, int distance, int pay, int minutes) {
+    public record Offer(List<Cargo> cargo, String reason, int to, String toName, int distance, int pay, int minutes, boolean raiders) {
+        public Offer(List<Cargo> cargo, String reason, int to, String toName, int distance, int pay, int minutes) {
+            this(cargo, reason, to, toName, distance, pay, minutes, false);
+        }
+
         static final Codec<Offer> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Cargo.CODEC.listOf().fieldOf("cargo").forGetter(Offer::cargo),
                 Codec.STRING.fieldOf("reason").forGetter(Offer::reason),
@@ -56,7 +63,8 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
                 Codec.STRING.fieldOf("to_name").forGetter(Offer::toName),
                 Codec.INT.fieldOf("distance").forGetter(Offer::distance),
                 Codec.INT.fieldOf("pay").forGetter(Offer::pay),
-                Codec.INT.fieldOf("minutes").forGetter(Offer::minutes)
+                Codec.INT.fieldOf("minutes").forGetter(Offer::minutes),
+                Codec.BOOL.optionalFieldOf("raiders", false).forGetter(Offer::raiders)
         ).apply(i, Offer::new));
     }
 
@@ -93,7 +101,9 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
             Target.CODEC.listOf().fieldOf("targets").forGetter(OutpostView::targets),
             Codec.INT.fieldOf("locker").forGetter(OutpostView::lockerStacks),
             Route.CODEC.fieldOf("route").forGetter(OutpostView::route),
-            Codec.BOOL.optionalFieldOf("asks", false).forGetter(OutpostView::asks)
+            Codec.BOOL.optionalFieldOf("asks", false).forGetter(OutpostView::asks),
+            Codec.INT.optionalFieldOf("raiders", 0).forGetter(OutpostView::raiders),
+            Codec.INT.optionalFieldOf("detour", 0).forGetter(OutpostView::detour)
     ).apply(i, OutpostView::new));
 
     public static final Type<OutpostView> TYPE = new Type<>(LongHaul.id("outpost"));

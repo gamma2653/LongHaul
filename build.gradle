@@ -39,7 +39,8 @@ fabricApi {
 	}
 }
 
-// The client tests come in parts that can run side by side: runClientGameTest, runRoadClientGameTest and runRoadEndClientGameTest.
+// The client tests come in parts that can run side by side: runClientGameTest, runRoadClientGameTest, runRoadEndClientGameTest
+// and runRaidersClientGameTest.
 loom.runs {
 	clientGameTest {
 		property 'longhaul.clientTest', 'features'
@@ -53,6 +54,11 @@ loom.runs {
 		inherit clientGameTest
 		property 'longhaul.clientTest', 'roadEnd'
 		runDir 'build/run/roadEndClientGameTest'
+	}
+	raidersClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'raiders'
+		runDir 'build/run/raidersClientGameTest'
 	}
 	// Two games side by side, one of which joins the other. Run both at once.
 	twoPlayersHostClientGameTest {
@@ -73,6 +79,13 @@ loom.runs {
 		property 'longhaul.clientTest', 'trip'
 		['legs', 'seed'].each { if (project.hasProperty(it)) property "longhaul.$it", project.property(it) }
 		runDir 'build/run/tripClientGameTest'
+	}
+	// Raiders on every leg of a normal world (-Pseed=...): where they camp, and how much of the way isn't as planned.
+	raiderRoadClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'raiderRoad'
+		if (project.hasProperty('seed')) property 'longhaul.seed', project.property('seed')
+		runDir 'build/run/raiderRoadClientGameTest'
 	}
 	// Not a test: takes the README's pictures. -Pshots=bridge,camp takes only those.
 	readmeScreenshots {

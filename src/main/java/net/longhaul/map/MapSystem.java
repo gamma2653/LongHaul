@@ -8,7 +8,9 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -16,6 +18,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.longhaul.camp.Regions;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
+import net.longhaul.raider.RaiderCamps;
+import net.longhaul.raider.RaiderSites;
 import net.longhaul.road.Journey;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
@@ -214,6 +218,8 @@ public final class MapSystem {
                         journey.standingAt(o.id), journey.isLinked(o.id) ? land.tier(journey.standingAt(o.id)) : -1));
             }
         }
+        List<List<BlockPos>> detours = new ArrayList<>();
+        RaiderCamps.get(level.getServer()).all().forEach(camp -> raiders(player, camp, journey, atlas, places, detours));
         List<Outpost> stations = outposts.stations();
         List<List<BlockPos>> routes = new ArrayList<>();
         for (int i = 1; i <= Math.min(journey.done().size(), stations.size() - 1); i++) {
@@ -223,6 +229,23 @@ public final class MapSystem {
                 .map(r -> new MapView.Region(Regions.name(level, Regions.byKey(level.getSeed(), r.region())), r.middle(), r.chunks())).toList();
         BuiltBlocks built = BuiltBlocks.get(level.getServer());
         return new MapView(regions, places, routes, built.worksOf(player, Atlas.SCALE, MOST_WORKS),
-                built.cairns().filter(atlas::hasSeen).toList(), land.enabled() ? land.radius() : -1);
+                built.cairns().filter(atlas::hasSeen).toList(), land.enabled() ? land.radius() : -1, detours);
+    }
+
+    /** Raiders the player has seen, has been warned of, or was robbed by. */
+    private static void raiders(ServerPlayer player, RaiderCamps.Camp camp, Journey journey, Atlas atlas, List<MapView.Place> places, List<List<BlockPos>> detours) {
+        boolean ahead = journey.story().filter(h -> h.to() == camp.to).isPresent();
+        boolean near = journey.order().filter(h -> RaiderSites.distance(h.route().path(), camp.pos()) <= RaiderSites.BERTH).isPresent();
+        int parcels = Stream.of(journey.story(), journey.order()).flatMap(Optional::stream).mapToInt(h -> camp.parcels(player.getUUID(), h.run())).sum();
+        boolean manned = camp.isManned();
+        if (parcels == 0 && !(manned && (ahead || near)) && !(camp.isOpened() && atlas.hasSeen(camp.pos()))) {
+            return;
+        }
+        boolean paid = manned && camp.lets(player.getUUID(), player.level().getGameTime());
+        String state = !manned ? "screen.longhaul.raiders_gone" : paid ? "screen.longhaul.raiders_paid" : "screen.longhaul.raiders_wait";
+        places.add(new MapView.Place("screen.longhaul.raiders", state, MapView.Kind.RAIDERS, camp.pos(), parcels, -1));
+        if (ahead && manned && !paid && !camp.detour.isEmpty()) {
+            detours.add(camp.detour);
+        }
     }
 }

@@ -21,5 +21,12 @@
       "longhaul:load/tumble1",
       "longhaul:load/tumble2"
     ]
+  },
+  "raider.horn": {
+    "subtitle": "subtitles.longhaul.raider.horn",
+    "sounds": [
+      "longhaul:raider/horn1",
+      "longhaul:raider/horn2"
+    ]
   }
 }

@@ -23,6 +23,7 @@ import net.longhaul.pack.ModSounds;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackSystem;
 import net.longhaul.pack.Rain;
+import net.longhaul.raider.RaiderSystem;
 import net.longhaul.road.Journey;
 import net.longhaul.road.OutpostSystem;
 import net.longhaul.works.ModBlocks;
@@ -62,6 +63,7 @@ public class LongHaul implements ModInitializer {
         PackSystem.init();
         BalanceSystem.init();
         OutpostSystem.init();
+        RaiderSystem.init(); // Before the next one, which adds a goal to every monster.
         SafeCamps.init();
         MapSystem.init();
         Territories.init();

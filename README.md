@@ -121,6 +121,18 @@ Camps are part of the world. They generate all over the Overworld, in the look o
 - **They grow.** A camp that gets deliveries puts up more tents and stores. It adds a smoker and a small garden first, then a stonecutter and a grindstone, and an anvil in the end.
 - **Names.** Camps, keepers, villages and whole regions get names that suit the land: a taiga sounds different from a desert.
 
+## Raiders
+
+From the fifth delivery on, some legs lead past a raiders' camp: smoke, a banner, and three to five illagers who want what is on your back. The keeper warns you before you set off, and the map marks the camp and an easy way round.
+
+- **Slip by.** How far they notice you depends on how you carry more than on how much. Sneak, keep the load still, go by night and without a lantern. A creaking load gives you away.
+- **Pay.** If they see you, one of them steps in your way and names a price. Right-click to pay, and they leave you alone for a day. You can also turn back.
+- **Or don't.** Then a horn sounds and they grab what's on top, one stack each, off you or your animals. Hit whoever has it and they drop it. Rubbish on top fools them once.
+- **Get it back.** What they take waits in their stash for ever, parcels too. If you'd rather not go, the sender can give a delivery up for lost and pack it again, in worse shape.
+- **Beat them** and the camp stays empty for a week. The outposts on both sides are grateful, and orders that lead past raiders pay a quarter more.
+
+There are none on Peaceful.
+
 ## The map
 
 Press M for a map of everywhere you've been. It shows the regions you've entered, the camps and villages you know with their land and your standing, the routes you've delivered along, and what you've built. Cairns, which are four stones from your pocket, show up on everybody's map once they've been there.
@@ -195,7 +207,7 @@ You can add it to an existing world. Items beyond your frame's height stay where
 
 ## Settings
 
-- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast, and how many of them ask for how much (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), how long animals work on a feed and how much a lopsided load matters (`animals`), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
+- `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast, and how many of them ask for how much (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), how long animals work on a feed and how much a lopsided load matters (`animals`), how many raiders there are, how well they see and what they ask for (`raiders`, which can be turned off), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
 - Item weights, frames, attachments, pack animals and their tack, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell), what keepers can grow and what they ask for are data pack files: see `weights`, `frames`, `attachments`, `animals`, `tack`, `road`, `orders`, `lands`, `growing` and `requests` under `data/longhaul` in `src/main/resources`.
 
 ## Build
@@ -204,7 +216,7 @@ You can add it to an existing world. Items beyond your frame's height stay where
 ./gradlew build
 ```
 
-The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest` for automated play-throughs with screenshots.
+The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself. Use `./gradlew runClient` to play, and `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest runRaidersClientGameTest` for automated play-throughs with screenshots.
 
 ### Checks
 
@@ -243,4 +255,4 @@ GitHub starts no workflows for a pull request that a workflow opened. To get che
 
 ## Not yet
 
-Sleds and carts, and hazards such as storms and raiders. See the design.
+Sleds and carts, and hazards such as storms. See the design.

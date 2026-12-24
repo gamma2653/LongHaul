@@ -41,6 +41,10 @@ public final class CampLayout {
     /** Where a keeper's own things go: behind them. */
     public static final List<BlockPos> DECOR = List.of(new BlockPos(-1, 0, -2), new BlockPos(1, 0, -2), new BlockPos(0, 0, -2));
 
+    /** In a raiders' camp. */
+    static final BlockPos STASH = new BlockPos(0, 0, -4);
+    static final BlockPos BANNER = new BlockPos(3, 3, -3);
+
     public record Part(BlockPos at, BlockState state) {
     }
 
@@ -100,6 +104,54 @@ public final class CampLayout {
         CampLayout layout = new CampLayout(look, seed);
         layout.build();
         return layout.props;
+    }
+
+    /** A raiders' camp. It never grows, and there is no keeper: the fire is in the middle. */
+    static List<Prop> raiders(Land.Look look, long seed) {
+        CampLayout layout = new CampLayout(look, seed);
+        layout.buildForRaiders();
+        return layout.props;
+    }
+
+    private void buildForRaiders() {
+        Block fence = wood("fence", Blocks.OAK_FENCE);
+        BlockState log = wood("log", Blocks.OAK_LOG).defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        // Hay under the fire makes its smoke rise high enough to be seen from the road.
+        begin("fire", 0);
+        set(0, -1, 0, Blocks.HAY_BLOCK);
+        set(0, 0, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.SIGNAL_FIRE, true));
+        begin("seat", 0);
+        set(0, 0, 3, log);
+        set(1, 0, 3, log);
+        begin("banner", 0);
+        for (int y = 0; y < BANNER.getY(); y++) {
+            set(BANNER.getX(), y, BANNER.getZ(), fence);
+        }
+        set(BANNER.getX(), BANNER.getY(), BANNER.getZ(), Blocks.BANNER.white());
+        begin("stash", 0);
+        set(STASH.getX(), STASH.getY(), STASH.getZ(), turned(Blocks.CHEST, Direction.SOUTH));
+        set(-1, 0, -4, ModBlocks.CRATE);
+        if (random.nextBoolean()) {
+            set(-1, 1, -4, ModBlocks.CRATE);
+        }
+        // Shelters without anything to sleep on, so nobody takes this for somewhere to rest.
+        roof(-5, -1, fence);
+        roof(5, 0, fence);
+    }
+
+    /** A sheet over four poles, sloping to the back. */
+    private void roof(int cx, int z, Block fence) {
+        begin("roof", 0);
+        for (int x : new int[] {-1, 1}) {
+            set(cx + x, 0, z, fence);
+            set(cx + x, 1, z, fence);
+            set(cx + x, 0, z - 2, fence);
+        }
+        for (int x = -1; x <= 1; x++) {
+            set(cx + x, 2, z, cloth("_slab", ModBlocks.CANVAS_SLAB));
+            set(cx + x, 1, z - 2, facing(cloth("_stairs", ModBlocks.CANVAS_STAIRS), Direction.SOUTH));
+            set(cx + x, 2, z - 1, cloth("_slab", ModBlocks.CANVAS_SLAB));
+        }
     }
 
     private void build() {

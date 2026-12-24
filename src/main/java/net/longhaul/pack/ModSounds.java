@@ -15,6 +15,9 @@ public final class ModSounds {
     /** Some of a load has gone over the side. */
     public static final SoundEvent TUMBLE = register("load.tumble");
 
+    /** Raiders are coming for a load. */
+    public static final SoundEvent HORN = register("raider.horn");
+
     private ModSounds() {
     }
 

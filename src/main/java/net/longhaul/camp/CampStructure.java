@@ -33,6 +33,7 @@ public final class CampStructure extends Structure {
 
     public static void init() {
         Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, LongHaul.id("road"), RoadPlacement.CODEC);
+        RaiderStructure.init();
     }
 
     /** The middle of the camp this chunk would have, or null if nobody would camp there. {@code strict} also refuses rough ground. */

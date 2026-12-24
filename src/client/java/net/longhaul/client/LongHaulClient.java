@@ -16,6 +16,7 @@ import net.longhaul.client.map.MapTiles;
 import net.longhaul.client.render.AnimalBackLoadLayer;
 import net.longhaul.client.render.BackLoad;
 import net.longhaul.client.render.BackLoadLayer;
+import net.longhaul.client.render.RaiderLoadLayer;
 import net.longhaul.client.screen.KeeperScreen;
 import net.longhaul.client.screen.OutpostScreen;
 import net.longhaul.client.screen.PackScreen;
@@ -29,6 +30,7 @@ import net.longhaul.road.OutpostView;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.DonkeyRenderer;
+import net.minecraft.client.renderer.entity.IllagerRenderer;
 import net.minecraft.client.renderer.entity.LlamaRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.core.WritableRegistry;
@@ -65,6 +67,8 @@ public class LongHaulClient implements ClientModInitializer {
                 helper.register(new BackLoadLayer(avatarRenderer));
             } else if (renderer instanceof DonkeyRenderer<?> donkeys) {
                 helper.register(new AnimalBackLoadLayer<>(donkeys));
+            } else if (renderer instanceof IllagerRenderer<?, ?> illagers) {
+                helper.register(new RaiderLoadLayer<>(illagers));
             } else if (renderer instanceof LlamaRenderer llamas) {
                 helper.register(new AnimalBackLoadLayer<>(llamas));
             }

@@ -41,7 +41,7 @@ public final class Companions {
         return with(player).stream().map(Burden::chests).toList();
     }
 
-    private static List<AbstractHorse> with(ServerPlayer player) {
+    static List<AbstractHorse> with(ServerPlayer player) {
         return near(player).stream().filter(a -> AnimalSystem.stats(a) != null && Burden.chests(a).getContainerSize() > 0
                 && isWith(player, a, Optional.ofNullable(a.getOwnerReference()).map(EntityReference::getUUID))).toList();
     }
