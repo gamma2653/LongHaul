@@ -118,7 +118,7 @@ Worn in the chest slot by default. Armor conflicts to be decided in testing (may
 ### Hazards (later, ideas to test)
 
 - **Weathering storms:** a weather type that wears down cargo condition and unroofed wooden structures.
-- **Cargo raiders:** illager variant camps along routes that target your pack, so stealth or fighting become route choices.
+- **Cargo raiders:** illager variant camps along routes that target your pack, so stealth or fighting become route choices. A full proposal, with what's left to decide, is in [RAIDERS.md](RAIDERS.md).
 
 ## Decided
 
