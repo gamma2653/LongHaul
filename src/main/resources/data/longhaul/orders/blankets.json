@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_blankets",
+    "item": "minecraft:white_wool",
+    "weight": 14
+  },
+  "min": 2,
+  "max": 5,
+  "pay": 1.0,
+  "reason": "order.longhaul.blankets"
+}

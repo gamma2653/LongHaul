@@ -4,6 +4,7 @@ import net.longhaul.LongHaul;
 import net.longhaul.boat.Flotsam;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
+import net.longhaul.pack.ModSounds;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.road.Parcel;
 import net.minecraft.core.registries.Registries;
@@ -57,7 +58,7 @@ public final class Stumble {
         }
         inventory.setChanged();
 
-        player.level().playSound(null, player, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1, 0.6F);
+        player.level().playSound(null, player, ModSounds.TUMBLE, SoundSource.PLAYERS, 1, 1);
         if (player.connection == null) {
             return emptied; // A fake player has nobody to tell.
         }

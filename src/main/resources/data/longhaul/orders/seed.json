@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_seed",
+    "item": "minecraft:wheat_seeds",
+    "weight": 22
+  },
+  "min": 2,
+  "max": 5,
+  "pay": 1.0,
+  "reason": "order.longhaul.seed"
+}

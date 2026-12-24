@@ -1,0 +1,13 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_flowers",
+    "item": "minecraft:poppy",
+    "weight": 5,
+    "fragile": true
+  },
+  "min": 1,
+  "max": 3,
+  "pay": 1.7,
+  "reason": "order.longhaul.flowers",
+  "minutes_per_km": 9
+}
