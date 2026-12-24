@@ -18,7 +18,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - **Pack.** Apart from the hotbar and offhand, everything you carry is stacked on your back. The frame you wear sets how many stacks fit. Chests and other screens show the same slots, with the ones you can't use shaded.
 - **Visible load.** The stack is drawn on your back for you and other players, and tilts as you lose balance. In first person a small tower in the corner shows it instead.
 - **Weight.** Every item has a weight, shown in its tooltip. Shulker boxes and bundles count what's inside.
-- **Balance.** Side slopes, water, hits and sharp turns tip you. Lean against it, or stand still to recover. If you fall, the top one to three stacks go over the side, and fragile things may break.
+- **Balance.** Side slopes, water, hits and sharp turns tip you. The load creaks from the side it leans to, faster as it gets worse. Lean against it, or stand still to recover. If you fall, the top one to three stacks go over the side, and fragile things may break.
 - **Frames.** Four craftable frames, worn in the chest slot, with room for attachments.
 
 ![The pack screen: the stack on your back, its weight, height and stability](docs/images/pack.jpg)
@@ -131,7 +131,7 @@ Press M for a map of everywhere you've been. It shows the regions you've entered
 
 Every camp is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. The road, outposts and land are Overworld only.
 
-- **Orders.** Outposts offer three deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed.
+- **Orders.** Outposts offer three different deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed.
 - **Land and standing.** An outpost's land is the 7 by 7 chunks around it. How many blocks you may have placed there depends on your standing, which deliveries raise. Breaking your own blocks gives the room back. Road tools below don't count.
 
 | Standing | Needed | Blocks |
@@ -212,6 +212,7 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 |---|---|
 | `./gradlew spotlessApply` | fixes formatting, which `build` checks |
 | `python tools/gen_assets.py` | redraws the textures and writes the models |
+| `python tools/gen_sounds.py` | makes the sounds again (needs ffmpeg) |
 | `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | retakes the pictures above in the real game (needs Pillow). Most porters in them are posed stand-ins |
 | `node tools/sync_version.mjs --check` | finds a `mod_version` that differs from the version in `package.json` |
 | `python tools/check_resources.py` | finds missing translations, recipes, models and textures, name patterns that can't be filled in, requests without text or pay, and deliveries that are no harder than the one before |

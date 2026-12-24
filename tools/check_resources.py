@@ -17,7 +17,7 @@ ASSETS = RESOURCES / "assets/longhaul"
 DATA = RESOURCES / "data/longhaul"
 
 # Keys the game builds itself, from registry names.
-IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement|request)\.longhaul\.|key\.category\.longhaul\.)")
+IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement|request|subtitles)\.longhaul\.|key\.category\.longhaul\.)")
 # Any quoted string that looks like one of our keys. One ending in a dot is a prefix completed at run time.
 KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message|standing|rank|chapter)\.longhaul(?:\.[a-z_]*)*)"')
 
@@ -87,7 +87,7 @@ def main():
             problems.append(f"{block} has no block state file")
         if f"block.longhaul.{block}" not in lang:
             problems.append(f"{block} has no name in en_us.json")
-    return problems + check_lands() + check_growing() + check_requests(lang) + check_road(lang) + check_translate(lang)
+    return problems + check_lands() + check_growing() + check_requests(lang) + check_road(lang) + check_translate(lang) + check_sounds(lang)
 
 
 def check_translate(lang):
@@ -97,6 +97,19 @@ def check_translate(lang):
         for key in re.findall(r'"((?:advancement|cargo|order)\.longhaul\.[\w.]+)"', path.read_text(encoding="utf-8")):
             if key not in lang:
                 problems.append(f"No translation for {key}, used in {path.relative_to(DATA)}")
+    return problems
+
+
+def check_sounds(lang):
+    """Every sound in the code is in sounds.json, with its files and a subtitle."""
+    sounds = json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8"))
+    names = re.findall(r'= register\("([\w.]+)"\)', (ROOT / "src/main/java/net/longhaul/pack/ModSounds.java").read_text(encoding="utf-8"))
+    problems = [] if names else ["Found no sounds in ModSounds.java; has the registration code changed?"]
+    problems += [f"{name} is only in one of ModSounds.java and sounds.json" for name in sorted(set(names) ^ sounds.keys())]
+    for name, sound in sounds.items():
+        problems += [f"{name} has no file {file}" for file in sound["sounds"] if not (ASSETS / f"sounds/{file.split(':')[1]}.ogg").exists()]
+        if sound.get("subtitle") not in lang:
+            problems.append(f"{name} has no subtitle in en_us.json")
     return problems
 
 

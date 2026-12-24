@@ -123,6 +123,17 @@ public class RoadGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void ordersOfOneDayDiffer(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Outpost here = village(helper, 1, 1);
+        village(helper, 6, 6);
+        var reasons = Deliveries.offers(player, here).stream().map(offer -> offer.reason()).toList();
+        helper.assertValueEqual(reasons.size(), 3, "orders a day");
+        helper.assertValueEqual(java.util.Set.copyOf(reasons).size(), 3, "different ones among " + reasons);
+        helper.succeed();
+    }
+
     private static Haul order(ServerPlayer player, Outpost from, Outpost to, long deadline) {
         Cargo cargo = new Cargo("cargo.longhaul.o_bread", Items.HAY_BLOCK.builtInRegistryHolder().key().identifier(), 20, 2, true);
         Haul haul = new Haul(Journey.of(player).runs() + 1, from.id, to.id, to.name, to.pos(), List.of(cargo), "order.longhaul.bread", 10, deadline, Route.NONE);

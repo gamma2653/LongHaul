@@ -1,0 +1,12 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_fish",
+    "item": "minecraft:cod",
+    "weight": 24
+  },
+  "min": 2,
+  "max": 4,
+  "pay": 1.7,
+  "reason": "order.longhaul.fish",
+  "minutes_per_km": 9
+}

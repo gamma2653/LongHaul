@@ -49,6 +49,7 @@ public class LongHaulClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(MapTiles::clear));
 
         PackKeys.init();
+        LoadSounds.init();
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
                 ModMenus.PACK, PackScreen::new);
         ItemTooltipCallback.EVENT.register(HaulTooltips::append);

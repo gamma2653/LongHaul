@@ -350,8 +350,12 @@ public final class Deliveries {
         }
         Random random = new Random(here.id * 7919L + player.level().getGameTime() / 24000 * 104729L);
         List<OutpostView.Offer> out = new ArrayList<>();
+        List<OrderTemplate> left = new ArrayList<>();
         for (int i = 0; i < OFFERS; i++) {
-            OrderTemplate template = templates.get(random.nextInt(templates.size()));
+            if (left.isEmpty()) {
+                left.addAll(templates);
+            }
+            OrderTemplate template = left.remove(random.nextInt(left.size())); // No two alike on one day.
             Outpost to = known.get(random.nextInt(known.size()));
             int count = template.min() + random.nextInt(Math.max(1, template.max() - template.min() + 1));
             List<Cargo> cargo = List.of(template.cargo().withCount(count));

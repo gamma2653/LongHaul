@@ -19,6 +19,7 @@ import net.longhaul.kit.CampKits;
 import net.longhaul.map.MapSystem;
 import net.longhaul.menu.ModMenus;
 import net.longhaul.net.ModNetworking;
+import net.longhaul.pack.ModSounds;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackSystem;
 import net.longhaul.pack.Rain;
@@ -48,6 +49,7 @@ public class LongHaul implements ModInitializer {
         ModMenus.init();
         CampStructure.init();
         PackAttachments.init();
+        ModSounds.init();
         Journey.init();
         Meals.init();
         ModNetworking.init();

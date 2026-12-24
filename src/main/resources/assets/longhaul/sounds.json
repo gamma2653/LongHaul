@@ -1,0 +1,25 @@
+{
+  "load.creak": {
+    "subtitle": "subtitles.longhaul.load.creak",
+    "sounds": [
+      "longhaul:load/creak1",
+      "longhaul:load/creak2",
+      "longhaul:load/creak3",
+      "longhaul:load/creak4"
+    ]
+  },
+  "load.strain": {
+    "subtitle": "subtitles.longhaul.load.strain",
+    "sounds": [
+      "longhaul:load/strain1",
+      "longhaul:load/strain2"
+    ]
+  },
+  "load.tumble": {
+    "subtitle": "subtitles.longhaul.load.tumble",
+    "sounds": [
+      "longhaul:load/tumble1",
+      "longhaul:load/tumble2"
+    ]
+  }
+}

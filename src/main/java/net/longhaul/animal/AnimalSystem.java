@@ -25,6 +25,7 @@ import net.longhaul.data.AnimalStats;
 import net.longhaul.data.Settings;
 import net.longhaul.item.ModItems;
 import net.longhaul.pack.Exposure;
+import net.longhaul.pack.ModSounds;
 import net.longhaul.pack.PackAttachments;
 import net.longhaul.road.Deliveries;
 import net.longhaul.road.Outposts;
@@ -339,7 +340,7 @@ public final class AnimalSystem {
             return 0;
         }
         chests.setChanged();
-        animal.level().playSound(null, animal, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1, 0.6F);
+        animal.level().playSound(null, animal, ModSounds.TUMBLE, SoundSource.NEUTRAL, 1, 0.9F);
         if (handler != null) {
             tell(handler, broken > 0 ? Component.translatable("message.longhaul.animal_spill_broken", animal.getDisplayName(), broken)
                     : Component.translatable("message.longhaul.animal_spill", animal.getDisplayName()));

@@ -1,0 +1,11 @@
+{
+  "cargo": {
+    "name": "cargo.longhaul.o_anvil",
+    "item": "minecraft:anvil",
+    "weight": 80
+  },
+  "min": 1,
+  "max": 2,
+  "pay": 1.5,
+  "reason": "order.longhaul.anvil"
+}

@@ -1,5 +1,7 @@
 package net.longhaul.test;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,11 +11,14 @@ import net.longhaul.client.PackKeys;
 import net.longhaul.client.hud.BalanceHud;
 import net.longhaul.client.screen.PackScreen;
 import net.longhaul.data.Settings;
+import net.longhaul.pack.ModSounds;
 import net.longhaul.pack.PackLoad;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Items;
 
 /** Plays through the main features and leaves screenshots in build/run/clientGameTest/screenshots. */
@@ -64,6 +69,8 @@ public class LongHaulClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("longhaul-inventory");
             context.setScreen(() -> null);
 
+            List<Identifier> heard = new CopyOnWriteArrayList<>();
+            context.runOnClient(c -> c.getSoundManager().addListener((sound, event, range, loaded) -> heard.add(sound.getIdentifier())));
             // A shove big enough to show the arc, then one that ends in a stumble.
             game.getServer().runOnServer(server -> BalanceSystem.push(player(server), 0.09F));
             context.waitTicks(6);
@@ -71,6 +78,9 @@ public class LongHaulClientGameTest implements FabricClientGameTest {
             game.getServer().runOnServer(server -> BalanceSystem.push(player(server), 0.5F));
             context.waitTicks(10);
             check(context.computeOnClient(c -> PackLoad.of(c.player).height() < LOAD.length), "stumbling costs items");
+            for (SoundEvent sound : List.of(ModSounds.CREAK, ModSounds.TUMBLE)) {
+                check(heard.contains(sound.location()), sound.location() + " among " + heard);
+            }
             context.takeScreenshot("longhaul-stumble");
 
             walkingAcrossAHillsideTipsTheLoad(context, game);
