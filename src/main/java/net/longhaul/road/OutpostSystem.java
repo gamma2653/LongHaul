@@ -92,6 +92,8 @@ public final class OutpostSystem {
 
     /** The search under way, or the last one. Never cleared by the search itself: it can be over before this is even set. */
     private static CompletableFuture<?> planning;
+    /** Some worlds have no place for the next stop, such as inside a small border. Searching without a pause would never stop. */
+    private static final Retry PLANNING_AGAIN = new Retry();
     private static final Map<UUID, Integer> LAST_LAND = new HashMap<>();
     private static final Map<BlockPos, Long> LOST_BEDS = new HashMap<>();
     /** Camps with no room for a bed. Not tried again until the world is loaded again. */
@@ -111,6 +113,7 @@ public final class OutpostSystem {
         ServerTickEvents.END_SERVER_TICK.register(OutpostSystem::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             planning = null;
+            PLANNING_AGAIN.reset();
             LAST_LAND.clear();
             LOST_BEDS.clear();
             BEDLESS.clear();
@@ -244,7 +247,8 @@ public final class OutpostSystem {
         List<Stop> road = Settings.server().road();
         List<Outpost> stations = outposts.stations();
         int furthest = players.stream().mapToInt(p -> Journey.of(p).done().size()).max().orElse(0);
-        if (planning != null && !planning.isDone() || road.isEmpty() || stations.size() >= Math.min(road.size(), furthest + LEGS_AHEAD)) {
+        if (planning != null && !planning.isDone() || !PLANNING_AGAIN.isDue(level.getServer().getTickCount())
+                || road.isEmpty() || stations.size() >= Math.min(road.size(), furthest + LEGS_AHEAD)) {
             return;
         }
         int index = stations.size();
@@ -260,11 +264,13 @@ public final class OutpostSystem {
                 .handleAsync((leg, error) -> {
                     if (error != null || leg == null) {
                         LongHaul.LOGGER.error("Could not find a place for {}", stop.id(), error);
+                        PLANNING_AGAIN.failed(level.getServer().getTickCount());
                         return null;
                     }
                     if (outposts.stations().size() != index) {
                         return null;
                     }
+                    PLANNING_AGAIN.reset();
                     Route route = leg.route;
                     if (leg.generate) {
                         RoadPlacement.plan(ChunkPos.containing(route.end()));
