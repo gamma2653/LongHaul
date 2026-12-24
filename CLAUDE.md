@@ -29,6 +29,8 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 
 - `./gradlew build`: compile, unit tests (`src/test`) and server game tests (`src/gametest`).
 - `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest`: play through the pack, the start of the road and the rest of it in real clients, side by side, and save screenshots to `build/run/<run>/screenshots`. They can run together with `build`. Look at them after changing anything visual.
+- `./gradlew runTwoPlayersHostClientGameTest runTwoPlayersGuestClientGameTest --continue`: two real clients in one world (`TwoPlayersClientGameTest`), on this computer only. Always run both at once. Not part of CI. Run it after changing what players share: loads others see, parcels, animals, boats, thanks.
+- `./gradlew runTripClientGameTest` (`-Plegs=8`, `-Pseed=...`): an autopilot walks the road with a load and a donkey in a normal world (`TripClientGameTest`). Not part of CI. Its report is the `TRIP` lines in the log.
 - `./gradlew runClient`: play it.
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
 - `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.

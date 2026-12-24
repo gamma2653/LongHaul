@@ -54,6 +54,26 @@ loom.runs {
 		property 'longhaul.clientTest', 'roadEnd'
 		runDir 'build/run/roadEndClientGameTest'
 	}
+	// Two games side by side, one of which joins the other. Run both at once.
+	twoPlayersHostClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'Host'
+		programArgs '--username', 'Host'
+		runDir 'build/run/twoPlayersHostClientGameTest'
+	}
+	twoPlayersGuestClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'Guest'
+		programArgs '--username', 'Guest'
+		runDir 'build/run/twoPlayersGuestClientGameTest'
+	}
+	// A long walk down the road with a donkey. -Plegs=2 for a shorter one, -Pseed=... for another world. Its report is in the log.
+	tripClientGameTest {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'trip'
+		['legs', 'seed'].each { if (project.hasProperty(it)) property "longhaul.$it", project.property(it) }
+		runDir 'build/run/tripClientGameTest'
+	}
 	// Not a test: takes the README's pictures. -Pshots=bridge,camp takes only those.
 	readmeScreenshots {
 		inherit clientGameTest

@@ -25,6 +25,8 @@
       "net.longhaul.test.KeeperClientGameTest",
       "net.longhaul.test.BoatClientGameTest",
       "net.longhaul.test.RequestClientGameTest",
-      "net.longhaul.test.AnimalClientGameTest"]
+      "net.longhaul.test.AnimalClientGameTest",
+      "net.longhaul.test.TwoPlayersClientGameTest",
+      "net.longhaul.test.TripClientGameTest"]
   }
 }
