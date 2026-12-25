@@ -17,11 +17,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param works      your own roads, bridges and other works, to the nearest {@value Atlas#SCALE} blocks
  * @param cairns     everybody's
  * @param landRadius of an outpost, in chunks. Negative if land isn't used
+ * @param detours    ways round raiders on the current story delivery
  */
 public record MapView(List<Region> regions, List<Place> places, List<List<BlockPos>> routes, List<BlockPos> works, List<BlockPos> cairns,
-                      int landRadius) implements CustomPacketPayload {
+                      int landRadius, List<List<BlockPos>> detours) implements CustomPacketPayload {
     public enum Kind {
-        STATION, CAMP, VILLAGE;
+        STATION, CAMP, VILLAGE,
+        /** {@code keeper} is the key for what they are up to, and {@code standing} how many of the player's parcels they have. */
+        RAIDERS;
 
         static final Codec<Kind> CODEC = Codec.intRange(0, values().length - 1).xmap(i -> values()[i], Kind::ordinal);
     }
@@ -56,7 +59,8 @@ public record MapView(List<Region> regions, List<Place> places, List<List<BlockP
             BlockPos.CODEC.listOf().listOf().fieldOf("routes").forGetter(MapView::routes),
             BlockPos.CODEC.listOf().fieldOf("works").forGetter(MapView::works),
             BlockPos.CODEC.listOf().fieldOf("cairns").forGetter(MapView::cairns),
-            Codec.INT.fieldOf("land").forGetter(MapView::landRadius)
+            Codec.INT.fieldOf("land").forGetter(MapView::landRadius),
+            BlockPos.CODEC.listOf().listOf().optionalFieldOf("detours", List.of()).forGetter(MapView::detours)
     ).apply(i, MapView::new));
 
     public static final Type<MapView> TYPE = new Type<>(LongHaul.id("map"));

@@ -1,0 +1,23 @@
+{
+  "values": [
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate",
+    "minecraft:stone",
+    "minecraft:granite",
+    "minecraft:diorite",
+    "minecraft:andesite",
+    "minecraft:tuff",
+    "minecraft:netherrack",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:rotten_flesh",
+    "minecraft:poisonous_potato",
+    "minecraft:stick",
+    "minecraft:dead_bush",
+    "minecraft:wheat_seeds",
+    "minecraft:flint"
+  ]
+}

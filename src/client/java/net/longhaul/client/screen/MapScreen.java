@@ -33,6 +33,8 @@ public class MapScreen extends Screen {
     private static final int WALKED = 0xFFE8B64C;
     private static final int STORY = 0xFFFFF0C0;
     private static final int ORDER = 0xFF6FB7E8;
+    private static final int DETOUR = 0xFF9FDD70;
+    private static final int RAIDERS = 0xFFD0453A;
     private static final int WORKS = 0xFFFF7ACB;
     /** How often to ask for news, in ticks. Faster while tiles are still coming in. */
     private static final int REFRESH = 20;
@@ -204,6 +206,7 @@ public class MapScreen extends Screen {
         }
         view.routes().forEach(route -> route(graphics, route, WALKED, false));
         Journey journey = Journey.of(minecraft.player);
+        view.detours().forEach(route -> route(graphics, route, DETOUR, true));
         journey.story().map(Haul::route).ifPresent(route -> route(graphics, route.path(), STORY, true));
         journey.order().map(Haul::route).ifPresent(route -> route(graphics, route.path(), ORDER, true));
         journey.story().map(Haul::route).ifPresent(route -> route.works().forEach(work -> crossing(graphics, work)));
@@ -230,6 +233,7 @@ public class MapScreen extends Screen {
                 case STATION -> WALKED;
                 case CAMP -> 0xFFE07B39;
                 case VILLAGE -> 0xFFDDDDDD;
+                case RAIDERS -> RAIDERS;
             };
             graphics.fill(px - 3, py - 3, px + 4, py + 4, 0xFF000000);
             graphics.fill(px - 2, py - 2, px + 3, py + 3, color);
@@ -319,13 +323,24 @@ public class MapScreen extends Screen {
     private void describe(GuiGraphicsExtractor graphics, MapView.Place place) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(place.name()).withColor(Ui.GOLD));
-        if (!place.keeper().isEmpty()) {
+        if (place.kind() == MapView.Kind.RAIDERS) {
+            lines.add(Component.translatable(place.keeper()));
+            if (place.standing() > 0) {
+                lines.add(Component.translatable("screen.longhaul.raiders_parcels", place.standing()).withColor(Ui.BAD));
+            }
+        } else if (!place.keeper().isEmpty()) {
             lines.add(Component.translatable("screen.longhaul.map_keeper", Component.translatable(place.keeper())));
         }
-        lines.add(place.tier() < 0 ? Component.translatable("screen.longhaul.map_unlinked").withColor(Ui.DIM)
-                : Component.translatable("screen.longhaul.map_standing", Component.translatable("standing.longhaul." + Math.min(place.tier(), 4)), place.standing()));
+        if (place.kind() != MapView.Kind.RAIDERS) {
+            lines.add(standing(place));
+        }
         int distance = (int) Math.hypot(place.pos().getX() - minecraft.player.getX(), place.pos().getZ() - minecraft.player.getZ());
         lines.add(Component.translatable("screen.longhaul.map_distance", distance).withColor(Ui.DIM));
         graphics.setComponentTooltipForNextFrame(font, lines, (int) mouse(true), (int) mouse(false));
+    }
+
+    private static Component standing(MapView.Place place) {
+        return place.tier() < 0 ? Component.translatable("screen.longhaul.map_unlinked").withColor(Ui.DIM)
+                : Component.translatable("screen.longhaul.map_standing", Component.translatable("standing.longhaul." + Math.min(place.tier(), 4)), place.standing());
     }
 }

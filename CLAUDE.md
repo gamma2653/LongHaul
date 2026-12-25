@@ -8,7 +8,7 @@ Long Haul is a Fabric mod for Minecraft Java Edition. Its core idea: your invent
 
 ## Current state
 
-Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). What's left in the design (sleds, carts, hazards) needs the user.
+Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang names). So are cargo raiders (`docs/RAIDERS.md`). What's left in the design (sleds, carts, storms) needs the user.
 
 - **Java 25.** The machine's JDK 17 only launches Gradle. `gradle/gradle-daemon-jvm.properties` makes Gradle download and use its own JDK 25. Don't change the system Java.
 - **The pack is stored in the 27 vanilla main slots** (inventory slots 9 to 35, bottom to top). `PackLoad` is a snapshot of them. This keeps chests, crafting, saving, death drops and uninstalling safe. `PackSlots` decides how many are usable, from the worn frame's height.
@@ -23,14 +23,16 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - **Attachments** (`item/Attachments`): kept in a component on the frame item, at most its `attachments` slots. `AttachmentSystem` runs them. Anything that keeps cargo dry registers a `pack/CargoCover`, and anything that wets it calls `Exposure.wet`.
 - **Pack animals** (`animal/`): `AnimalSystem` runs every `AbstractHorse` whose kind is in `data/longhaul/animals`. The cargo is the vanilla chests: `Burden` reads their three rows as left side, back and right side, and `AnimalLoad` is what clients are told. Balance only runs while someone leads or rides the animal, with the rules in `AnimalBalance`. `Tack` is worn in an attachment on the animal, not in its equipment slots. `Companions` decides which animals are with a player: parcels are loaded onto, counted on and handed in from those. Riders still balance their own pack.
 - **Boats** (`boat/`): `BoatSystem` works out a `BoatState` on the server and syncs it to the rower only. `AbstractBoatMixin` applies it on whichever side moves the boat, so the client predicts and nothing rubber-bands. No state means an untouched vanilla boat: keep it that way. The rules are in `BoatLoad` and `Waves`, and `RoutePlanner` uses the same `boats` config for what water costs.
+- **Raiders** (`raider/`): `docs/RAIDERS.md` has the rules and what was decided. `RaiderSites` places a camp beside a planned leg, only if there is a way round. `RaiderCamps` is saved, and holds what a thief carries, so it can't get lost with them. `Encounter` is one camp and one player at a time, and isn't saved. `RaiderSystem.init` has to run before `SafeCamps.init`: it takes the vanilla goals away. Looks are `Manner` on the server and `RaiderLook` on the client. What they say is `raider.longhaul.<line>.<n>`, with as many versions as `Manner.Line` says.
 - **Tuning:** `config/longhaul.json` (server side, synced), item weights in `data/longhaul/weights`, frames in `data/longhaul/frames`, attachments in `data/longhaul/attachments`, animals in `data/longhaul/animals`, tack in `data/longhaul/tack`, orders in `data/longhaul/orders`, lands and their goods in `data/longhaul/lands`, what keepers grow in `data/longhaul/growing`, what they ask for in `data/longhaul/requests`.
 
 ## Commands
 
 - `./gradlew build`: compile, unit tests (`src/test`) and server game tests (`src/gametest`).
-- `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest`: play through the pack, the start of the road and the rest of it in real clients, side by side, and save screenshots to `build/run/<run>/screenshots`. They can run together with `build`. Look at them after changing anything visual.
+- `./gradlew runClientGameTest runRoadClientGameTest runRoadEndClientGameTest runRaidersClientGameTest`: play through the pack, the start of the road, the rest of it and raiders in real clients, side by side, and save screenshots to `build/run/<run>/screenshots`. They can run together with `build`. Look at them after changing anything visual.
 - `./gradlew runTwoPlayersHostClientGameTest runTwoPlayersGuestClientGameTest --continue`: two real clients in one world (`TwoPlayersClientGameTest`), on this computer only. Always run both at once. Not part of CI. Run it after changing what players share: loads others see, parcels, animals, boats, thanks.
 - `./gradlew runTripClientGameTest` (`-Plegs=8`, `-Pseed=...`): an autopilot walks the road with a load and a donkey in a normal world (`TripClientGameTest`). Not part of CI. Its report is the `TRIP` lines in the log.
+- `./gradlew runRaiderRoadClientGameTest` (`-Pseed=...`): raiders on every leg of a normal world, and how much of the way isn't as planned (`RaiderRoadClientGameTest`). Not part of CI. Its report is the `RAIDERS` lines in the log.
 - `./gradlew runClient`: play it.
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
 - `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.
@@ -56,7 +58,8 @@ CI (`.github/workflows/build.yml`) runs the build, tests, play-throughs and chec
 5. **Rendering.** Draw the stacked items on the player's back (feature renderer), in first and third person.
 6. **Frames.** Craftable sack, wooden frame, reinforced frame and redstone frame items worn in the chest slot (or a dedicated slot), each with capacity, height limit and a stability bonus.
 7. **Deliveries.** The story road, outposts and orders, cargo condition, haul network, land and standing, shared player structures.
-8. Later (don't start without the user): sleds, carts and hazards, see `docs/DESIGN.md`.
+8. **Cargo raiders.** See `docs/RAIDERS.md`.
+9. Later (don't start without the user): sleds, carts and storms, see `docs/DESIGN.md`.
 
 ## Conventions
 

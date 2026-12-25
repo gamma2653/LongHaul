@@ -9,6 +9,8 @@ import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
 import net.longhaul.keeper.Requests;
 import net.longhaul.net.OutpostActionPayload;
+import net.longhaul.raider.RaiderCamps;
+import net.longhaul.raider.RaiderSites;
 import net.longhaul.road.OutpostView.Talk;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.works.BuiltBlocks;
@@ -131,13 +133,21 @@ public final class Deliveries {
             }
         }
         Route route = Route.NONE;
+        int raiders = 0;
+        int detour = 0;
         if (talk == Talk.OFFER) {
-            route = outposts.stations().get(journey.done().size() + 1).route;
+            Outpost to = outposts.stations().get(journey.done().size() + 1);
+            route = to.route;
+            RaiderCamps.Camp camp = RaiderCamps.get(player.level().getServer()).onLegTo(to.id);
+            if (camp != null && camp.isManned()) {
+                raiders = Math.max(1, RaiderSites.along(route.path(), camp.pos()));
+                detour = camp.extra;
+            }
         }
         int stacks = (int) outposts.locker(here.id, player.getUUID()).stream().filter(s -> !s.isEmpty()).count();
         ServerPlayNetworking.send(player, new OutpostView(here.id, here.name, here.isStation() ? here.place() : here.person, talk, stop, value, land(player, here),
                 journey.order().isPresent() ? List.of() : offers(player, here), targets, stacks, route,
-                Requests.progress(player, here).open().isPresent()));
+                Requests.progress(player, here).open().isPresent(), raiders, detour));
     }
 
     public static OutpostView.Land land(ServerPlayer player, Outpost here) {
@@ -349,6 +359,7 @@ public final class Deliveries {
             return List.of();
         }
         Random random = new Random(here.id * 7919L + player.level().getGameTime() / 24000 * 104729L);
+        RaiderCamps camps = RaiderCamps.get(player.level().getServer());
         List<OutpostView.Offer> out = new ArrayList<>();
         List<OrderTemplate> left = new ArrayList<>();
         for (int i = 0; i < OFFERS; i++) {
@@ -361,9 +372,11 @@ public final class Deliveries {
             List<Cargo> cargo = List.of(template.cargo().withCount(count));
             int distance = distance(here, to);
             float work = distance + 8 * Math.abs(to.pos().getY() - here.pos().getY());
-            int pay = Math.clamp(Math.round(template.pay() * work / 100 * Cargo.loadFactor(cargo)), 1, 64);
+            boolean raiders = camps.areBetween(here.pos(), to.pos());
+            float bonus = raiders ? 1 + Settings.server().config().raiders().orderBonus() : 1;
+            int pay = Math.clamp(Math.round(template.pay() * work / 100 * Cargo.loadFactor(cargo) * bonus), 1, 64);
             int minutes = template.minutesPerKm() == 0 ? 0 : Math.max(3, Math.round(template.minutesPerKm() * distance / 1000));
-            out.add(new OutpostView.Offer(cargo, template.reason(), to.id, to.name, distance, pay, minutes));
+            out.add(new OutpostView.Offer(cargo, template.reason(), to.id, to.name, distance, pay, minutes, raiders));
         }
         return out;
     }

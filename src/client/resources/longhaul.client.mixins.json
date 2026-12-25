@@ -5,6 +5,8 @@
   "client": [
     "AbstractMountInventoryScreenMixin",
     "AvatarRendererMixin",
+    "IllagerModelMixin",
+    "IllagerRendererMixin",
     "LivingEntityRendererMixin",
     "SlotWidgetMixin"
   ],

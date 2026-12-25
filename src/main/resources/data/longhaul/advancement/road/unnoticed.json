@@ -1,0 +1,20 @@
+{
+  "parent": "longhaul:road/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancement.longhaul.unnoticed"
+    },
+    "description": {
+      "translate": "advancement.longhaul.unnoticed.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

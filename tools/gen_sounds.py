@@ -1,4 +1,4 @@
-"""Makes the mod's sounds: creaking wood and rope, straining straps and a load going over.
+"""Makes the mod's sounds: creaking wood and rope, straining straps, a load going over, and the raiders' horn.
 
     python tools/gen_sounds.py            write the files (needs ffmpeg on the path)
 
@@ -73,6 +73,23 @@ def beam(rng, base):
     return [(base * m * rng.uniform(0.97, 1.03), d, g) for m, d, g in ((1, 0.018, 1), (2.3, 0.012, 0.8), (3.9, 0.008, 0.5), (6.1, 0.005, 0.25))]
 
 
+def horn(rng, seconds, pitch, rise):
+    """A blown animal horn: it cracks up to its note, wavers, and sags as the breath runs out."""
+    out, phase = [], 0.0
+    y = 0.0
+    for i in range(int(seconds * RATE)):
+        t = i / RATE
+        left = seconds - t
+        slide = 1 - rise * math.exp(-t / 0.07) - 0.05 * math.exp(-left / 0.12)
+        phase += 2 * math.pi * pitch * slide * (1 + 0.006 * math.sin(2 * math.pi * 5.3 * t) * min(1, t)) / RATE
+        loud = min(1, t / 0.06) * min(1, left / 0.25)
+        # Louder is also brighter, as with anything blown.
+        tone = sum(math.sin(phase * k) * (0.55 + 0.25 * loud) ** (k - 1) for k in range(1, 12))
+        y += 0.25 * (rng.uniform(-1, 1) - y)
+        out.append(loud * (tone + 0.5 * y))
+    return out
+
+
 def recipes():
     for i, (seconds, start, end, base) in enumerate(((0.42, 38, 62, 310), (0.5, 55, 34, 270), (0.36, 44, 70, 350), (0.55, 30, 52, 240)), 1):
         rng = random.Random(i)
@@ -91,6 +108,11 @@ def recipes():
             parts.append((thud, at, 1 - k * 0.15))
             at += rng.uniform(0.07, 0.17)
         yield f"load/tumble{i}", mix(*parts), 0.85
+    for i, (pitch, second) in enumerate(((175, 1.0), (165, 1.335)), 1):
+        rng = random.Random(300 + i)
+        # A short call and a long one, with the hills answering.
+        call = mix((horn(rng, 0.4, pitch, 0.25), 0, 0.8), (horn(rng, 1.5, pitch * second, 0.2), 0.47, 1))
+        yield f"raider/horn{i}", mix((call, 0, 1), (call, 0.21, 0.16), (call, 0.43, 0.08)), 0.8
 
 
 def write(name, samples, loudness):

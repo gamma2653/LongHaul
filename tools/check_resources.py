@@ -17,7 +17,7 @@ ASSETS = RESOURCES / "assets/longhaul"
 DATA = RESOURCES / "data/longhaul"
 
 # Keys the game builds itself, from registry names.
-IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement|request|subtitles)\.longhaul\.|key\.category\.longhaul\.)")
+IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement|request|subtitles|raider)\.longhaul\.|key\.category\.longhaul\.)")
 # Any quoted string that looks like one of our keys. One ending in a dot is a prefix completed at run time.
 KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message|standing|rank|chapter)\.longhaul(?:\.[a-z_]*)*)"')
 
@@ -87,7 +87,7 @@ def main():
             problems.append(f"{block} has no block state file")
         if f"block.longhaul.{block}" not in lang:
             problems.append(f"{block} has no name in en_us.json")
-    return problems + check_lands() + check_growing() + check_requests(lang) + check_road(lang) + check_translate(lang) + check_sounds(lang)
+    return problems + check_lands() + check_growing() + check_requests(lang) + check_road(lang) + check_translate(lang) + check_sounds(lang) + check_raiders(lang)
 
 
 def check_translate(lang):
@@ -111,6 +111,14 @@ def check_sounds(lang):
         if sound.get("subtitle") not in lang:
             problems.append(f"{name} has no subtitle in en_us.json")
     return problems
+
+
+def check_raiders(lang):
+    """Everything raiders can say, in as many versions as the code expects."""
+    code = (ROOT / "src/main/java/net/longhaul/raider/Manner.java").read_text(encoding="utf-8")
+    lines = {f"raider.longhaul.{name.lower()}.{i + 1}" for name, count in re.findall(r"\b([A-Z]+)\((\d+)\)", code) for i in range(int(count))}
+    said = {key for key in lang if key.startswith("raider.longhaul.")}
+    return ([] if lines else ["Found no lines in Manner.java; has the code changed?"]) + [f"{key} is only in one of Manner.java and en_us.json" for key in sorted(lines ^ said)]
 
 
 def check_lands():

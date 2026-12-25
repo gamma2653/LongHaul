@@ -3,6 +3,7 @@ package net.longhaul.config;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,13 +23,15 @@ import net.longhaul.data.FrameStats;
 public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                              BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
                              boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius,
-                             ExposureConfig exposure, CampKitRules campKit, Keepers keepers, BoatsConfig boats, AnimalsConfig animals) {
+                             ExposureConfig exposure, CampKitRules campKit, Keepers keepers, BoatsConfig boats, AnimalsConfig animals,
+                             RaidersConfig raiders) {
 
     public LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                           BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
                           boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius) {
         this(blockMainInventory, noFrame, loadTiers, balance, stumble, secondsPerRedstone, road, ranks, territory, camps, mapRadius,
-                ExposureConfig.DEFAULT, CampKitRules.DEFAULT, Keepers.DEFAULT, BoatsConfig.DEFAULT, AnimalsConfig.DEFAULT);
+                ExposureConfig.DEFAULT, CampKitRules.DEFAULT, Keepers.DEFAULT, BoatsConfig.DEFAULT, AnimalsConfig.DEFAULT,
+                RaidersConfig.DEFAULT);
     }
 
     /** What finished story deliveries do for a carrier: more rated weight (0.1 is 10%) and stability from any frame. */
@@ -163,9 +166,12 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
             CampKitRules.CODEC.optionalFieldOf("camp_kit", DEFAULT.campKit).forGetter(LongHaulConfig::campKit),
             Keepers.CODEC.optionalFieldOf("keepers", DEFAULT.keepers).forGetter(LongHaulConfig::keepers),
             BoatsConfig.CODEC.optionalFieldOf("boats", DEFAULT.boats).forGetter(LongHaulConfig::boats),
-            // The sixteenth, which is all a codec group takes: anything new goes into one of these.
-            AnimalsConfig.CODEC.optionalFieldOf("animals", DEFAULT.animals).forGetter(LongHaulConfig::animals)
-    ).apply(i, LongHaulConfig::new));
+            // A codec group takes sixteen, so the last one is two. Anything new can be paired up in the same way.
+            Codec.mapPair(AnimalsConfig.CODEC.optionalFieldOf("animals", DEFAULT.animals), RaidersConfig.CODEC.optionalFieldOf("raiders", DEFAULT.raiders))
+                    .forGetter(c -> Pair.of(c.animals, c.raiders))
+    ).apply(i, (block, frame, tiers, balance, stumble, redstone, road, ranks, territory, camps, map, exposure, kit, keepers, boats, last) ->
+            new LongHaulConfig(block, frame, tiers, balance, stumble, redstone, road, ranks, territory, camps, map, exposure, kit, keepers, boats,
+                    last.getFirst(), last.getSecond())));
 
     /** The heaviest tier whose limit the ratio has passed. */
     public LoadTier tierFor(float ratio) {

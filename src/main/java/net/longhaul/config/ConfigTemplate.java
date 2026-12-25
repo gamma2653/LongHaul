@@ -97,6 +97,7 @@ final class ConfigTemplate {
         root.add("keepers", c.keepers().template());
         root.add("boats", c.boats().write());
         root.add("animals", c.animals().write());
+        root.add("raiders", c.raiders().write());
         return root;
     }
 }

@@ -12,6 +12,7 @@
     "ItemEntityAccessor",
     "ItemEntityMixin",
     "LivingEntityMixin",
+    "MobAccessor",
     "MobMixin",
     "MonsterMixin",
     "NaturalSpawnerMixin",

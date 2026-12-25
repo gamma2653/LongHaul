@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -85,10 +86,35 @@ public final class CampSites {
         return CampStructure.site(source.getGenerator(), level, source.randomState(), ChunkPos.containing(near), false);
     }
 
+    /** The same for raiders, who also want level ground. */
+    public static BlockPos raiderSite(ServerLevel level, BlockPos near) {
+        var source = level.getChunkSource();
+        return CampStructure.site(source.getGenerator(), level, source.randomState(), ChunkPos.containing(near), true);
+    }
+
+    /** Whether the generator may put a village this close, worked out from the seed. Safe to call in the background. */
+    public static boolean mayHaveVillage(ServerLevel level, BlockPos pos, int radius) {
+        StructureSet villages = level.getChunkSource().getGeneratorState().possibleStructureSets().stream()
+                .filter(s -> s.is(BuiltinStructureSets.VILLAGES)).findFirst().map(Holder::value).orElse(null);
+        return level.structureManager().shouldGenerateStructures() && !chunks(level, villages, pos, radius).isEmpty();
+    }
+
     /** The camp generated in this chunk, if there is one and the chunk is loaded. */
     public static CampPiece at(ServerLevel level, ChunkPos pos) {
+        return at(level, pos, CAMP);
+    }
+
+    /** Makes a raiders' camp here, if the land is as it was generated. Null if it isn't. */
+    public static RaiderPiece raidersAt(ServerLevel level, BlockPos pos) {
+        if (at(level, ChunkPos.containing(pos), RaiderStructure.KEY) instanceof RaiderPiece piece) {
+            return piece;
+        }
+        return RaiderPiece.build(level, pos, false);
+    }
+
+    private static CampPiece at(ServerLevel level, ChunkPos pos, ResourceKey<Structure> kind) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
-        Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(CAMP);
+        Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(kind);
         StructureStart start = chunk == null || structure == null ? null : chunk.getStartForStructure(structure);
         return start != null && !start.getPieces().isEmpty() && start.getPieces().getFirst() instanceof CampPiece piece ? piece : null;
     }

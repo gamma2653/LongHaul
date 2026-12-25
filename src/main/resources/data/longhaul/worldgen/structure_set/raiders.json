@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "longhaul:road",
+    "raiders": true
+  },
+  "structures": [
+    {
+      "structure": "longhaul:raider_camp",
+      "weight": 1
+    }
+  ]
+}
