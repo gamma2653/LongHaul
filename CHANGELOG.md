@@ -1,5 +1,12 @@
 # longhaul
 
+## 0.3.0
+
+### Minor Changes
+
+- 75816be: You can hear your load now: it creaks from the side it leans to, faster and louder as it gets worse, and its straps strain just before it goes. Outposts have eight more kinds of order, from blankets to an old jukebox, and never offer the same kind twice on one day.
+- 1c7457f: Raiders wait beside the road from the fifth delivery on, and they are after your load. Go round them, slip past quietly, pay their toll or fight. What they take is on their back until they reach their stash: hit whoever has it, or go and get it back later. Outposts warn you before you set off, and pay more for orders that lead past raiders.
+
 ## 0.2.0
 
 ### Minor Changes
