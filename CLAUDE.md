@@ -39,6 +39,7 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - `python tools/gen_assets.py`: redraw textures and write their models and block states. Edit the script, not the output. CI fails if they differ.
 - `python tools/gen_sounds.py`: make the sounds again (needs ffmpeg). Edit the script, not the `.ogg` files. CI doesn't compare them.
 - `./gradlew runReadmeScreenshots` (`-Pshots=bridge,camp` for some), then `python tools/readme_images.py`: retake the README's pictures (`ReadmeScreenshots`). Not part of CI. Look at them before committing.
+- `./gradlew runShowcaseWorld`: build the world *Long Haul Showcase*, a tour of the mod's features (`ShowcaseWorld`), in `build/run/showcaseWorld/saves`, with a screenshot of every stop. Not part of CI. It has fixed places in it, so run it again after changing how the world generates. Add a stop for a new feature. Don't replace the one in `run/saves` without asking: the user plays it.
 - `python tools/check_resources.py`: find missing or unused translations, missing frame, block and road files, and deliveries out of order of difficulty.
 - `npx changeset` (after `npm ci`), or write `.changeset/<name>.md` by hand: say what a pull request changes for players. The format is in `.changeset/README.md`.
 - `node tools/sync_version.mjs --check`: check that `package.json` and `mod_version` agree.

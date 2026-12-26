@@ -30,6 +30,7 @@
       "net.longhaul.test.RaiderClientGameTest",
       "net.longhaul.test.RaiderRoadClientGameTest",
       "net.longhaul.test.TwoPlayersClientGameTest",
-      "net.longhaul.test.TripClientGameTest"]
+      "net.longhaul.test.TripClientGameTest",
+      "net.longhaul.test.ShowcaseWorld"]
   }
 }
