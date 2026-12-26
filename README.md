@@ -231,6 +231,16 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 
 GitHub Actions runs all of these, the tests and the client play-throughs on every pull request, and keeps the jar and screenshots as downloads.
 
+### Show it off
+
+`./gradlew runShowcaseWorld` builds *Long Haul Showcase*, a world with a tour of eleven stops, from the first delivery to raiders. Each stop hands you a fresh kit and resets itself. Move the world from `build/run/showcaseWorld/saves` to `run/saves`, then play it with:
+
+```
+./gradlew runClient --args="--username Player0 --quickPlaySingleplayer 'Long Haul Showcase'"
+```
+
+The tour's menu is in the pause menu.
+
 ### Release
 
 Versions and the changelog come from [changesets](https://changesets.dev).

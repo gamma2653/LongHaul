@@ -96,6 +96,12 @@ loom.runs {
 		}
 		runDir 'build/run/readmeScreenshots'
 	}
+	// Not a test: builds a world with a tour of the mod's features, in its run folder's saves.
+	showcaseWorld {
+		inherit clientGameTest
+		property 'longhaul.clientTest', 'showcase'
+		runDir 'build/run/showcaseWorld'
+	}
 }
 
 test {
