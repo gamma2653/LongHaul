@@ -266,3 +266,7 @@ GitHub starts no workflows for a pull request that a workflow opened. To get che
 ## Not yet
 
 Sleds and carts, and hazards such as storms. See the design.
+
+## License
+
+Long Haul is by gamma2653, under the [MIT license](LICENSE). You can use it in modpacks and videos, and reuse its code and assets, as long as the license stays with copies of them.
