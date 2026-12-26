@@ -106,6 +106,19 @@ public class RaiderGameTest {
         }
     }
 
+    /** Whether the camp's land is there, and the chunks around it: whoever comes past stands in the next one, and so do their animals. */
+    private static boolean isReady(ServerLevel level, BlockPos at) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                BlockPos pos = at.offset(16 * x, 0, 16 * z);
+                if (!level.isPositionEntityTicking(pos) || !level.areEntitiesLoaded(ChunkPos.pack(pos))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private static void atCamp(GameTestHelper helper, int size, Consumer<Scene> test) {
         ServerLevel level = helper.getLevel();
         // Not where a run before this one had its camp.
@@ -128,7 +141,7 @@ public class RaiderGameTest {
             if (failed[0] != null) {
                 throw failed[0];
             }
-            if (!level.isPositionEntityTicking(at) || !level.areEntitiesLoaded(ChunkPos.pack(at))) {
+            if (!isReady(level, at)) {
                 LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
                 helper.fail("The land hasn't loaded");
             }
