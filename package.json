@@ -1,6 +1,6 @@
 {
   "name": "longhaul",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Only holds Long Haul's release tooling (changesets). The mod itself is built with Gradle, and this package is never published to npm.",
   "license": "MIT",
