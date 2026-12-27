@@ -4,8 +4,10 @@
   "version": "${version}",
   "name": "Long Haul",
   "description": "Carry your inventory on your back: weight, balance and the long road between outposts.",
-  "authors": [],
-  "license": "All-Rights-Reserved",
+  "authors": [
+    "gamma2653"
+  ],
+  "license": "MIT",
   "icon": "assets/longhaul/icon.png",
   "environment": "*",
   "entrypoints": {

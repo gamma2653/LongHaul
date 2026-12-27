@@ -140,6 +140,13 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 }
 
+// The license goes along with every copy.
+tasks.withType(Jar).configureEach {
+	from("LICENSE") {
+		rename { "LICENSE_longhaul" }
+	}
+}
+
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(25)

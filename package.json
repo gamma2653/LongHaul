@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "description": "Only holds Long Haul's release tooling (changesets). The mod itself is built with Gradle, and this package is never published to npm.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "changeset": "changeset",
     "version": "changeset version && node tools/sync_version.mjs",
