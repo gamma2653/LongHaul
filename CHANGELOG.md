@@ -1,5 +1,11 @@
 # longhaul
 
+## 0.3.1
+
+### Patch Changes
+
+- 9f87966: Long Haul is now under the MIT license, so you can put it in modpacks and build on it.
+
 ## 0.3.0
 
 ### Minor Changes
