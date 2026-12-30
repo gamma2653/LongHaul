@@ -1,4 +1,4 @@
-"""Draws the textures and icon, and writes the matching model and block state files, plus recipes and drops for canvas.
+"""Draws the textures, and writes the matching model and block state files, plus recipes and drops for canvas.
 
     python tools/gen_assets.py            write the files
     python tools/gen_assets.py --check    fail if any file is missing or out of date
@@ -767,13 +767,6 @@ def build():
     blocks(add_json)
     camp_gear(add_json, add_data)
     camp_kit(add_json, add_data)
-
-    scale = 8
-    background = (96, 128, 104, 255)
-    files[ASSETS / "icon.png"] = png([
-        [p if p[3] else background for p in row for _ in range(scale)]
-        for row in parse("wooden_frame") for _ in range(scale)
-    ])
     return files
 
 

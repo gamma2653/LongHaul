@@ -37,6 +37,7 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - `./gradlew genSources`: decompile Minecraft to read it. Run it alone, not together with `build`.
 - `./gradlew spotlessApply`: fix formatting. `build` fails on unformatted files.
 - `python tools/gen_assets.py`: redraw textures and write their models and block states. Edit the script, not the output. CI fails if they differ.
+- `python tools/gen_logo.py`: draw the logo, the README's banners (dusk and night, by GitHub's theme) and the mod's icon again (needs Pillow). Edit the script, not the PNGs. The look was decided with the user. CI doesn't compare them.
 - `python tools/gen_sounds.py`: make the sounds again (needs ffmpeg). Edit the script, not the `.ogg` files. CI doesn't compare them.
 - `./gradlew runReadmeScreenshots` (`-Pshots=bridge,camp` for some), then `python tools/readme_images.py`: retake the README's pictures (`ReadmeScreenshots`). Not part of CI. Look at them before committing.
 - `./gradlew runShowcaseWorld`: build the world *Long Haul Showcase*, a tour of the mod's features (`ShowcaseWorld`), in `build/run/showcaseWorld/saves`, with a screenshot of every stop. Not part of CI. It has fixed places in it, so run it again after changing how the world generates. Add a stop for a new feature. Don't replace the one in `run/saves` without asking: the user plays it.
