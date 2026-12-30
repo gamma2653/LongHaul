@@ -7,7 +7,7 @@
 
 Long Haul is a Fabric mod about carrying things across hard country. Your inventory is a load strapped to your back: you can see it, it has weight, and if you lose your balance it falls off.
 
-It's inspired by *Death Stranding*, and the way that game makes a journey out of every delivery. Long Haul is a fan's own take on the idea, not connected to Kojima Productions or Sony.
+It's inspired by *Death Stranding*, and the way that game makes a journey out of every delivery. Long Haul is a fan's own take on the idea, and is not associated with *Death Stranding* or its makers.
 
 ![Four porters with loaded packs cross a long wooden bridge over a badlands canyon at sunrise](docs/images/bridge.jpg)
 
