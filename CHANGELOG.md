@@ -1,5 +1,11 @@
 # longhaul
 
+## 0.3.2
+
+### Patch Changes
+
+- 7017c75: Long Haul has a new icon: a porter climbing by moonlight, about to lose the lot.
+
 ## 0.3.1
 
 ### Patch Changes
