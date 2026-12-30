@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+  <img src="docs/images/banner.png" alt="Long Haul, written in the smoke of a campfire on a hilltop. A porter climbs up to the camp while the load on their back goes over">
+</picture>
+
 # Long Haul (Minecraft mod, early prototype)
 
 Long Haul is a Fabric mod about carrying things across hard country. Your inventory is a load strapped to your back: you can see it, it has weight, and if you lose your balance it falls off.
@@ -224,6 +229,7 @@ The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and
 |---|---|
 | `./gradlew spotlessApply` | fixes formatting, which `build` checks |
 | `python tools/gen_assets.py` | redraws the textures and writes the models |
+| `python tools/gen_logo.py` | redraws the logo, the banners above and the mod's icon (needs Pillow) |
 | `python tools/gen_sounds.py` | makes the sounds again (needs ffmpeg) |
 | `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | retakes the pictures above in the real game (needs Pillow). Most porters in them are posed stand-ins |
 | `node tools/sync_version.mjs --check` | finds a `mod_version` that differs from the version in `package.json` |
