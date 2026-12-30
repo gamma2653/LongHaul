@@ -40,7 +40,7 @@ Milestones 1 to 7 are in place for Minecraft 26.4.1 (Fabric, official Mojang nam
 - `python tools/gen_logo.py`: draw the logo, the README's banners (dusk and night, by GitHub's theme) and the mod's icon again (needs Pillow). Edit the script, not the PNGs. The look was decided with the user. CI doesn't compare them.
 - `python tools/gen_sounds.py`: make the sounds again (needs ffmpeg). Edit the script, not the `.ogg` files. CI doesn't compare them.
 - `./gradlew runReadmeScreenshots` (`-Pshots=bridge,camp` for some), then `python tools/readme_images.py`: retake the README's pictures (`ReadmeScreenshots`). Not part of CI. Look at them before committing.
-- `./gradlew runShowcaseWorld`: build the world *Long Haul Showcase*, a tour of the mod's features (`ShowcaseWorld`), in `build/run/showcaseWorld/saves`, with a screenshot of every stop. Not part of CI. It has fixed places in it, so run it again after changing how the world generates. Add a stop for a new feature. Don't replace the one in `run/saves` without asking: the user plays it.
+- `./gradlew runShowcaseWorld`: build the world *Long Haul Showcase*, a tour of the mod's features (`ShowcaseWorld`), in `build/run/showcaseWorld/saves`, with a screenshot of every stop. Not part of CI. It has fixed places in it, so run it again after changing how the world generates. Add a stop for a new feature. To play it, move it to `run/saves` and use `./gradlew runClient --args="--username Player0 --quickPlaySingleplayer 'Long Haul Showcase'"`. Don't replace the one that's there without asking: the user plays it.
 - `python tools/check_resources.py`: find missing or unused translations, missing frame, block and road files, and deliveries out of order of difficulty.
 - `npx changeset` (after `npm ci`), or write `.changeset/<name>.md` by hand: say what a pull request changes for players. The format is in `.changeset/README.md`.
 - `node tools/sync_version.mjs --check`: check that `package.json` and `mod_version` agree.
@@ -49,7 +49,7 @@ CI (`.github/workflows/build.yml`) runs the build, tests, play-throughs and chec
 
 **Every pull request adds its own changeset**, each layer of a stack too. CI fails without one. If players won't notice the change, add an empty one.
 
-**Releases** (`.github/workflows/release.yml`): merging to `main` opens or updates the pull request *Version Long Haul*, which raises `package.json` and `mod_version` together and writes `CHANGELOG.md`. Merging that one builds, tags `v<mod_version>` and publishes the GitHub release. Never edit `mod_version` or push a version tag by hand. The version pull request starts no CI by itself: close and reopen it, or run *Build* by hand on `changeset-release/main`.
+**Releases** (`.github/workflows/release.yml`): merging to `main` opens or updates the pull request *Version Long Haul*, which raises `package.json` and `mod_version` together and writes `CHANGELOG.md`. Merging that one builds, tags `v<mod_version>` and publishes the GitHub release. If publishing fails, the next push to `main` tries again, or run the *Release* workflow by hand. The version pull request can only be opened with *Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests* on. Never edit `mod_version` or push a version tag by hand. The version pull request starts no CI by itself: close and reopen it, or run *Build* by hand on `changeset-release/main`.
 
 ## Milestones
 
@@ -69,4 +69,4 @@ CI (`.github/workflows/build.yml`) runs the build, tests, play-throughs and chec
 - Server-authoritative gameplay. The client only renders and sends input.
 - Tunable numbers live in a config or data JSON, not hard-coded.
 - Player-facing text goes in `assets/longhaul/lang/en_us.json`.
-- Keep README.md current: what works, how to build, how to install.
+- Keep README.md current: what works, how to build, how to install. It's for players. Instructions for the author or for working on the mod go here instead.
