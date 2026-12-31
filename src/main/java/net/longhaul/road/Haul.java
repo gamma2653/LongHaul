@@ -34,6 +34,11 @@ public record Haul(int run, int from, int to, String toName, BlockPos toPos, Lis
         return new Haul(newRun, from, to, toName, toPos, cargo, reason, pay, deadline, route);
     }
 
+    /** The same delivery, to somebody who has moved. */
+    public Haul withDestination(BlockPos newPos) {
+        return new Haul(run, from, to, toName, newPos, cargo, reason, pay, deadline, route);
+    }
+
     public Haul withRoute(Route newRoute) {
         return new Haul(run, from, to, toName, toPos, cargo, reason, pay, deadline, newRoute);
     }

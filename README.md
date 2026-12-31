@@ -148,7 +148,7 @@ Press M for a map of everywhere you've been. It shows the regions you've entered
 
 ## Outposts
 
-Every camp is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. The road, outposts and land are Overworld only.
+Every camp is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. If that bell is gone, use a new one nearby. The road, outposts and land are Overworld only.
 
 - **Orders.** Outposts offer three different deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed.
 - **Land and standing.** An outpost's land is the 7 by 7 chunks around it. How many blocks you may have placed there depends on your standing, which deliveries raise. Breaking your own blocks gives the room back. Road tools below don't count.
@@ -161,7 +161,7 @@ Every camp is an outpost. A village becomes one when you use its bell, if at lea
 | Trusted | 60 | 2048 |
 | One of us | 100 | no limit |
 
-- **Lockers.** Once you've delivered to an outpost or taken on a delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance.
+- **Lockers.** Once you've made a delivery to or from an outpost, or taken on a story delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance.
 - **Minding.** Keepers you've worked with look after things while you walk. Leave up to three stacks of ore or raw food, and collect them smelted or cooked later. Once the camp has grown they cook twice as fast, and grow seeds and other crops too. It goes on however far away you are, and you can take back what isn't finished.
 - **Trade.** Every keeper, stranger or not, sells three or four things from their own land for emeralds: berries in the taiga, kelp on the coast, packed ice in the snow. Each has a small stock for you that is filled up every day.
 - **Requests.** About two in three keepers off the story road, and the story's keepers once you've brought them their delivery, ask for something you have to mine, farm or hunt for: iron, wool, string. They say so when you talk to them, and the *Asks* tab under *Keeper* shows what it is and what you get. The pay is an attachment for your frame or a step of growth for their camp, plus a few emeralds and some standing. Bring it and they ask for the next thing, about six in all. Everybody has their own requests, but a grown camp is grown for everybody. A camp that can't grow any further pays with an attachment instead.

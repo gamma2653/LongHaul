@@ -73,12 +73,16 @@ public final class Deliveries {
         if (order != null && order.to() == here.id) {
             List<Parcel.Place> parcels = Parcel.findAll(player, order.run());
             int missing = Cargo.parcels(order.cargo()) - parcels.size();
-            if (missing > 0) {
-                show(player, here, Talk.ORDER_MISSING, "", missing);
-            } else {
+            if (missing <= 0) {
                 show(player, here, Talk.ORDER_DONE, "", finishOrder(player, here, order, parcels));
+                return;
             }
-            return;
+            if (!hasStory(player, here, journey)) {
+                show(player, here, Talk.ORDER_MISSING, "", missing);
+                return;
+            }
+            // The story doesn't wait for an order that may never be complete.
+            tell(player, Component.translatable("screen.longhaul.talk.order_missing", missing));
         }
         if (here.isVillage()) {
             show(player, here, Talk.VILLAGE, "", 0);
@@ -111,6 +115,16 @@ public final class Deliveries {
         } else {
             show(player, here, index <= at ? Talk.AFTER : Talk.STRANGER, here.stop, 0);
         }
+    }
+
+    /** Whether the player has a story delivery to hand in here, to take on here, or to have made up again. */
+    private static boolean hasStory(ServerPlayer player, Outpost here, Journey journey) {
+        if (!here.isStation()) {
+            return false;
+        }
+        int at = journey.done().size();
+        return journey.story().filter(h -> h.to() == here.id).isPresent()
+                || Outposts.get(player.level().getServer()).stations().indexOf(here) == at && at + 1 < Settings.server().road().size();
     }
 
     /** Whether the player is close enough to an outpost to do business there. */
@@ -178,7 +192,7 @@ public final class Deliveries {
                     case TALK -> talk(player, here);
                     case ACCEPT -> accept(player, here);
                     case REPLACE -> replace(player, here);
-                    case TAKE_ORDER -> takeOrder(player, here, request.argument());
+                    case TAKE_ORDER -> takeShown(player, here, request.argument());
                     case OPEN_LOCKER -> openLocker(player, here);
                     case SEND_LOCKER -> sendLocker(player, here, request.argument());
                     default -> {
@@ -379,6 +393,22 @@ public final class Deliveries {
             out.add(new OutpostView.Offer(cargo, template.reason(), to.id, to.name, distance, pay, minutes, raiders));
         }
         return out;
+    }
+
+    /** Takes the order a player saw, by its {@link OutpostView.Offer#key}. If it's gone by now, shows them what there is instead. */
+    private static void takeShown(ServerPlayer player, Outpost here, int key) {
+        if (Journey.of(player).order().isPresent()) {
+            return;
+        }
+        List<OutpostView.Offer> offers = offers(player, here);
+        for (int i = 0; i < offers.size(); i++) {
+            if (offers.get(i).key() == key) {
+                takeOrder(player, here, i);
+                return;
+            }
+        }
+        tell(player, Component.translatable("message.longhaul.orders_changed"));
+        talk(player, here);
     }
 
     public static boolean takeOrder(ServerPlayer player, Outpost here, int index) {

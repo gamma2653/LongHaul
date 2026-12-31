@@ -1,14 +1,20 @@
 package net.longhaul.works;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.longhaul.LongHaul;
 import net.longhaul.road.Deliveries;
 import net.longhaul.road.Journey;
 import net.longhaul.road.Outposts;
@@ -23,8 +29,17 @@ public final class Thanks {
     private static final int XP = 5;
     private static final int STANDING = 2;
 
-    /** By player: "builder/chunk" already thanked today, and already pointed out this session. */
-    private static final Map<UUID, Map<String, Long>> THANKED = new HashMap<>();
+    /** What a player has given thanks for on a day, as "builder/chunk". */
+    private record Given(long day, List<String> keys) {
+        static final Codec<Given> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("day").forGetter(Given::day),
+                Codec.STRING.listOf().optionalFieldOf("keys", List.of()).forGetter(Given::keys)
+        ).apply(i, Given::new));
+    }
+
+    /** Saved with the player, or a restart would let them give the same thanks again. */
+    private static final AttachmentType<Given> GIVEN = AttachmentRegistry.create(LongHaul.id("thanks_given"), b -> b.persistent(Given.CODEC).copyOnDeath());
+    /** By player: "builder/chunk" already pointed out this session. */
     private static final Map<UUID, Set<String>> NOTICED = new HashMap<>();
 
     private Thanks() {
@@ -38,10 +53,7 @@ public final class Thanks {
         });
         ServerPlayerEvents.JOIN.register(Thanks::hear);
         ServerPlayerEvents.LEAVE.register(player -> NOTICED.remove(player.getUUID()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            THANKED.clear();
-            NOTICED.clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> NOTICED.clear());
     }
 
     /** Who made what this player is standing on, climbing or riding. Null for nobody, or the player themselves. */
@@ -78,10 +90,13 @@ public final class Thanks {
             return false;
         }
         long day = player.level().getGameTime() / 24000;
-        Long last = THANKED.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(player, builder), day);
-        if (last != null && last == day) {
+        String key = key(player, builder);
+        Given given = player.getAttached(GIVEN);
+        List<String> today = given != null && given.day == day ? given.keys : List.of();
+        if (today.contains(key)) {
             return false;
         }
+        player.setAttached(GIVEN, new Given(day, Stream.concat(today.stream(), Stream.of(key)).toList()));
         MinecraftServer server = player.level().getServer();
         Outposts.Outpost land = Outposts.get(server).at(player.blockPosition());
         builder.thanks++;

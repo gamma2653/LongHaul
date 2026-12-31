@@ -2,10 +2,12 @@ package net.longhaul.test;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.longhaul.balance.Stumble;
 import net.longhaul.data.Settings;
 import net.longhaul.item.ModItems;
+import net.longhaul.net.OutpostActionPayload;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.pack.PackSystem;
 import net.longhaul.road.Cargo;
@@ -13,6 +15,7 @@ import net.longhaul.road.Deliveries;
 import net.longhaul.road.Haul;
 import net.longhaul.road.Journey;
 import net.longhaul.road.OutpostSystem;
+import net.longhaul.road.OutpostView;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Parcel;
@@ -28,6 +31,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -63,19 +67,23 @@ public class RoadGameTest {
         return stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(on), face, on, false)));
     }
 
+    /** The stations of the whole road. The test world is kept between runs, and so are they. */
+    private static List<Outpost> stations(GameTestHelper helper, BlockPos here) {
+        List<Stop> road = Settings.server().road();
+        Outposts outposts = outposts(helper);
+        for (Stop stop : road.subList(Math.min(outposts.stations().size(), road.size()), road.size())) {
+            outposts.add(stop.id(), stop.key("name"), here, Route.NONE);
+        }
+        return outposts.stations();
+    }
+
     /** Plays the whole story, wearing only what the road hands out. */
     @GameTest
     public void theRoadCanBeFinishedWithWhatItGivesYou(GameTestHelper helper) {
         List<Stop> road = Settings.server().road();
         helper.assertValueEqual(road.size(), 13, "stops");
-        Outposts outposts = outposts(helper);
         ServerPlayer player = player(helper);
-        BlockPos here = player.blockPosition();
-        // The test world is kept between runs, and so are the stations.
-        for (Stop stop : road.subList(Math.min(outposts.stations().size(), road.size()), road.size())) {
-            outposts.add(stop.id(), stop.key("name"), here, Route.NONE);
-        }
-        List<Outpost> stations = outposts.stations();
+        List<Outpost> stations = stations(helper, player.blockPosition());
         List<ItemStack> frames = new ArrayList<>();
 
         for (int i = 1; i < road.size(); i++) {
@@ -177,6 +185,69 @@ public class RoadGameTest {
 
         Deliveries.dropOrder(player);
         helper.assertTrue(Parcel.find(player, haul.run()).isEmpty(), "leftover cargo is cleared");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anIncompleteOrderDoesNotHoldUpTheStory(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        List<Outpost> stations = stations(helper, player.blockPosition());
+        helper.assertTrue(Deliveries.accept(player, stations.get(0)), "took on the first delivery");
+        Haul order = order(player, village(helper, 1, 1), stations.get(1), -1);
+        player.getInventory().setItem(Parcel.find(player, order.run()).getFirst(), ItemStack.EMPTY);
+
+        player.setPos(Vec3.atBottomCenterOf(stations.get(1).pos()));
+        Deliveries.talk(player, stations.get(1));
+        helper.assertValueEqual(Journey.of(player).done().size(), 1, "story deliveries");
+        helper.assertTrue(Journey.of(player).order().isPresent(), "the order is still on its way");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void ordersAreTakenAsTheyWereShown(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.REINFORCED_FRAME));
+        Outpost here = village(helper, 1, 1);
+        village(helper, 6, 6);
+        OutpostView.Offer shown = Deliveries.offers(player, here).get(1);
+        OutpostView.Offer yesterday = new OutpostView.Offer(shown.cargo(), shown.reason(), shown.to(), shown.toName(), shown.distance(),
+                shown.pay() + 1, shown.minutes(), shown.raiders());
+
+        Deliveries.act(player, new OutpostActionPayload(here.id, OutpostActionPayload.Action.TAKE_ORDER, yesterday.key()));
+        helper.assertTrue(Journey.of(player).order().isEmpty(), "nothing is taken in place of an order that is gone");
+        helper.assertTrue(PackLoad.of(player).isEmpty(), "and nothing loaded");
+
+        Deliveries.act(player, new OutpostActionPayload(here.id, OutpostActionPayload.Action.TAKE_ORDER, shown.key()));
+        Haul order = Journey.of(player).order().orElseThrow();
+        helper.assertValueEqual(order.reason(), shown.reason(), "the order that was shown");
+        helper.assertValueEqual(order.pay(), shown.pay(), "its pay");
+        helper.succeed();
+    }
+
+    private static void ring(ServerLevel level, ServerPlayer player, BlockPos bell) {
+        UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(bell), Direction.UP, bell, false));
+    }
+
+    @GameTest
+    public void aVillageGoesWithItsBell(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Outposts outposts = outposts(helper);
+        // Far from everybody else's outposts, also those of earlier runs.
+        BlockPos old = new BlockPos(5000 + 80 * outposts.all().size(), 150, 9000);
+        BlockPos other = old.east(12);
+        for (BlockPos bell : List.of(old, other)) {
+            level.setBlockAndUpdate(bell.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
+        }
+        Outpost village = outposts.add("", "village.longhaul.0", old, Route.NONE);
+        ServerPlayer player = player(helper);
+        player.setPos(Vec3.atBottomCenterOf(other.south()));
+
+        ring(level, player, other);
+        helper.assertValueEqual(village.pos(), old, "place of a village that has its bell");
+        level.setBlockAndUpdate(old, Blocks.AIR.defaultBlockState());
+        ring(level, player, other);
+        helper.assertValueEqual(village.pos(), other, "place of a village with a new bell");
         helper.succeed();
     }
 
