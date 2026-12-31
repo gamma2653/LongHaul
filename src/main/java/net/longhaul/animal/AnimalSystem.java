@@ -237,9 +237,9 @@ public final class AnimalSystem {
         return stats(animal) == null ? 0 : Burden.of(animal, stats(animal)).cargo();
     }
 
-    /** Spray and the like. Returns whether anything was worn. */
+    /** Spray and the like. Returns whether anything was worn. Never for one that isn't a pack animal. */
     public static boolean wet(AbstractHorse animal, int amount) {
-        return !Tack.stats(animal).covers() && Exposure.wet(Burden.chests(animal), amount);
+        return stats(animal) != null && !Tack.stats(animal).covers() && Exposure.wet(Burden.chests(animal), amount);
     }
 
     /** Keepers feed what is hitched at their camp. */

@@ -288,6 +288,10 @@ public class AnimalGameTest {
             settle(donkey);
             helper.assertTrue(donkey.getAttributeValue(Attributes.MOVEMENT_SPEED) == empty, "as fast as before");
             helper.assertFalse(donkey.hasAttached(AnimalSystem.LOAD), "no load to see");
+            ItemStack parcel = new ItemStack(ModItems.PARCEL);
+            parcel.set(ModItems.PARCEL_DATA, new Parcel(player.getUUID(), 1, 10, true, 100));
+            put(donkey, 0, parcel);
+            helper.assertFalse(AnimalSystem.wet(donkey, 5), "spray leaves it alone");
         } finally {
             Settings.setServer(old);
         }
