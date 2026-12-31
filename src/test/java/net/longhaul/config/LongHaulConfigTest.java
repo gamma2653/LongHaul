@@ -61,6 +61,24 @@ class LongHaulConfigTest {
     }
 
     @Test
+    void oneBadSettingLeavesTheOthersAlone() throws IOException {
+        String json = "{\"block_main_inventory\": false, \"stumble\": {\"min_slots\": 99, \"grace_ticks\": 5}, \"road\": \"maybe\", \"balance\": {\"lean\": 0.5}}";
+        Path file = Files.writeString(dir.resolve("typo.json"), json);
+        LongHaulConfig config = LongHaulConfig.load(file);
+        assertFalse(config.blockMainInventory());
+        assertEquals(0.5F, config.balance().lean());
+        assertEquals(LongHaulConfig.Stumble.DEFAULT, config.stumble(), "a section with a mistake gets its defaults");
+        assertEquals(LongHaulConfig.DEFAULT.road(), config.road());
+        assertEquals(json, Files.readString(file), "the file is left for its author to mend");
+    }
+
+    @Test
+    void ranksRiseWhateverOrderTheyAreWrittenIn() throws IOException {
+        Path file = Files.writeString(dir.resolve("ranks.json"), "{\"ranks\": [{\"deliveries\": 12, \"rating\": 0.6}, {\"deliveries\": 3, \"rating\": 0.15}]}");
+        assertEquals(List.of(new LongHaulConfig.Rank(3, 0.15F, 0), new LongHaulConfig.Rank(12, 0.6F, 0)), LongHaulConfig.load(file).ranks());
+    }
+
+    @Test
     void tiersFollowTheDesignTable() {
         LongHaulConfig c = LongHaulConfig.DEFAULT;
         assertEquals(LongHaulConfig.LoadTier.NONE, c.tierFor(0.5F));

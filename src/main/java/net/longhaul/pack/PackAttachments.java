@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.longhaul.LongHaul;
+import net.longhaul.item.ModItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +45,8 @@ public final class PackAttachments {
         ItemStack visible = stack.copyWithCount(visibleCopies(stack.getCount()));
         visible.remove(DataComponents.CONTAINER);
         visible.remove(DataComponents.BUNDLE_CONTENTS);
+        visible.remove(ModItems.FITTED);
+        visible.remove(ModItems.FURNACE);
         visible.remove(DataComponents.WRITTEN_BOOK_CONTENT);
         visible.remove(DataComponents.WRITABLE_BOOK_CONTENT);
         return visible;

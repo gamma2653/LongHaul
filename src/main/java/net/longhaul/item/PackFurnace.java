@@ -3,6 +3,7 @@ package net.longhaul.item;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.longhaul.road.Deliveries;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -183,7 +184,7 @@ public final class PackFurnace implements Container, ContainerData {
             if (fuel.isEmpty()) {
                 items.set(FUEL, left.create());
             } else {
-                player.getInventory().add(left.create());
+                Deliveries.give(player, left.create());
             }
         }
         return true;

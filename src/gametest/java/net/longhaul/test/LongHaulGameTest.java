@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.longhaul.balance.Stumble;
 import net.longhaul.balance.Terrain;
+import net.longhaul.config.LongHaulConfig;
+import net.longhaul.data.FrameStats;
 import net.longhaul.data.Settings;
 import net.longhaul.item.FramePower;
 import net.longhaul.item.ModItems;
@@ -235,6 +237,31 @@ public class LongHaulGameTest {
         helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 2, "dust while idle");
         helper.assertTrue(FramePower.steadying(player, PackLoad.of(player), true) > 0, "powered");
         helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 1, "dust after use");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void onlyAFrameBurnsDust(GameTestHelper helper) {
+        Settings old = Settings.server();
+        LongHaulConfig c = old.config();
+        FrameStats steady = new FrameStats(2, 48, 0.1F, 0.5F);
+        // Put back in the same tick, so no other test notices.
+        Settings.setServer(new Settings(new LongHaulConfig(c.blockMainInventory(), steady, c.loadTiers(), c.balance(), c.stumble(),
+                c.secondsPerRedstone(), c.road(), c.ranks(), c.territory(), c.camps(), c.mapRadius(), c.exposure(), c.campKit(),
+                c.keepers(), c.boats(), c.animals(), c.raiders()),
+                old.weights(), old.frames(), old.road(), old.orders(), old.lands(), old.attachments(), old.animals(), old.tack()));
+        try {
+            for (Item worn : new Item[] {null, Items.IRON_CHESTPLATE}) {
+                ServerPlayer player = player(helper, worn);
+                pack(player, 0, Items.STONE, 1);
+                player.getInventory().setItem(0, new ItemStack(Items.REDSTONE, 2));
+                helper.assertValueEqual(FramePower.steadying(player, PackLoad.of(player), true), 0F, "no frame, no power");
+                helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 2, "dust without a frame");
+                helper.assertFalse(player.getItemBySlot(EquipmentSlot.CHEST).has(ModItems.CHARGE), "nothing else is charged");
+            }
+        } finally {
+            Settings.setServer(old);
+        }
         helper.succeed();
     }
 

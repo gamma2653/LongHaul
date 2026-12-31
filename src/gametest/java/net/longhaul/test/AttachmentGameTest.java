@@ -16,12 +16,14 @@ import net.longhaul.menu.PackFurnaceMenu;
 import net.longhaul.menu.PackMenu;
 import net.longhaul.pack.CargoCover;
 import net.longhaul.pack.Exposure;
+import net.longhaul.pack.PackAttachments;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.pack.PackSlots;
 import net.longhaul.pack.Rain;
 import net.longhaul.road.Parcel;
 import net.longhaul.road.Stop;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -31,11 +33,13 @@ import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.GameType;
@@ -394,6 +398,37 @@ public class AttachmentGameTest {
         full.quickMoveStack(player, 2);
         helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 3, "all of it");
         helper.assertTrue(PackFurnace.of(player).getItem(2).isEmpty(), "and none left behind");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void spentFuelLeavesItsContainer(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.SACK, ModItems.PACK_FURNACE);
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        // Lava buckets don't stack by themselves, but a data pack or another mod can make them.
+        ItemStack lava = new ItemStack(Items.LAVA_BUCKET);
+        lava.set(DataComponents.MAX_STACK_SIZE, 2);
+        lava.setCount(2);
+        PackFurnace furnace = PackFurnace.of(player);
+        furnace.setItem(0, new ItemStack(Items.RAW_IRON));
+        furnace.setItem(1, lava);
+        walk(player, 30);
+        helper.assertValueEqual(PackFurnace.of(player).getItem(1).getCount(), 1, "one bucket of lava burning");
+        helper.assertItemEntityPresent(Items.BUCKET);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void othersDontSeeWhatIsInside(GameTestHelper helper) {
+        ItemStack furnace = new ItemStack(ModItems.PACK_FURNACE);
+        furnace.set(ModItems.FURNACE, new PackFurnace.State(ItemContainerContents.fromItems(List.of(new ItemStack(Items.RAW_IRON, 3))), 0, 0, 0, 1, 0));
+        helper.assertFalse(PackAttachments.toVisible(furnace).has(ModItems.FURNACE), "what is in a furnace");
+        helper.assertTrue(furnace.has(ModItems.FURNACE), "the real one keeps it");
+        ItemStack spare = frame(ModItems.SACK, ModItems.PACK_LANTERN);
+        helper.assertFalse(PackAttachments.toVisible(spare).has(ModItems.FITTED), "what is on a spare frame");
+        helper.assertValueEqual(Attachments.fitted(spare).size(), 1, "the real one keeps that too");
         helper.succeed();
     }
 
