@@ -30,7 +30,7 @@ Minecraft lets you carry a chest's worth of stone up a cliff without noticing. L
 | 80–100% | walk -25%, no sprint, jump -30%, fall damage +25% |
 | over 100% | walk -50%, can't climb ladders or vines, can't jump |
 
-In a boat the same ratio, over everyone aboard and a chest boat's hold, sets the boat's speed: full up to 50%, about walking pace at 100%, and less beyond that. Over 100% the boat takes on water, faster the worse it is, and sinks. A loaded boat has no advantage on ice. Without a load a boat is vanilla.
+In a boat the same ratio, added up over everyone aboard and a chest boat's hold, sets the boat's speed. Each pack counts against its own carrier's frame, the hold and a llama's load against the rower's. The speed is full up to 50%, about walking pace at 100%, and less beyond that. Over 100% the boat takes on water, faster the worse it is, and sinks. A loaded boat has no advantage on ice. Without a load a boat is vanilla.
 
 ### Balance
 

@@ -73,7 +73,12 @@ public final class AnimalSystem {
         float noiseTarget;
         int grace;
         int soaked;
-        boolean hungry;
+        /** Whether somebody has heard that it's hungry. */
+        boolean toldHungry;
+        /** The animal's own age when it was last seen to. */
+        int lastTick = -1;
+        /** Whether it may still show or feel a load. */
+        boolean working;
     }
 
     private static final Identifier MODIFIER = LongHaul.id("load");
@@ -141,11 +146,21 @@ public final class AnimalSystem {
     }
 
     public static void tick(AbstractHorse animal) {
-        AnimalStats stats = stats(animal);
-        if (stats == null || !animal.isAlive()) {
+        if (!animal.isAlive()) {
             return;
         }
+        AnimalStats stats = stats(animal);
         Carrier c = carrier(animal);
+        if (stats == null) {
+            release(animal, c);
+            return;
+        }
+        // Where the land stands still, so does the animal: it doesn't age, and nothing happens to its load.
+        if (animal.tickCount == c.lastTick) {
+            return;
+        }
+        c.lastTick = animal.tickCount;
+        c.working = true;
         ServerPlayer handler = handler(animal);
         boolean due = (animal.tickCount + animal.getId()) % PUBLISH_INTERVAL == 0;
         // Most animals in the world carry nothing and belong to nobody.
@@ -168,6 +183,20 @@ public final class AnimalSystem {
         balance(animal, c, burden, handler);
     }
 
+    /** Its kind no longer carries anything, after a reload: it goes back to how it is in vanilla. */
+    private static void release(AbstractHorse animal, Carrier c) {
+        if (!c.working) {
+            return;
+        }
+        c.working = false;
+        c.state.reset();
+        c.lastPos = null;
+        apply(animal, Attributes.MOVEMENT_SPEED, 0);
+        apply(animal, Attributes.JUMP_STRENGTH, 0);
+        animal.removeAttached(LOAD);
+        animal.removeAttached(PackAttachments.BALANCE);
+    }
+
     // Food and rain
 
     /** Once every few ticks for an animal with a load. */
@@ -179,11 +208,12 @@ public final class AnimalSystem {
         if (isHungry(animal) && isSeenTo(level, animal)) {
             feed(animal, true);
         }
-        boolean hungry = isHungry(animal);
-        if (hungry && !c.hungry && handler != null) {
+        if (!isHungry(animal)) {
+            c.toldHungry = false;
+        } else if (!c.toldHungry && handler != null) {
             tell(handler, Component.translatable("message.longhaul.animal_hungry", animal.getDisplayName()));
+            c.toldHungry = true;
         }
-        c.hungry = hungry;
 
         ExposureConfig exposure = Settings.server().config().exposure();
         if (level.isRaining() && !burden.tack().covers() && exposure.rainWear() > 0
@@ -207,11 +237,9 @@ public final class AnimalSystem {
         return stats(animal) == null ? 0 : Burden.of(animal, stats(animal)).cargo();
     }
 
-    /** Spray and the like. */
-    public static void wet(AbstractHorse animal, int amount) {
-        if (!Tack.stats(animal).covers()) {
-            Exposure.wet(Burden.chests(animal), amount);
-        }
+    /** Spray and the like. Returns whether anything was worn. */
+    public static boolean wet(AbstractHorse animal, int amount) {
+        return !Tack.stats(animal).covers() && Exposure.wet(Burden.chests(animal), amount);
     }
 
     /** Keepers feed what is hitched at their camp. */

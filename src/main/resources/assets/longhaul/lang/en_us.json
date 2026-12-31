@@ -480,6 +480,7 @@
   "message.longhaul.boat_sinking": "The boat is going down! Get to land or throw something off",
   "message.longhaul.boat_sunk": "The boat went under with all that weight",
   "message.longhaul.spray": "Spray is getting into your fragile cargo. Stay near the shore, or fit a rain cover",
+  "message.longhaul.animal_spray": "Spray is getting into what %s carries. Stay near the shore, or put a pack sheet on it",
   "screen.longhaul.difficulty_water": "Difficulty %s, with %s m best done by boat",
   "tooltip.longhaul.frame_attachments": "Attachments: %s of %s",
   "tooltip.longhaul.frame_fitted": "- %s",

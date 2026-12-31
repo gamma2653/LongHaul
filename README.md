@@ -65,7 +65,7 @@ Frames have slots for attachments, next to the frame in the pack screen. They ha
 
 ## Boats
 
-Water is a good road if you don't ask too much of it. Everything on board counts: the packs of everyone sitting in the boat, and whatever is in a chest boat's chest, all measured against the rower's frame. A boat with nothing on board, or rowed in creative, is the boat you know.
+Water is a good road if you don't ask too much of it. Everything on board counts: the packs of everyone sitting in the boat, each measured against the frame its carrier wears, and whatever is in a chest boat's chest or on a llama, measured against the rower's frame. A boat with nothing on board, or rowed in creative, is the boat you know.
 
 | Load, compared with the frame's rating | The boat |
 |---|---|
@@ -90,7 +90,7 @@ A tame donkey, mule or llama with a chest carries far more than you can. Its loa
 | Mule | 620 | better |
 
 - **Pack both sides.** In its chests, the first row hangs on the left, the second lies on its back and the third hangs on the right. The screen shows what each weighs. If one side is much heavier, the load works its way over and some of it slides off, sooner on a slope. Nobody can lean for an animal.
-- **Feed it.** One feed is good for 20 minutes of work. A hungry animal carries a quarter less. Keepers feed whatever is tied to a fence in their camp, and each camp has a hitching post. Some sell leads.
+- **Feed it.** One feed lasts 20 minutes, whether the animal works or rests. A hungry animal carries a quarter less. Keepers feed whatever is tied to a fence in their camp, and each camp has a hitching post. Some sell leads.
 - **It delivers.** Parcels that don't fit on your back go on your animals, lighter side first, and count as brought when the animal is with you at the outpost.
 - **Riding** doesn't take the load off: a horse, camel or donkey carries you and your pack, and you still have to balance it. A rider with an empty pack weighs nothing.
 - **In a boat,** a llama's load counts like everything else on board.

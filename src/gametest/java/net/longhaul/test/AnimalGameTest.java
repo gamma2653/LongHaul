@@ -1,6 +1,8 @@
 package net.longhaul.test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.longhaul.animal.AnimalLoad;
@@ -23,6 +25,7 @@ import net.longhaul.road.Parcel;
 import net.longhaul.road.Route;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -53,10 +56,14 @@ public class AnimalGameTest {
     private static final int ROW = 5;
 
     private static ServerPlayer player(GameTestHelper helper) {
+        return player(helper, new ArrayList<>());
+    }
+
+    private static ServerPlayer player(GameTestHelper helper, List<Component> told) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 1, 7)) {
             helper.setBlock(pos, Blocks.STONE);
         }
-        ServerPlayer player = BoatGameTest.player(helper, GameType.SURVIVAL);
+        ServerPlayer player = BoatGameTest.player(helper, GameType.SURVIVAL, told);
         player.setPos(helper.absoluteVec(new Vec3(4, 2, 4)));
         return player;
     }
@@ -222,6 +229,89 @@ public class AnimalGameTest {
         helper.assertValueEqual(donkey.getAttached(AnimalSystem.LOAD).rating(), 480, "rating when fed");
         donkey.fedFood(player, hay);
         helper.assertValueEqual(hay.getCount(), 4, "it doesn't eat more than it wants");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void whoeverTakesAHungryAnimalAlongIsTold(GameTestHelper helper) {
+        List<Component> told = new ArrayList<>();
+        ServerPlayer player = player(helper, told);
+        AbstractHorse donkey = animal(helper, EntityTypes.DONKEY, player);
+        put(donkey, 0, new ItemStack(Items.STONE));
+        settle(donkey);
+        AnimalSystem.setFedUntil(donkey, helper.getLevel().getGameTime());
+        settle(donkey);
+        helper.assertValueEqual(BoatGameTest.count(told, "message.longhaul.animal_hungry"), 0, "messages while it stands alone");
+        donkey.setLeashedTo(player, true);
+        settle(donkey);
+        settle(donkey);
+        helper.assertValueEqual(BoatGameTest.count(told, "message.longhaul.animal_hungry"), 1, "messages once it is led");
+        helper.succeed();
+    }
+
+    /** Where entities don't tick, an animal's age stands still, but the server still goes over it every tick. */
+    @GameTest
+    public void nothingHappensToAnAnimalThatStandsStillInTime(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        AbstractHorse donkey = animal(helper, EntityTypes.DONKEY, player);
+        settle(donkey);
+        // An age at which its load is looked at.
+        while ((donkey.tickCount + donkey.getId()) % 5 != 0) {
+            donkey.tickCount++;
+        }
+        AnimalSystem.tick(donkey);
+        put(donkey, 0, new ItemStack(Items.STONE));
+        for (int i = 0; i < 5; i++) {
+            AnimalSystem.tick(donkey);
+        }
+        helper.assertValueEqual(donkey.getAttached(AnimalSystem.LOAD).weight(), 0, "weight while time stands still");
+        settle(donkey);
+        helper.assertValueEqual(donkey.getAttached(AnimalSystem.LOAD).weight(), 1, "weight when it goes on");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anAnimalTakenOutOfTheDataIsVanillaAgain(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        AbstractHorse donkey = animal(helper, EntityTypes.DONKEY, player);
+        settle(donkey);
+        double empty = donkey.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        for (int slot = 0; slot < 15; slot++) {
+            put(donkey, slot, new ItemStack(Items.STONE, 64));
+        }
+        settle(donkey);
+        helper.assertTrue(donkey.getAttributeValue(Attributes.MOVEMENT_SPEED) < empty, "slowed");
+        // Tests share a server, so this must not span ticks.
+        Settings old = Settings.server();
+        Settings.setServer(new Settings(old.config(), old.weights(), old.frames(), old.road(), old.orders(), old.lands(), old.attachments(), Map.of(), old.tack()));
+        try {
+            settle(donkey);
+            helper.assertTrue(donkey.getAttributeValue(Attributes.MOVEMENT_SPEED) == empty, "as fast as before");
+            helper.assertFalse(donkey.hasAttached(AnimalSystem.LOAD), "no load to see");
+        } finally {
+            Settings.setServer(old);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theRowerHearsOfSprayInALlamasLoad(GameTestHelper helper) {
+        BoatGameTest.floor(helper, Blocks.WATER);
+        List<Component> told = new ArrayList<>();
+        AbstractBoat boat = BoatGameTest.boat(helper, EntityTypes.OAK_BOAT, 2.5);
+        ServerPlayer player = BoatGameTest.rower(helper, boat, GameType.SURVIVAL, 0, told);
+        AbstractHorse llama = animal(helper, EntityTypes.LLAMA, player);
+        ItemStack parcel = new ItemStack(ModItems.PARCEL);
+        parcel.set(ModItems.PARCEL_DATA, new Parcel(player.getUUID(), 1, 10, true, 100));
+        put(llama, 0, parcel);
+        helper.assertTrue(llama.startRiding(boat, true, false), "aboard");
+        BoatGameTest.with(BoatGameTest.rough(), () -> {
+            for (int i = 0; i < 100; i++) {
+                BoatSystem.tick(player);
+            }
+        });
+        helper.assertTrue(Parcel.of(llama.getSlot(FIRST).get()).condition() < 100, "worn");
+        helper.assertValueEqual(BoatGameTest.count(told, "message.longhaul.animal_spray"), 1, "warnings");
         helper.succeed();
     }
 

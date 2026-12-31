@@ -48,9 +48,9 @@ public final class Flotsam {
         mark(item, Settings.server().config().boats().flotsamMinutes());
     }
 
-    /** Whether what falls off this carrier to one side lands in water: from a boat, while wading, or off a bank. */
+    /** Whether what falls off this carrier to one side lands in water: from a boat that floats, while wading, or off a bank. */
     public static boolean overWater(Entity carrier, float side) {
-        if (carrier.getVehicle() instanceof AbstractBoat || carrier.isInWater()) {
+        if (carrier.isInWater() || carrier.getVehicle() instanceof AbstractBoat boat && BoatSystem.isAfloat(boat)) {
             return true;
         }
         float yaw = carrier.getYRot() * Mth.DEG_TO_RAD;

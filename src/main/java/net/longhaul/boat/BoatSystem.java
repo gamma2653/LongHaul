@@ -2,6 +2,7 @@ package net.longhaul.boat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -66,7 +67,8 @@ public final class BoatSystem {
         float roughness;
         int untilLook;
         int spray;
-        long sprayWarned = -SPRAY_WARNING;
+        /** When each player on board last heard about the spray. */
+        final Map<UUID, Long> sprayWarned = new HashMap<>();
         /** 0 dry, 1 warned that it's filling, 2 warned that it's going down. */
         int warned;
 
@@ -90,7 +92,7 @@ public final class BoatSystem {
     }
 
     private static final int SECOND = 20;
-    private static final int SPRAY_WARNING = 60 * SECOND;
+    private static final long SPRAY_WARNING = 60 * SECOND;
     /** Blocks a second that flowing water can add to a boat. */
     private static final float CURRENT = 3;
     private static final float SLACK = 0.5F;
@@ -154,11 +156,11 @@ public final class BoatSystem {
         boolean afloat = isAfloat(boat);
         float ratio = load(player, boat);
         float water = fill(boat, afloat ? ratio : 0, config.hull());
-        look(voyage, boat, afloat, config.sea());
+        look(voyage, boat, afloat && ratio > 0, config.sea());
         publish(player, ratio == 0 ? null
                 : BoatState.of(BoatLoad.speed(ratio, config.hull()), water, voyage.roughness, config.hull().iceFriction()));
 
-        if (warnOfWater(voyage, boat, water, ratio)) {
+        if (warnOfWater(voyage, boat, afloat, water, ratio)) {
             boat.ejectPassengers();
             leave(player);
             return;
@@ -217,7 +219,7 @@ public final class BoatSystem {
         return boat.getPassengers().stream().filter(AbstractHorse.class::isInstance).map(AbstractHorse.class::cast).toList();
     }
 
-    private static boolean isAfloat(AbstractBoat boat) {
+    static boolean isAfloat(AbstractBoat boat) {
         return boat.level().getFluidState(boat.blockPosition()).is(FluidTags.WATER);
     }
 
@@ -235,9 +237,11 @@ public final class BoatSystem {
     }
 
     /** Says how the boat is doing. True when it has gone down. */
-    private static boolean warnOfWater(Voyage voyage, AbstractBoat boat, float water, float ratio) {
+    private static boolean warnOfWater(Voyage voyage, AbstractBoat boat, boolean afloat, float water, float ratio) {
         int before = voyage.warned;
-        voyage.warned = BoatLoad.warning(before, water, ratio);
+        int warning = BoatLoad.warning(before, water, ratio);
+        // On land it only drains, however much is in it.
+        voyage.warned = afloat ? warning : Math.min(before, warning);
         if (voyage.warned > 0 && water >= 1) {
             tell(boat, "message.longhaul.boat_sunk");
             boat.level().playSound(null, boat, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.NEUTRAL, 0.8F, 0.7F);
@@ -252,23 +256,27 @@ public final class BoatSystem {
 
     private static void tell(AbstractBoat boat, String key) {
         for (ServerPlayer player : players(boat)) {
-            tell(player, key);
+            tell(player, Component.translatable(key));
         }
     }
 
-    private static void tell(ServerPlayer player, String key) {
+    private static void tell(ServerPlayer player, Component message) {
         if (player.connection != null) {
-            player.sendOverlayMessage(Component.translatable(key));
+            player.sendOverlayMessage(message);
         }
     }
 
-    /** Looks at the water around the boat, about once a second. */
-    private static void look(Voyage voyage, AbstractBoat boat, boolean afloat, BoatsConfig.Sea sea) {
+    /**
+     * Looks at the water around the boat, about once a second.
+     *
+     * @param rocks whether waves do anything to it: only to a boat that floats and has a load
+     */
+    private static void look(Voyage voyage, AbstractBoat boat, boolean rocks, BoatsConfig.Sea sea) {
         if (voyage.untilLook-- > 0) {
             return;
         }
         voyage.untilLook = SECOND - 1;
-        if (!afloat || players(boat).stream().noneMatch(BoatSystem::isLoaded) && animals(boat).stream().allMatch(a -> AnimalSystem.cargo(a) == 0)) {
+        if (!rocks) {
             voyage.roughness = 0;
             return;
         }
@@ -307,11 +315,18 @@ public final class BoatSystem {
         level.sendParticles(ParticleTypes.SPLASH, boat.getX(), boat.getY() + 0.6, boat.getZ(), 40, 0.8, 0.3, 0.8, 0.1);
         level.playSound(null, boat, SoundEvents.PLAYER_SPLASH, SoundSource.NEUTRAL, 0.4F, 1.1F);
         long now = level.getGameTime();
-        animals(boat).forEach(animal -> AnimalSystem.wet(animal, sea.sprayWear()));
+        AbstractHorse soaked = null;
+        for (AbstractHorse animal : animals(boat)) {
+            if (AnimalSystem.wet(animal, sea.sprayWear())) {
+                soaked = animal;
+            }
+        }
         for (ServerPlayer player : players(boat)) {
-            if (!PackSlots.isExempt(player) && Exposure.wet(player, sea.sprayWear()) && now - voyage.sprayWarned >= SPRAY_WARNING) {
-                voyage.sprayWarned = now;
-                tell(player, "message.longhaul.spray");
+            boolean own = !PackSlots.isExempt(player) && Exposure.wet(player, sea.sprayWear());
+            if ((own || soaked != null) && now - voyage.sprayWarned.getOrDefault(player.getUUID(), -SPRAY_WARNING) >= SPRAY_WARNING) {
+                voyage.sprayWarned.put(player.getUUID(), now);
+                tell(player, own ? Component.translatable("message.longhaul.spray")
+                        : Component.translatable("message.longhaul.animal_spray", soaked.getDisplayName()));
             }
         }
     }

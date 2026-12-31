@@ -35,13 +35,11 @@ public final class AnimalHud {
             return;
         }
         List<AbstractHorse> led = new ArrayList<>(client.level.getEntitiesOfClass(AbstractHorse.class, client.player.getBoundingBox().inflate(16),
-                a -> a.hasAttached(AnimalSystem.LOAD) && (a.getLeashHolder() == client.player || a.hasPassenger(client.player))));
+                a -> a.hasAttached(AnimalSystem.LOAD) && a.getAttached(AnimalSystem.LOAD).weight() > 0
+                        && (a.getLeashHolder() == client.player || a.hasPassenger(client.player))));
         int y = graphics.guiHeight() / 2 - Math.min(led.size(), MOST) * ROW / 2;
         for (AbstractHorse animal : led.subList(0, Math.min(led.size(), MOST))) {
             AnimalLoad load = animal.getAttached(AnimalSystem.LOAD);
-            if (load.weight() == 0) {
-                continue;
-            }
             Component name = animal.getDisplayName();
             Component weight = Component.translatable("screen.longhaul.animal_total", load.weight(), load.rating());
             Component hungry = Component.translatable("screen.longhaul.animal_hungry");
