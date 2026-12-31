@@ -415,7 +415,7 @@
   "message.longhaul.rank": "You carry better than you did. You are now: %s",
   "message.longhaul.rank_learned": "You have learned to make: %s",
   "message.longhaul.order_dropped": "You gave up the order. The sender won't be pleased.",
-  "message.longhaul.orders_changed": "The orders here have changed since you looked. These are the new ones.",
+  "message.longhaul.orders_changed": "The orders here have changed since you looked. See the Orders tab for the new ones.",
   "message.longhaul.locker_empty": "There's nothing in your locker here.",
   "message.longhaul.shipped": "Your things are on the way to %s. They'll be there in about %s min.",
   "message.longhaul.shipment_in": "Your things have arrived at %s.",

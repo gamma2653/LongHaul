@@ -749,18 +749,19 @@ public final class OutpostSystem {
     /** The village this bell belongs to, added to the map if it has people. Null for a bell on its own. */
     static Outpost village(ServerLevel level, BlockPos bell) {
         Outposts outposts = Outposts.get(level.getServer());
-        for (Outpost o : outposts.all()) {
-            if (o.pos.distManhattan(bell) < VILLAGE_RADIUS) {
-                if (!o.isVillage()) {
-                    return null;
-                }
-                if (!level.getBlockState(o.pos).is(Blocks.BELL)) {
-                    // Its bell is gone, and this is the new one. People have to be able to find them.
-                    o.pos = bell.immutable();
-                    outposts.changed();
-                }
-                return o;
+        List<Outpost> near = outposts.all().stream().filter(o -> o.pos.distManhattan(bell) < VILLAGE_RADIUS).toList();
+        // Villages that moved to a new bell can be close to each other.
+        Outpost village = near.stream().filter(Outpost::isVillage).min(Comparator.comparingInt(o -> o.pos.distManhattan(bell))).orElse(null);
+        if (village != null) {
+            if (!level.getBlockState(village.pos).is(Blocks.BELL)) {
+                // Its bell is gone, and this is the new one. People have to be able to find them.
+                village.pos = bell.immutable();
+                outposts.changed();
             }
+            return village;
+        }
+        if (!near.isEmpty()) {
+            return null;
         }
         int people = level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(VILLAGE_RADIUS), v -> !v.hasAttached(KEEPER)).size();
         if (people < VILLAGE_PEOPLE) {

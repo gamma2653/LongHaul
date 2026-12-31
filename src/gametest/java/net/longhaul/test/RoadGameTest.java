@@ -235,7 +235,8 @@ public class RoadGameTest {
         // Far from everybody else's outposts, also those of earlier runs.
         BlockPos old = new BlockPos(5000 + 80 * outposts.all().size(), 150, 9000);
         BlockPos other = old.east(12);
-        for (BlockPos bell : List.of(old, other)) {
+        BlockPos next = other.east(20);
+        for (BlockPos bell : List.of(old, other, next)) {
             level.setBlockAndUpdate(bell.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
         }
@@ -248,6 +249,13 @@ public class RoadGameTest {
         level.setBlockAndUpdate(old, Blocks.AIR.defaultBlockState());
         ring(level, player, other);
         helper.assertValueEqual(village.pos(), other, "place of a village with a new bell");
+
+        // Now it is close to its neighbour, whose bell is not for the taking.
+        Outpost neighbour = outposts.add("", "village.longhaul.0", next, Route.NONE);
+        level.setBlockAndUpdate(other, Blocks.AIR.defaultBlockState());
+        ring(level, player, next);
+        helper.assertValueEqual(village.pos(), other, "place of a village without a bell, next to one that has its own");
+        helper.assertValueEqual(neighbour.pos(), next, "place of the neighbour");
         helper.succeed();
     }
 
@@ -425,9 +433,12 @@ public class RoadGameTest {
         player.setPos(Vec3.atBottomCenterOf(top.below(2)));
         helper.assertTrue(player.onClimbable(), "climbs a rope ladder overloaded");
 
+        BuiltBlocks built = BuiltBlocks.get(helper.getLevel().getServer());
+        helper.assertTrue(built.at(top.below(4)) != null, "its builder is known");
         helper.getLevel().destroyBlock(top, false);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(helper.getLevel().getBlockState(top.below(4)).isAir(), "the rest falls with it");
+            helper.assertTrue(built.at(top.below(4)) == null, "and nobody is thanked for it any more");
             helper.succeed();
         });
     }
