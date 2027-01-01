@@ -1,5 +1,12 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+import static net.longhaul.test.TestClient.player;
+import static net.longhaul.test.TestClient.visit;
+import static net.longhaul.test.TestClient.waitForStations;
+
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -16,9 +23,7 @@ import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Parcel;
 import net.minecraft.client.CameraType;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -27,7 +32,6 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -53,17 +57,14 @@ public class TripClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("trip")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
-        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
-            creator.setSeed(System.getProperty("longhaul.seed", "longhaul"));
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
-        }).create()) {
+        mute(context);
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(creator -> normalWorld(creator, System.getProperty("longhaul.seed", "longhaul"))).create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("difficulty normal");
             game.getServer().runCommand("gamerule keep_inventory true");
-            RoadClientGameTest.waitForStations(context, game, 3);
-            RoadClientGameTest.visit(context, game, 0);
+            waitForStations(context, game, 3);
+            visit(context, game, 0);
             game.getServer().runOnServer(TripClientGameTest::outfit);
             for (int leg = 0; leg < LEGS; leg++) {
                 walk(context, game, leg);
@@ -80,7 +81,7 @@ public class TripClientGameTest implements FabricClientGameTest {
 
     private void walk(ClientGameTestContext context, TestSingleplayerContext game, int leg) {
         spills = stuck = leadsLost = hurt = nights = holes = 0;
-        RoadClientGameTest.waitForStations(context, game, leg + 2);
+        waitForStations(context, game, leg + 2);
         List<BlockPos> path = game.getServer().computeOnServer(s -> {
             Outposts outposts = Outposts.get(s);
             ServerPlayer player = player(s);
@@ -103,7 +104,7 @@ public class TripClientGameTest implements FabricClientGameTest {
         context.getInput().releaseKey(o -> o.keyJump);
         lean(context, 0);
         Outpost camp = game.getServer().computeOnServer(s -> Outposts.get(s).stations().get(leg + 1));
-        RoadClientGameTest.visit(context, game, leg + 1);
+        visit(context, game, leg + 1);
         String state = game.getServer().computeOnServer(s -> {
             ServerPlayer player = player(s);
             bringDonkey(s, false);
@@ -304,16 +305,6 @@ public class TripClientGameTest implements FabricClientGameTest {
     private static void clearPack(ServerPlayer player) {
         for (int slot = PackLoad.FIRST_SLOT; slot < 36; slot++) {
             player.getInventory().setItem(slot, ItemStack.EMPTY);
-        }
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
         }
     }
 }

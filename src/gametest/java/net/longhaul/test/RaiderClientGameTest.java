@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -42,7 +46,7 @@ public class RaiderClientGameTest implements FabricClientGameTest {
             return; // Another run is doing this one.
         }
         this.context = context;
-        Quiet.mute(context);
+        mute(context);
         TestWorldSave save;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             game = world;
@@ -248,15 +252,5 @@ public class RaiderClientGameTest implements FabricClientGameTest {
 
     private static Camp camp(MinecraftServer server) {
         return RaiderCamps.get(server).nearest(new BlockPos(0, Y, 0), 64);
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Expected: " + what);
-        }
     }
 }

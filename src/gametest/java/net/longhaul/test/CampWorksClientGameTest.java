@@ -1,5 +1,12 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+import static net.longhaul.test.TestClient.player;
+import static net.longhaul.test.TestClient.visit;
+import static net.longhaul.test.TestClient.waitForStations;
+
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -8,10 +15,7 @@ import net.longhaul.camp.CampWorks;
 import net.longhaul.camp.CampWorks.Station;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /** The first camp of a new world: somewhere to work, and something to eat. */
@@ -22,17 +26,14 @@ public class CampWorksClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
-        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
-            creator.setSeed("longhaul");
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
-        }).create()) {
+        mute(context);
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(creator -> normalWorld(creator, "longhaul")).create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("difficulty peaceful");
             game.getServer().runCommand("time set noon");
-            RoadClientGameTest.waitForStations(context, game, 1);
-            RoadClientGameTest.visit(context, game, 0);
+            waitForStations(context, game, 1);
+            visit(context, game, 0);
             context.waitTicks(25);
             BlockPos pot = game.getServer().computeOnServer(s -> {
                 Outpost camp = Outposts.get(s).stations().getFirst();
@@ -47,12 +48,12 @@ public class CampWorksClientGameTest implements FabricClientGameTest {
 
             // Peaceful fills you up by itself.
             game.getServer().runCommand("difficulty easy");
-            game.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getFoodData().setFoodLevel(8));
+            game.getServer().runOnServer(s -> player(s).getFoodData().setFoodLevel(8));
             aim(context, game, pot, keeper);
             context.takeScreenshot("camp-stew-pot");
             context.getInput().pressKey(options -> options.keyUse);
             context.waitTicks(5);
-            check(game.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getFoodData().getFoodLevel()) == 14, "a bowl of stew helps");
+            check(game.getServer().computeOnServer(s -> player(s).getFoodData().getFoodLevel()) == 14, "a bowl of stew helps");
             context.takeScreenshot("camp-stew-eaten");
 
             // The same camp once it has grown as far as it goes, from above.
@@ -93,11 +94,5 @@ public class CampWorksClientGameTest implements FabricClientGameTest {
         double pitch = -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)));
         game.getServer().runCommand("tp @a %.2f %.2f %.2f %.1f %.1f".formatted(from.x, from.y, from.z, yaw, pitch));
         context.waitTicks(10);
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

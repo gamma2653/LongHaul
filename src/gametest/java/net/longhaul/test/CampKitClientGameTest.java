@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -16,7 +20,7 @@ public class CampKitClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("time set noon");
@@ -48,7 +52,7 @@ public class CampKitClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.getInput().pressKey(options -> options.keyUse);
             context.waitFor(c -> c.player.isSleeping());
-            check(game.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getRespawnConfig() != null), "wakes here from now on");
+            check(game.getServer().computeOnServer(s -> player(s).getRespawnConfig() != null), "wakes here from now on");
             context.waitFor(c -> !c.player.isSleeping(), 200);
             context.waitTicks(10);
             context.takeScreenshot("camp-kit-woken");
@@ -64,12 +68,6 @@ public class CampKitClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             check(context.computeOnClient(c -> c.player.getInventory().countItem(ModItems.CAMP_KIT)) == 1, "and comes back");
             context.takeScreenshot("camp-kit-packed");
-        }
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
         }
     }
 }

@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -17,7 +21,6 @@ import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +34,7 @@ public class AttachmentClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("time set midnight");
@@ -133,15 +136,5 @@ public class AttachmentClientGameTest implements FabricClientGameTest {
             }
             player(server).setItemSlot(EquipmentSlot.CHEST, frame);
         });
-    }
-
-    private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

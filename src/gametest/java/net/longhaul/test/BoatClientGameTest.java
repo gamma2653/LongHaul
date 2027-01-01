@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -12,7 +16,6 @@ import net.longhaul.item.ModItems;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.road.Parcel;
 import net.minecraft.client.CameraType;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +31,7 @@ public class BoatClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode creative @a");
             game.getServer().runCommand("time set noon");
@@ -105,17 +108,7 @@ public class BoatClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
     private static void close(double actual, double expected, double share, String what) {
         check(Math.abs(actual - expected) <= expected * share, what + ": " + actual + " instead of " + expected);
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

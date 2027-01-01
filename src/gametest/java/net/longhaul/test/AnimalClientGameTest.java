@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,7 +13,6 @@ import net.longhaul.animal.Companions;
 import net.longhaul.item.ModItems;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,7 +27,7 @@ public class AnimalClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("time set noon");
@@ -104,15 +107,5 @@ public class AnimalClientGameTest implements FabricClientGameTest {
     private static java.util.List<AbstractHorse> animals(MinecraftServer server) {
         return server.overworld().getEntitiesOfClass(AbstractHorse.class, player(server).getBoundingBox().inflate(16), AbstractHorse::isAlive)
                 .stream().sorted(java.util.Comparator.comparingDouble(AbstractHorse::getX)).toList();
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Expected: " + what);
-        }
     }
 }

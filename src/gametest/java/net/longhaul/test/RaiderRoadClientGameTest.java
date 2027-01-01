@@ -1,5 +1,11 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+import static net.longhaul.test.TestClient.player;
+import static net.longhaul.test.TestClient.waitForStations;
+
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -16,14 +22,10 @@ import net.longhaul.raider.RaiderSites;
 import net.longhaul.road.Journey;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** Plans the road through a normal world with raiders on every leg that has room for them. Not part of CI: its report is in the log. */
 @SuppressWarnings("UnstableApiUsage")
@@ -38,12 +40,9 @@ public class RaiderRoadClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("raiderRoad")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
-        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
-            creator.setSeed(System.getProperty("longhaul.seed", "longhaul"));
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
-        }).create()) {
+        mute(context);
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(creator -> normalWorld(creator, System.getProperty("longhaul.seed", "longhaul"))).create()) {
             game.getServer().runCommand("gamemode creative @a");
             game.getServer().runCommand("time set noon");
             game.getServer().runCommand("weather clear");
@@ -57,7 +56,7 @@ public class RaiderRoadClientGameTest implements FabricClientGameTest {
                 }
                 journey.save(player(s));
             });
-            RoadClientGameTest.waitForStations(context, game, STATIONS);
+            waitForStations(context, game, STATIONS);
 
             List<Camp> camps = game.getServer().computeOnServer(s -> RaiderCamps.get(s).all());
             game.getServer().runOnServer(RaiderRoadClientGameTest::report);
@@ -126,7 +125,7 @@ public class RaiderRoadClientGameTest implements FabricClientGameTest {
         });
         game.getServer().runCommand("gamemode survival @a");
         game.getServer().runCommand("item replace entity @a armor.chest with longhaul:redstone_frame");
-        RoadClientGameTest.visit(context, game, before);
+        TestClient.visit(context, game, before);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitForScreen(OutpostScreen.class);
         context.waitTicks(3);
@@ -188,15 +187,5 @@ public class RaiderRoadClientGameTest implements FabricClientGameTest {
             }
         }
         LongHaul.LOGGER.info("RAIDERS leg {}: {} places looked at, {} lower than planned, in {} holes, the deepest {}", leg, looked, low, holes, deepest);
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Expected: " + what);
-        }
     }
 }
