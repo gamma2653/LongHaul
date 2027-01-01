@@ -2,6 +2,7 @@ package net.longhaul.works;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -49,6 +50,15 @@ public class RopeLadderBlock extends LadderBlock {
             ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return canSurvive(state, level, pos) ? state : Blocks.AIR.defaultBlockState();
+    }
+
+    /** Rungs that fall with the one above them were built by nobody any more, as if they had been broken by hand. */
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        if (level.dimension() == Level.OVERWORLD) {
+            BuiltBlocks.get(level.getServer()).remove(pos);
+        }
     }
 
     /** Lets the rest of the ladder down from its top rung. Returns its length. */

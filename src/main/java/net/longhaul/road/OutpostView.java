@@ -3,6 +3,7 @@ package net.longhaul.road;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Objects;
 import net.longhaul.LongHaul;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -54,6 +55,11 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
     public record Offer(List<Cargo> cargo, String reason, int to, String toName, int distance, int pay, int minutes, boolean raiders) {
         public Offer(List<Cargo> cargo, String reason, int to, String toName, int distance, int pay, int minutes) {
             this(cargo, reason, to, toName, distance, pay, minutes, false);
+        }
+
+        /** Tells an offer from others, also from those of another day. The same on client and server. */
+        public int key() {
+            return Objects.hash(cargo.stream().map(Cargo::name).toList(), Cargo.parcels(cargo), reason, to, distance, pay, minutes, raiders);
         }
 
         static final Codec<Offer> CODEC = RecordCodecBuilder.create(i -> i.group(

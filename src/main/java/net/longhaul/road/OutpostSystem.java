@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -154,6 +155,7 @@ public final class OutpostSystem {
             return true;
         });
         ServerPlayerEvents.LEAVE.register(player -> LAST_LAND.remove(player.getUUID()));
+        ServerPlayerEvents.JOIN.register(OutpostSystem::resumeRoute);
 
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             Integer id = entity.getAttached(KEEPER);
@@ -271,6 +273,10 @@ public final class OutpostSystem {
                 .supplyAsync(() -> index == 0 ? trailhead(level, spawn)
                         : withRaiders(level, nextLeg(level, visited, known, minimum, stop), index, crowded), Util.backgroundExecutor())
                 .handleAsync((leg, error) -> {
+                    // A stopped server runs this at once, on the thread of the search. What is planned now would end up in the next world.
+                    if (level.getServer().isStopped()) {
+                        return null;
+                    }
                     if (error != null || leg == null) {
                         LongHaul.LOGGER.error("Could not find a place for {}", stop.id(), error);
                         PLANNING_AGAIN.failed(level.getServer().getTickCount());
@@ -357,8 +363,23 @@ public final class OutpostSystem {
         return settle(level, new Route(List.of(spawn, best), TRAILHEAD_DISTANCE, 0, 0, TRAILHEAD_DISTANCE));
     }
 
+    /** Works out the way for an order again if its carrier left before it was found. */
+    private static void resumeRoute(ServerPlayer player) {
+        Haul order = Journey.of(player).order().filter(o -> o.route().path().isEmpty()).orElse(null);
+        if (order == null) {
+            return;
+        }
+        Outposts outposts = Outposts.get(player.level().getServer());
+        Outpost from = outposts.byId(order.from());
+        Outpost to = outposts.byId(order.to());
+        if (from != null && to != null) {
+            routeOrder(player, from, to, order.run());
+        }
+    }
+
     static void routeOrder(ServerPlayer player, Outpost from, Outpost to, int run) {
-        ServerLevel level = player.level();
+        MinecraftServer server = player.level().getServer();
+        ServerLevel level = server.overworld();
         RoutePlanner.Ground ground = ground(level);
         var border = level.getWorldBorder();
         BlockPos start = from.pos();
@@ -366,12 +387,22 @@ public final class OutpostSystem {
         var boats = Settings.server().config().boats();
         CompletableFuture
                 .supplyAsync(() -> RoutePlanner.between(ground, (x, z) -> border.isWithinBounds(x, z), start, end, boats), Util.backgroundExecutor())
-                .thenAcceptAsync(route -> {
-                    Journey journey = Journey.of(player);
-                    if (route != null && journey.order().filter(o -> o.run() == run).isPresent()) {
-                        journey.withOrder(journey.order().get().withRoute(route)).save(player);
+                .whenCompleteAsync((route, error) -> {
+                    if (server.isStopped()) {
+                        return;
                     }
-                }, level.getServer());
+                    if (error != null) {
+                        LongHaul.LOGGER.error("Could not work out the way for an order from {} to {}", start.toShortString(), end.toShortString(), error);
+                        return;
+                    }
+                    // Whoever died or came back in the meantime is a new player with the same id.
+                    ServerPlayer online = server.getPlayerList().getPlayer(player.getUUID());
+                    ServerPlayer carrier = online == null ? player : online;
+                    Journey journey = Journey.of(carrier);
+                    if (route != null && journey.order().filter(o -> o.run() == run).isPresent()) {
+                        journey.withOrder(journey.order().get().withRoute(route)).save(carrier);
+                    }
+                }, server);
     }
 
     // Camps and keepers
@@ -718,10 +749,19 @@ public final class OutpostSystem {
     /** The village this bell belongs to, added to the map if it has people. Null for a bell on its own. */
     static Outpost village(ServerLevel level, BlockPos bell) {
         Outposts outposts = Outposts.get(level.getServer());
-        for (Outpost o : outposts.all()) {
-            if (o.pos.distManhattan(bell) < VILLAGE_RADIUS) {
-                return o.isVillage() ? o : null;
+        List<Outpost> near = outposts.all().stream().filter(o -> o.pos.distManhattan(bell) < VILLAGE_RADIUS).toList();
+        // Villages that moved to a new bell can be close to each other.
+        Outpost village = near.stream().filter(Outpost::isVillage).min(Comparator.comparingInt(o -> o.pos.distManhattan(bell))).orElse(null);
+        if (village != null) {
+            if (!level.getBlockState(village.pos).is(Blocks.BELL)) {
+                // Its bell is gone, and this is the new one. People have to be able to find them.
+                village.pos = bell.immutable();
+                outposts.changed();
             }
+            return village;
+        }
+        if (!near.isEmpty()) {
+            return null;
         }
         int people = level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(VILLAGE_RADIUS), v -> !v.hasAttached(KEEPER)).size();
         if (people < VILLAGE_PEOPLE) {
@@ -761,13 +801,15 @@ public final class OutpostSystem {
             }
             player.setAttached(Journey.WAYMARK, mark);
         }
-        // The camp may have moved a few steps to flatter ground since the load was taken on.
-        journey.story().ifPresent(story -> {
-            Outpost to = outposts.byId(story.to());
-            if (to != null && !to.pos.equals(story.toPos())) {
-                journey.withStory(new Haul(story.run(), story.from(), story.to(), story.toName(), to.pos, story.cargo(), story.reason(), story.pay(), story.deadline(), story.route())).save(player);
-            }
-        });
+        // A camp may have moved a few steps to flatter ground since the load was taken on, and a village may have a new bell.
+        journey.story().flatMap(story -> moved(outposts, story)).ifPresent(story -> Journey.of(player).withStory(story).save(player));
+        journey.order().flatMap(order -> moved(outposts, order)).ifPresent(order -> Journey.of(player).withOrder(order).save(player));
+    }
+
+    /** A delivery with the place its destination is at now, or empty if that hasn't changed. */
+    private static Optional<Haul> moved(Outposts outposts, Haul haul) {
+        Outpost to = outposts.byId(haul.to());
+        return to == null || to.pos.equals(haul.toPos()) ? Optional.empty() : Optional.of(haul.withDestination(to.pos));
     }
 
     private static void announceLand(ServerPlayer player, Outposts outposts) {

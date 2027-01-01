@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -80,12 +81,22 @@ public final class Ziplines {
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Ziplines::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            RIDES.values().forEach(ride -> {
-                ride.seat.ejectPassengers();
+            RIDES.forEach((id, ride) -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player != null) {
+                    setDown(player, ride);
+                }
                 ride.seat.discard();
             });
             RIDES.clear();
             TYING.clear();
+        });
+        ServerPlayerEvents.LEAVE.register(player -> {
+            Ride ride = RIDES.remove(player.getUUID());
+            if (ride != null) {
+                setDown(player, ride);
+                ride.seat.discard();
+            }
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity.hasAttached(PART) && RIDES.values().stream().noneMatch(r -> r.seat == entity)
@@ -193,6 +204,21 @@ public final class Ziplines {
         return true;
     }
 
+    /** Where a ride ends, a step from the lower anchor. */
+    private static Vec3 foot(Line line) {
+        Vec3 back = end(line.high).subtract(end(line.low)).horizontal().normalize();
+        return Vec3.atBottomCenterOf(line.low).add(back);
+    }
+
+    /** Ends the ride of somebody who is about to be saved. The seat won't be there when they come back, and it's a long way down. */
+    private static void setDown(ServerPlayer player, Ride ride) {
+        if (player.getVehicle() == ride.seat) {
+            player.stopRiding();
+            player.setPos(foot(ride.line));
+            player.resetFallDistance();
+        }
+    }
+
     private static void tick(MinecraftServer server) {
         Iterator<Map.Entry<UUID, Ride>> all = RIDES.entrySet().iterator();
         while (all.hasNext()) {
@@ -211,8 +237,7 @@ public final class Ziplines {
             all.remove();
             if (riding) {
                 player.stopRiding();
-                Vec3 back = end(ride.line.high).subtract(end(ride.line.low)).horizontal().normalize();
-                Vec3 off = Vec3.atBottomCenterOf(ride.line.low).add(back);
+                Vec3 off = foot(ride.line);
                 player.teleportTo(off.x, off.y, off.z);
                 player.resetFallDistance();
             }

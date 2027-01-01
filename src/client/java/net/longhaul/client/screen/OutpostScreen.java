@@ -148,14 +148,14 @@ public class OutpostScreen extends Screen {
             case TALK -> talkButtons(right, y);
             case ORDERS -> {
                 for (int i = 0; i < view.offers().size(); i++) {
-                    int index = i;
-                    Tooltip tip = Tooltip.create(Component.translatable(view.offers().get(i).reason()));
+                    OutpostView.Offer offer = view.offers().get(i);
+                    Tooltip tip = Tooltip.create(Component.translatable(offer.reason()));
                     Button take = button("take", right - 40, top + BODY + i * ROW + 1, 40, () -> {
-                        send(Action.TAKE_ORDER, index);
+                        send(Action.TAKE_ORDER, offer.key());
                         onClose();
                     });
                     take.setTooltip(tip);
-                    loaders.add(new Loader(take, view.offers().get(i).cargo(), List.of(), tip));
+                    loaders.add(new Loader(take, offer.cargo(), List.of(), tip));
                 }
                 button("leave", right - 50, y, 50, this::onClose);
             }
