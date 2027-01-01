@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.longhaul.LongHaul;
 import net.longhaul.data.Settings;
+import net.longhaul.road.Route;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
@@ -167,7 +168,7 @@ public final class RaiderCamps extends SavedData {
     public Camp nearest(BlockPos pos, double within) {
         Camp best = null;
         for (Camp camp : all) {
-            double distance = RaiderSites.flat(camp.pos, pos);
+            double distance = Route.flat(camp.pos, pos);
             if (distance <= within) {
                 within = distance;
                 best = camp;

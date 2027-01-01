@@ -16,8 +16,8 @@ import net.longhaul.camp.Meals;
 import net.longhaul.camp.Names;
 import net.longhaul.config.LongHaulConfig;
 import net.longhaul.data.Settings;
+import net.longhaul.road.CampKeeping;
 import net.longhaul.road.Deliveries;
-import net.longhaul.road.OutpostSystem;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Route;
@@ -80,7 +80,7 @@ public class CampWorksGameTest {
     }
 
     private static void keep(GameTestHelper helper, Outpost camp, long later) {
-        OutpostSystem.keepWorks(helper.getLevel(), outposts(helper), camp, helper.getLevel().getGameTime() + later);
+        CampKeeping.keepWorks(helper.getLevel(), outposts(helper), camp, helper.getLevel().getGameTime() + later);
     }
 
     private static void assertStations(GameTestHelper helper, Outpost camp, int stage) {
@@ -138,7 +138,7 @@ public class CampWorksGameTest {
         BlockPos at = pad(helper);
         Outpost camp = oldCamp(helper, at, 2);
         helper.succeedWhen(() -> {
-            OutpostSystem.tend(helper.getLevel(), outposts(helper), camp);
+            CampKeeping.tend(helper.getLevel(), outposts(helper), camp);
             helper.assertTrue(camp.keeper() != null, "looked after");
             assertStations(helper, camp, 2);
             Outpost read = Outpost.CODEC.encodeStart(JsonOps.INSTANCE, camp).flatMap(j -> Outpost.CODEC.parse(JsonOps.INSTANCE, j)).getOrThrow();
@@ -304,12 +304,12 @@ public class CampWorksGameTest {
         Outpost camp = oldCamp(helper, pad(helper), 0);
         int[] stage = {0};
         helper.succeedWhen(() -> {
-            OutpostSystem.tend(helper.getLevel(), outposts, camp);
+            CampKeeping.tend(helper.getLevel(), outposts, camp);
             helper.assertTrue(camp.keeper() != null, "looked after");
             assertStations(helper, camp, stage[0]);
             while (stage[0] < 3) {
                 helper.assertTrue(outposts.promote(camp), "there is more to come after " + stage[0]);
-                OutpostSystem.tend(helper.getLevel(), outposts, camp);
+                CampKeeping.tend(helper.getLevel(), outposts, camp);
                 helper.assertValueEqual(camp.stage(), ++stage[0], "stage");
                 assertStations(helper, camp, stage[0]);
             }

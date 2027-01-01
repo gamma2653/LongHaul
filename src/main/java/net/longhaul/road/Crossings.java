@@ -90,7 +90,7 @@ public final class Crossings {
             this.ground = ground;
             this.start = start;
             this.end = end;
-            double length = Math.hypot(end.getX() - start.getX(), end.getZ() - start.getZ());
+            double length = Route.flat(start, end);
             samples = new Sample[Math.max(1, (int) Math.round(length / FINE)) + 1];
             spacing = (float) (length / last());
         }

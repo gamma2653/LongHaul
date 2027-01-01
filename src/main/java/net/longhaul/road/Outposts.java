@@ -246,7 +246,7 @@ public final class Outposts extends SavedData {
         int z = Math.floorDiv(pos.getZ(), CELL);
         for (int i = 0; i < 9 && !camps.isEmpty(); i++) {
             for (Outpost o : camps.getOrDefault(cell(x + i % 3 - 1, z + i / 3 - 1), List.of())) {
-                double distance = Math.hypot(o.pos.getX() - pos.getX(), o.pos.getZ() - pos.getZ());
+                double distance = Route.flat(o.pos, pos);
                 if (distance <= nearest) {
                     nearest = distance;
                     best = o;
