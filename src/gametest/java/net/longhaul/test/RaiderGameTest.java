@@ -81,6 +81,13 @@ public class RaiderGameTest {
             raider.hurtServer(level, level.damageSources().playerAttack(by), damage);
         }
 
+        /** Stands on the stash and breaks it, as far as the raiders can tell. */
+        void breakStash() {
+            BlockPos stash = camp.stash();
+            player.setPos(stash.getX() + 0.5, stash.getY() + 1, stash.getZ() + 0.5);
+            PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, stash, level.getBlockState(stash), level.getBlockEntity(stash));
+        }
+
         Phase phase() {
             return RaiderSystem.encounter(camp).phase();
         }
@@ -318,10 +325,19 @@ public class RaiderGameTest {
     public void breakingTheStashIsNoticed(GameTestHelper helper) {
         atCamp(helper, 3, s -> {
             s.load(0, Items.GOLD_INGOT, 8);
-            BlockPos stash = s.camp.stash();
-            s.player.setPos(stash.getX() + 0.5, stash.getY() + 1, stash.getZ() + 0.5);
-            PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(s.level, s.player, stash, s.level.getBlockState(stash), s.level.getBlockEntity(stash));
+            s.breakStash();
             helper.assertValueEqual(s.phase(), Phase.CHASING, "what they are up to");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void emptyingTheStashIsNotGettingAway(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            s.breakStash();
+            s.run(1);
+            helper.assertValueEqual(s.phase(), Phase.CALM, "with nothing to take");
+            s.load(0, Items.IRON_INGOT, 64);
+            s.runUntil(Phase.THREATENING, 200); // Sooner than they would look again at somebody who got away.
         });
     }
 

@@ -382,7 +382,8 @@ public final class Encounter {
                 say(crew.getFirst(), Line.GLOAT, now);
                 enter(Phase.CELEBRATING, now);
             } else {
-                if (mark != null) {
+                // Whoever had nothing on their back to begin with didn't get away: they may be about to fill it from the stash.
+                if (mark != null && (gone || picky)) {
                     leaveAlone.put(mark, now + LEAVE_ALONE_TICKS);
                 }
                 calm(now);
