@@ -1,12 +1,16 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+import static net.longhaul.test.TestClient.player;
+import static net.longhaul.test.TestClient.visit;
+import static net.longhaul.test.TestClient.waitForStations;
+
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -21,14 +25,11 @@ import net.longhaul.works.RopeLadderBlock;
 import net.longhaul.works.Ziplines;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
@@ -37,11 +38,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -50,8 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * other player. The land, the structures and the loads are the game's own.
  */
 @SuppressWarnings("UnstableApiUsage")
-public class ReadmeScreenshots implements FabricClientGameTest {
-    private static final int REACH = 110;
+public class ReadmeScreenshots extends StagedWorld {
     private static final String[][] LOADS = {
             {"iron_block 40", "oak_log 32", "barrel 4", "hay_block 8", "white_wool 20", "lantern 2"},
             {"stone 64", "spruce_log 20", "chest 3", "red_wool 12", "bell 1"},
@@ -60,8 +57,6 @@ public class ReadmeScreenshots implements FabricClientGameTest {
     };
     private static final String[] FRAMES = {"redstone_frame", "reinforced_frame", "wooden_frame", "wooden_frame"};
 
-    private ClientGameTestContext context;
-    private TestSingleplayerContext game;
     private final List<Integer> actors = new ArrayList<>();
 
     @Override
@@ -69,14 +64,11 @@ public class ReadmeScreenshots implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "").equals("readme")) {
             return;
         }
-        Quiet.mute(testContext);
+        mute(testContext);
         context = testContext;
         List<String> only = Arrays.asList(System.getProperty("longhaul.shots", "zipline,bridge,ladder,stumble,camp,screens").split(","));
-        try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
-            creator.setSeed("longhaul");
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
-        }).create()) {
+        try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(creator -> normalWorld(creator, "longhaul")).create()) {
             game = world;
             command("difficulty peaceful");
             command("gamerule advance_time false");
@@ -84,7 +76,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
             command("weather clear");
             command("time set noon");
             context.waitFor(c -> c.player.hasAttached(Journey.WAYMARK), 600);
-            RoadClientGameTest.waitForStations(context, game, 3);
+            waitForStations(context, game, 3);
             if (only.contains("screens")) {
                 screens();
             }
@@ -112,7 +104,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
 
     private void screens() {
         command("gamemode survival @a");
-        RoadClientGameTest.visit(context, game, 0);
+        visit(context, game, 0);
         context.waitTicks(100);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitForScreen(net.longhaul.client.screen.OutpostScreen.class);
@@ -124,11 +116,11 @@ public class ReadmeScreenshots implements FabricClientGameTest {
         context.setScreen(() -> null);
         // A few camps' worth of land, as if walked.
         for (int station : new int[] {1, 2, 0}) {
-            RoadClientGameTest.visit(context, game, station);
+            visit(context, game, station);
             context.waitTicks(80);
         }
         game.getServer().runOnServer(s -> {
-            ServerPlayer player = RoadClientGameTest.player(s);
+            ServerPlayer player = player(s);
             Journey j = Journey.of(player);
             new Journey(List.of(100, 97), j.story(), j.order(), j.standing(), j.runs(), j.orders()).save(player);
         });
@@ -150,7 +142,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
     /** Dusk at a keeper's fire, with someone just in from the road. */
     private void camp() {
         command("gamemode survival @a");
-        RoadClientGameTest.visit(context, game, 1);
+        visit(context, game, 1);
         BlockPos keeper = context.computeOnClient(c -> c.player.blockPosition()).north(3);
         command("time set 12900");
         command("gamemode spectator @a");
@@ -165,9 +157,8 @@ public class ReadmeScreenshots implements FabricClientGameTest {
     }
 
     private void zipline() {
-        if (!goTo(Biomes.CHERRY_GROVE, 1500)) {
-            return;
-        }
+        command("time set 1500");
+        goTo(Biomes.CHERRY_GROVE);
         int[] d = {20, 70};
         Vec3 along = new Vec3(d[0], 0, d[1]);
         BlockPos high = new BlockPos(370, 92, -1726);
@@ -177,7 +168,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
             level.setBlockAndUpdate(high, ModBlocks.ZIPLINE_ANCHOR.defaultBlockState());
             level.setBlockAndUpdate(low, ModBlocks.ZIPLINE_ANCHOR.defaultBlockState());
             ItemStack leads = new ItemStack(Items.LEAD, 2);
-            ServerPlayer player = RoadClientGameTest.player(s);
+            ServerPlayer player = player(s);
             return !Ziplines.tie(player, high, leads) && Ziplines.tie(player, low, leads);
         });
         if (!tied) {
@@ -196,9 +187,8 @@ public class ReadmeScreenshots implements FabricClientGameTest {
     }
 
     private void bridge() {
-        if (!goTo(Biomes.ERODED_BADLANDS, 23600)) {
-            return;
-        }
+        command("time set 23600");
+        goTo(Biomes.ERODED_BADLANDS);
         int[] span = new int[1];
         for (Direction ahead : List.of(Direction.NORTH, Direction.EAST)) {
             BlockPos bank = search((level, p) -> {
@@ -239,9 +229,8 @@ public class ReadmeScreenshots implements FabricClientGameTest {
     }
 
     private void ladder() {
-        if (!goTo(Biomes.STONY_SHORE, 1000)) {
-            return;
-        }
+        command("time set 1000");
+        goTo(Biomes.STONY_SHORE);
         for (Direction out : List.of(Direction.EAST, Direction.SOUTH, Direction.NORTH, Direction.WEST)) {
             BlockPos edge = search((level, p) -> {
                 BlockPos over = p.relative(out);
@@ -262,7 +251,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
             BlockPos rung = edge.below().relative(out);
             game.getServer().runOnServer(s -> {
                 s.overworld().setBlockAndUpdate(rung, ModBlocks.ROPE_LADDER.defaultBlockState().setValue(LadderBlock.FACING, out).setValue(RopeLadderBlock.TOP, true));
-                RopeLadderBlock.unroll(s.overworld(), rung, RoadClientGameTest.player(s));
+                RopeLadderBlock.unroll(s.overworld(), rung, player(s));
             });
             Vec3 dir = Vec3.atLowerCornerOf(out.getUnitVec3i());
             Vec3 side = Vec3.atLowerCornerOf(out.getClockWise().getUnitVec3i());
@@ -277,9 +266,8 @@ public class ReadmeScreenshots implements FabricClientGameTest {
 
     /** A real stumble, on a real hillside, with the real consequences. */
     private void stumble() {
-        if (!goTo(Biomes.MEADOW, 9000)) {
-            return;
-        }
+        command("time set 9000");
+        goTo(Biomes.MEADOW);
         BlockPos spot = new BlockPos(-376, 111, -1044);
         command("gamemode survival @a");
         command("tp @a %.1f %d %.1f 0 12".formatted(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5));
@@ -291,7 +279,7 @@ public class ReadmeScreenshots implements FabricClientGameTest {
         for (int i = 0; i < 12; i++) {
             equip(0);
             context.waitTicks(80);
-            game.getServer().runOnServer(s -> BalanceSystem.push(RoadClientGameTest.player(s), -0.5F));
+            game.getServer().runOnServer(s -> BalanceSystem.push(player(s), -0.5F));
             context.waitTicks(6);
             if (context.computeOnClient(c -> PackLoad.of(c.player).height()) <= LOADS[0].length - 3) {
                 picture("stumble");
@@ -305,92 +293,11 @@ public class ReadmeScreenshots implements FabricClientGameTest {
 
     // Staging.
 
-    private interface Score {
-        /** Higher is better, below zero is unusable. */
-        int of(ServerLevel level, BlockPos feet);
-    }
-
-    private void command(String command) {
-        game.getServer().runCommand(command);
-    }
-
-    private <T> T onServer(Function<ServerLevel, T> what) {
-        return game.getServer().computeOnServer(s -> what.apply(s.overworld()));
-    }
-
     private void equip(int which) {
         command("item replace entity @a armor.chest with longhaul:" + FRAMES[which]);
         for (int i = 0; i < LOADS[which].length; i++) {
             command("item replace entity @a inventory." + i + " with minecraft:" + LOADS[which][i]);
         }
-    }
-
-    private boolean goTo(ResourceKey<Biome> biome, int time) {
-        BlockPos at = onServer(l -> {
-            var found = l.findClosestBiome3d(b -> b.is(biome), new BlockPos(0, 90, 0), 6400, 32, 64);
-            return found == null ? null : found.getFirst();
-        });
-        if (at == null) {
-            return false;
-        }
-        command("time set " + time);
-        command("tp @a %d 200 %d".formatted(at.getX(), at.getZ()));
-        for (int i = 0; i < 60 && !onServer(l -> loadedAround(l, at)); i++) {
-            context.waitTicks(10);
-        }
-        return true;
-    }
-
-    private static boolean loadedAround(ServerLevel level, BlockPos at) {
-        for (int turn = 0; turn < 360; turn += 10) {
-            double angle = Math.toRadians(turn);
-            for (int far = 40; far <= 200; far += 40) {
-                if (!level.hasChunk((int) (at.getX() + Math.cos(angle) * far) >> 4, (int) (at.getZ() + Math.sin(angle) * far) >> 4)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    /** The best spot in the loaded land around the camera. */
-    private BlockPos search(Score score) {
-        return onServer(level -> {
-            BlockPos centre = level.players().getFirst().blockPosition();
-            BlockPos best = null;
-            int bestScore = 0;
-            for (int x = -REACH; x <= REACH; x += 2) {
-                for (int z = -REACH; z <= REACH; z += 2) {
-                    int px = centre.getX() + x;
-                    int pz = centre.getZ() + z;
-                    BlockPos p = new BlockPos(px, ground(level, px, pz), pz);
-                    if (!clear(level, px, pz) || !level.getFluidState(p.below()).isEmpty()) {
-                        continue;
-                    }
-                    int s = score.of(level, p);
-                    if (s > bestScore) {
-                        bestScore = s;
-                        best = p;
-                    }
-                }
-            }
-            net.longhaul.LongHaul.LOGGER.info("SHOT {} scores {}", best, bestScore);
-            return best;
-        });
-    }
-
-    private static int ground(ServerLevel level, int x, int z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-    }
-
-    private static int top(ServerLevel level, int x, int z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-    }
-
-    /** No tree overhead, and not standing on one. */
-    private static boolean clear(ServerLevel level, int x, int z) {
-        int y = ground(level, x, z);
-        return top(level, x, z) == y && level.getBlockState(new BlockPos(x, y - 1, z)).isSolidRender();
     }
 
     private static float yaw(Vec3 dir) {

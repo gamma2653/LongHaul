@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -15,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,7 +30,7 @@ public class RequestClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("time set noon");
@@ -113,15 +116,5 @@ public class RequestClientGameTest implements FabricClientGameTest {
         String text = Component.translatable("button.longhaul.hand_over").getString();
         return context.computeOnClient(c -> c.gui.screen().children().stream()
                 .anyMatch(w -> w instanceof Button b && b.getMessage().getString().equals(text) && b.active));
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean condition, String what) {
-        if (!condition) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

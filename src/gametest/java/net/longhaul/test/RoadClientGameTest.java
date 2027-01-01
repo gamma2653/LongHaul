@@ -1,5 +1,12 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+import static net.longhaul.test.TestClient.player;
+import static net.longhaul.test.TestClient.visit;
+import static net.longhaul.test.TestClient.waitForStations;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -33,11 +40,8 @@ import net.longhaul.works.RopeLadderBlock;
 import net.longhaul.works.Ziplines;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -53,7 +57,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,13 +69,10 @@ public class RoadClientGameTest implements FabricClientGameTest {
         if (!part.equals("road") && !part.equals("roadEnd")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         TestWorldSave save;
-        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
-            creator.setSeed("longhaul");
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
-        }).create()) {
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(creator -> normalWorld(creator, "longhaul")).create()) {
             save = game.getWorldSave();
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("difficulty peaceful");
@@ -99,38 +99,6 @@ public class RoadClientGameTest implements FabricClientGameTest {
             check(context.computeOnClient(c -> Journey.of(c.player).done().size()) >= 1, "the journey survives a restart");
             check(game.getServer().computeOnServer(s -> Outposts.get(s).stations().size()) >= 3, "so does the road");
         }
-    }
-
-    static void waitForStations(ClientGameTestContext context, TestSingleplayerContext game, int count) {
-        for (int i = 0; i < 120; i++) {
-            if (game.getServer().computeOnServer(s -> Outposts.get(s).stations().size()) >= count) {
-                return;
-            }
-            context.waitTicks(10);
-        }
-        throw new AssertionError("Failed: road not worked out in time");
-    }
-
-    /** Puts the player in front of a keeper, facing them. */
-    static void visit(ClientGameTestContext context, TestSingleplayerContext game, int station) {
-        BlockPos planned = game.getServer().computeOnServer(s -> Outposts.get(s).stations().get(station).pos());
-        game.getServer().runCommand("effect give @a minecraft:slow_falling 60 0 true");
-        game.getServer().runCommand("tp @a %d %d %d".formatted(planned.getX(), planned.getY() + 20, planned.getZ()));
-        for (int i = 0; i < 60; i++) {
-            context.waitTicks(10);
-            if (game.getServer().computeOnServer(s -> Outposts.get(s).stations().get(station).keeper() != null)) {
-                break;
-            }
-        }
-        BlockPos pos = game.getServer().computeOnServer(s -> {
-            Outpost o = Outposts.get(s).stations().get(station);
-            check(o.isBuilt() && s.overworld().getEntity(o.keeper()) != null, "keeper of " + o.stop + " is there");
-            return o.pos();
-        });
-        game.getServer().runCommand("effect clear @a minecraft:slow_falling");
-        game.getServer().runCommand("tp @a %.1f %d %.1f 180 15".formatted(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.7));
-        game.getConnection().waitForChunksRender();
-        context.waitTicks(10);
     }
 
     private static void talk(ClientGameTestContext context) {
@@ -448,15 +416,5 @@ public class RoadClientGameTest implements FabricClientGameTest {
         game.getServer().runCommand("tp @a %.1f %d %.1f 165 25".formatted(base.getX() + 2.5, base.getY(), base.getZ() + 8.5));
         context.waitTicks(20);
         context.takeScreenshot("road-structures");
-    }
-
-    static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

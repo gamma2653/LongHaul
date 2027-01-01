@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -37,12 +41,10 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -52,7 +54,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -79,7 +80,7 @@ public class TwoPlayersClientGameTest implements FabricClientGameTest {
         this.context = context;
         me = part;
         other = part.equals("Host") ? "Guest" : "Host";
-        Quiet.mute(context);
+        mute(context);
         try {
             Files.createDirectories(STEPS);
             say("0");
@@ -148,11 +149,8 @@ public class TwoPlayersClientGameTest implements FabricClientGameTest {
     // The host
 
     private void host() throws IOException {
-        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
-            creator.setSeed("longhaul");
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
-        }).create()) {
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(creator -> normalWorld(creator, "longhaul")).create()) {
             TestServerContext server = game.getServer();
             // Like opening to LAN, but only for this computer, since test players have no accounts.
             server.runOnServer(s -> {
@@ -586,11 +584,5 @@ public class TwoPlayersClientGameTest implements FabricClientGameTest {
 
     private static ServerPlayer guest(MinecraftServer server) {
         return server.getPlayerList().getPlayerByName("Guest");
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

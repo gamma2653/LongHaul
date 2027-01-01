@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -19,7 +23,6 @@ import net.longhaul.road.Route;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -32,7 +35,7 @@ public class KeeperClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("time set noon");
@@ -139,15 +142,5 @@ public class KeeperClientGameTest implements FabricClientGameTest {
 
     private static List<KeeperStore.Job> jobs(MinecraftServer server, int id) {
         return KeeperStore.get(server).jobs(id, player(server).getUUID());
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
-    }
-
-    private static void check(boolean condition, String what) {
-        if (!condition) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }

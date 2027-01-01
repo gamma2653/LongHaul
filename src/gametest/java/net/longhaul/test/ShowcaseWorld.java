@@ -1,5 +1,10 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.normalWorld;
+import static net.longhaul.test.TestClient.player;
+import static net.longhaul.test.TestClient.waitForStations;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -8,8 +13,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -18,20 +21,14 @@ import net.longhaul.road.Journey;
 import net.longhaul.road.Outposts;
 import net.longhaul.works.ModBlocks;
 import net.longhaul.works.Ziplines;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
@@ -39,15 +36,12 @@ import net.minecraft.world.level.storage.LevelResource;
  * fresh kit and resets itself, and the menu is in the pause menu. It ends by visiting every stop and taking a screenshot of it.
  */
 @SuppressWarnings("UnstableApiUsage")
-public class ShowcaseWorld implements FabricClientGameTest {
-    private static final int REACH = 110;
+public class ShowcaseWorld extends StagedWorld {
     private static final String FULL = "iron_block 40|oak_log 32|barrel 4|hay_block 8|white_wool 20|lantern 2";
 
     private record Stop(String title, String tip, List<String> commands) {
     }
 
-    private ClientGameTestContext context;
-    private TestSingleplayerContext game;
     private final List<Stop> stops = new ArrayList<>();
     private final List<String> forced = new ArrayList<>();
 
@@ -56,15 +50,13 @@ public class ShowcaseWorld implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "").equals("showcase")) {
             return;
         }
-        Quiet.mute(testContext);
+        mute(testContext);
         context = testContext;
         TestWorldSave save;
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(creator -> {
             creator.setName("Long Haul Showcase");
-            creator.setSeed("longhaul");
+            normalWorld(creator, "longhaul");
             creator.setAllowCommands(true);
-            creator.setWorldType(new WorldCreationUiState.WorldTypeEntry(creator.getSettings().worldgenLoadContext()
-                    .lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
         }).create()) {
             game = world;
             for (String c : List.of("difficulty easy", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_monsters false",
@@ -73,7 +65,7 @@ public class ShowcaseWorld implements FabricClientGameTest {
                 command(c);
             }
             context.waitFor(c -> c.player.hasAttached(Journey.WAYMARK), 600);
-            RoadClientGameTest.waitForStations(context, game, 3);
+            waitForStations(context, game, 3);
             build();
             Path pack = game.getServer().computeOnServer(s -> s.getWorldPath(LevelResource.DATAPACK_DIR)).resolve("tour");
             write(pack);
@@ -117,6 +109,7 @@ public class ShowcaseWorld implements FabricClientGameTest {
         stop("The road begins", "Right-click Maren to hear the story and take the first delivery. J opens the journal, M the map.", "noon",
                 at(maren.getX() + 0.5, maren.getY(), maren.getZ() + 2.7, 180, 15));
 
+        context.runOnClient(c -> c.options.renderDistance().set(12));
         goTo(Biomes.MEADOW);
         BlockPos hill = new BlockPos(-376, 111, -1044);
         List<String> pack = new ArrayList<>(List.of(at(hill.getX() + 0.5, hill.getY(), hill.getZ() + 0.5, 0, 12)));
@@ -432,50 +425,6 @@ public class ShowcaseWorld implements FabricClientGameTest {
 
     // Finding places.
 
-    private interface Score {
-        int of(ServerLevel level, BlockPos feet);
-    }
-
-    private void command(String command) {
-        game.getServer().runCommand(command);
-    }
-
-    private <T> T onServer(Function<ServerLevel, T> what) {
-        return game.getServer().computeOnServer(s -> what.apply(s.overworld()));
-    }
-
-    private static ServerPlayer player(net.minecraft.server.MinecraftServer s) {
-        return s.getPlayerList().getPlayers().getFirst();
-    }
-
-    private void goTo(ResourceKey<Biome> biome) {
-        BlockPos at = onServer(l -> {
-            var found = l.findClosestBiome3d(b -> b.is(biome), new BlockPos(0, 90, 0), 6400, 32, 64);
-            return found == null ? null : found.getFirst();
-        });
-        if (at == null) {
-            throw new AssertionError("no " + biome);
-        }
-        command("gamemode spectator @a");
-        command("tp @a %d 200 %d".formatted(at.getX(), at.getZ()));
-        context.runOnClient(c -> c.options.renderDistance().set(12));
-        context.waitTicks(20);
-        for (int i = 0; i < 90 && !onServer(l -> loadedAround(l, at)); i++) {
-            context.waitTicks(10);
-        }
-    }
-
-    private static boolean loadedAround(ServerLevel level, BlockPos at) {
-        for (int turn = 0; turn < 360; turn += 10) {
-            for (int far = 40; far <= 168; far += 32) {
-                if (!level.hasChunk((int) (at.getX() + Math.cos(Math.toRadians(turn)) * far) >> 4, (int) (at.getZ() + Math.sin(Math.toRadians(turn)) * far) >> 4)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
     /** The most level open ground around. */
     private BlockPos flat(int r) {
         BlockPos best = search((level, p) -> {
@@ -494,45 +443,5 @@ public class ShowcaseWorld implements FabricClientGameTest {
             throw new AssertionError("nothing flat");
         }
         return best;
-    }
-
-    private BlockPos search(Score score) {
-        return search((level, p) -> clear(level, p.getX(), p.getZ()) && level.getFluidState(p.below()).isEmpty() ? 0 : -1, score);
-    }
-
-    private BlockPos search(Score usable, Score score) {
-        return onServer(level -> {
-            BlockPos centre = level.players().getFirst().blockPosition();
-            BlockPos best = null;
-            int bestScore = 0;
-            for (int x = -REACH; x <= REACH; x += 2) {
-                for (int z = -REACH; z <= REACH; z += 2) {
-                    BlockPos p = new BlockPos(centre.getX() + x, ground(level, centre.getX() + x, centre.getZ() + z), centre.getZ() + z);
-                    if (usable.of(level, p) < 0) {
-                        continue;
-                    }
-                    int s = score.of(level, p);
-                    if (s > bestScore) {
-                        bestScore = s;
-                        best = p;
-                    }
-                }
-            }
-            LongHaul.LOGGER.info("TOUR spot {} scores {}", best, bestScore);
-            return best;
-        });
-    }
-
-    private static int ground(ServerLevel level, int x, int z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-    }
-
-    private static int top(ServerLevel level, int x, int z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-    }
-
-    private static boolean clear(ServerLevel level, int x, int z) {
-        int y = ground(level, x, z);
-        return top(level, x, z) == y && level.getBlockState(new BlockPos(x, y - 1, z)).isSolidRender();
     }
 }

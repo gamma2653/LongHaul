@@ -1,5 +1,9 @@
 package net.longhaul.test;
 
+import static net.longhaul.test.TestClient.check;
+import static net.longhaul.test.TestClient.mute;
+import static net.longhaul.test.TestClient.player;
+
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -29,7 +33,7 @@ public class StoryToolsClientGameTest implements FabricClientGameTest {
         if (!System.getProperty("longhaul.clientTest", "features").equals("features")) {
             return; // Another run is doing this one.
         }
-        Quiet.mute(context);
+        mute(context);
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode survival @a");
             game.getServer().runCommand("difficulty peaceful");
@@ -63,7 +67,7 @@ public class StoryToolsClientGameTest implements FabricClientGameTest {
                     "only orders that fit can be taken");
 
             game.getServer().runOnServer(s -> {
-                var player = s.getPlayerList().getPlayers().getFirst();
+                var player = player(s);
                 Stop ilse = Settings.server().road().get(4);
                 Journey journey = Journey.START.finishStory(100).finishStory(100).finishStory(100);
                 journey.withStory(new Haul(1, 0, 1, ilse.key("name"), new BlockPos(300, 80, 0), ilse.cargo(), ilse.key("reason"), 0, -1,
@@ -114,11 +118,5 @@ public class StoryToolsClientGameTest implements FabricClientGameTest {
     private static List<Button> buttons(net.minecraft.client.gui.screens.Screen screen, String key) {
         return screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
                 .filter(b -> b.getMessage().getString().equals(Component.translatable(key).getString())).toList();
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            throw new AssertionError("Failed: " + what);
-        }
     }
 }
