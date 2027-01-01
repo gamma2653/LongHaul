@@ -545,6 +545,17 @@ public final class Encounter {
         return Toll.of(Settings.server().config().raiders(), RaiderSystem.length(player.level().getServer(), camp), weight, stacks);
     }
 
+    /**
+     * The camp's land is no longer there, so nobody can be watched any more. Whoever is out of reach by now got past, and
+     * the rest are forgotten: they may come back from anywhere. Public for tests.
+     */
+    public void lookAway(List<ServerPlayer> players, long now) {
+        if (!passing.isEmpty()) {
+            players.stream().filter(p -> passing.containsKey(p.getUUID())).forEach(p -> pass(p, now));
+            passing.clear();
+        }
+    }
+
     /** Keeps an eye on who gets by without being noticed at all. */
     private void pass(ServerPlayer player, long now) {
         if (!player.isAlive()) {

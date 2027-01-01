@@ -345,6 +345,21 @@ public class RaiderGameTest {
 
     @GameTest(maxTicks = 6000)
     public void leavingIsNotGettingPast(GameTestHelper helper) {
+        comeBackElsewhere(helper, s -> {
+            for (int i = 0; i < 20; i++) {
+                RaiderSystem.run(s.level, s.camp, List.of(), s.now++); // Out of the game, or in the Nether.
+            }
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void leavingTheLandUnloadedIsNotEither(GameTestHelper helper) {
+        // With nobody else near, the camp's land goes when they do.
+        comeBackElsewhere(helper, s -> RaiderSystem.encounter(s.camp).lookAway(List.of(), s.now));
+    }
+
+    /** Somebody comes close to a camp, is gone for a while, and then turns up on the other side of it. */
+    private static void comeBackElsewhere(GameTestHelper helper, Consumer<Scene> leave) {
         atCamp(helper, 3, s -> {
             for (int i = 0; i < 9; i++) {
                 s.load(i, Items.WOOL.white(), 1);
@@ -353,9 +368,7 @@ public class RaiderGameTest {
             s.player.setPos(at.getX() + 50.5, at.getY(), at.getZ() + 0.5); // Close enough to count, too far to be seen.
             s.run(20);
             helper.assertValueEqual(s.phase(), Phase.CALM, "what they are up to");
-            for (int i = 0; i < 20; i++) {
-                RaiderSystem.run(s.level, s.camp, List.of(), s.now++); // Out of the game, or in the Nether.
-            }
+            leave.accept(s);
             s.player.setPos(at.getX() - 80, at.getY(), at.getZ() + 0.5);
             s.run(20);
             var unnoticed = s.level.getServer().getAdvancements().get(LongHaul.id("road/unnoticed"));

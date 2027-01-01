@@ -117,10 +117,13 @@ public final class RaiderCamps extends SavedData {
             return passes.getOrDefault(player, Long.MIN_VALUE) > now;
         }
 
-        /** Whether somebody going this way has to reckon with raiders. Nobody has to on Peaceful. */
+        /**
+         * Whether somebody going this way has to reckon with raiders. Nobody has to on Peaceful. An empty camp counts once its
+         * quiet time is over: it fills again as soon as somebody comes near.
+         */
         public boolean isManned(MinecraftServer server) {
             return Settings.server().config().raiders().enabled() && server.overworld().getDifficulty() != Difficulty.PEACEFUL
-                    && (!opened || !crew.isEmpty());
+                    && (!crew.isEmpty() || server.overworld().getGameTime() >= quietUntil);
         }
 
         public int parcels(UUID owner, int run) {

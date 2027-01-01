@@ -22,7 +22,7 @@ The road has many ways to carry more: frames, attachments, animals, boats, tools
 - Three to five illagers, a banner, a smoking fire and a **stash** chest, beside the road, not on it. One or two have crossbows, and one of those does the talking. The rest have their hands free.
 - **Where:** near the middle of a leg, off the route by 24 to 48 blocks, at least 160 from any keeper's camp or possible village. At most one per leg, never before the fifth delivery. Of the legs with room for a camp, 45% get one, which is about one leg in three.
 - **The way round** is worked out when the leg is planned: `RoutePlanner` searches again with 56 blocks around the camp closed. If that costs over 25% more effort, there is no camp. The map shows it in green.
-- **Beaten camps stay empty** for seven days, for everybody. Then somebody moves in again, when nobody is looking.
+- **Beaten camps stay empty** for seven days, for everybody. Then somebody moves in again, when nobody is looking, and keepers and the map warn of them from that day on.
 
 ## Four ways past
 

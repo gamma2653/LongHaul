@@ -263,6 +263,10 @@ public final class RaiderSystem {
             if (!level.isPositionEntityTicking(camp.pos) || !level.areEntitiesLoaded(ChunkPos.pack(camp.pos))) {
                 // Nobody is missing from land that isn't there. Without this, the time away would count.
                 camp.crew.forEach(MISSING::remove);
+                Encounter encounter = ENCOUNTERS.get(camp.id);
+                if (encounter != null) {
+                    encounter.lookAway(level.players(), level.getGameTime());
+                }
                 continue;
             }
             if (due) {
