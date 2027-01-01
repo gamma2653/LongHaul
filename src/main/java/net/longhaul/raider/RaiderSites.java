@@ -108,7 +108,7 @@ public final class RaiderSites {
 
     /** From a place to the nearest point of a way, seen from above. */
     public static double distance(List<BlockPos> path, BlockPos pos) {
-        double best = path.isEmpty() ? Double.MAX_VALUE : flat(path.getFirst(), pos);
+        double best = path.isEmpty() ? Double.MAX_VALUE : Route.flat(path.getFirst(), pos);
         for (int i = 1; i < path.size(); i++) {
             best = Math.min(best, distance(path.get(i - 1), path.get(i), pos));
         }
@@ -123,19 +123,15 @@ public final class RaiderSites {
         return Math.hypot(from.getX() + dx * at - pos.getX(), from.getZ() + dz * at - pos.getZ());
     }
 
-    static double flat(BlockPos a, BlockPos b) {
-        return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
-    }
-
     /** How far along the way somebody passes the camp. */
     public static int along(List<BlockPos> path, BlockPos camp) {
         double walked = 0;
         double nearest = Double.MAX_VALUE;
         double best = 0;
         for (int i = 0; i < path.size(); i++) {
-            walked += i == 0 ? 0 : flat(path.get(i - 1), path.get(i));
-            if (flat(path.get(i), camp) < nearest) {
-                nearest = flat(path.get(i), camp);
+            walked += i == 0 ? 0 : Route.flat(path.get(i - 1), path.get(i));
+            if (Route.flat(path.get(i), camp) < nearest) {
+                nearest = Route.flat(path.get(i), camp);
                 best = walked;
             }
         }

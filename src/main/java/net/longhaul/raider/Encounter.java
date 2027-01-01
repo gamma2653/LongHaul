@@ -22,6 +22,7 @@ import net.longhaul.raider.Manner.Mood;
 import net.longhaul.raider.RaiderCamps.Camp;
 import net.longhaul.road.Deliveries;
 import net.longhaul.road.Parcel;
+import net.longhaul.road.Route;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -151,7 +152,7 @@ public final class Encounter {
     }
 
     private double away(ServerPlayer player) {
-        return RaiderSites.flat(camp.pos, player.blockPosition());
+        return Route.flat(camp.pos, player.blockPosition());
     }
 
     private ServerPlayer find(List<ServerPlayer> players, UUID id) {

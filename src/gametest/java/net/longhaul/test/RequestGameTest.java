@@ -17,8 +17,8 @@ import net.longhaul.keeper.Request;
 import net.longhaul.keeper.Request.Kind;
 import net.longhaul.keeper.Requests;
 import net.longhaul.keeper.Requests.Progress;
+import net.longhaul.road.CampKeeping;
 import net.longhaul.road.Journey;
-import net.longhaul.road.OutpostSystem;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Parcel;
@@ -239,9 +239,9 @@ public class RequestGameTest {
                 // Ticks run as fast as they can here, and a busy machine loads land slower than it runs through them all.
                 LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
             }
-            OutpostSystem.tend(level, outposts, here);
+            CampKeeping.tend(level, outposts, here);
             helper.assertValueEqual(here.stage(), 1, "stage");
-            OutpostSystem.tend(level, outposts, here);
+            CampKeeping.tend(level, outposts, here);
             helper.assertValueEqual(here.stage(), 1, "stage, looked after again");
         });
     }

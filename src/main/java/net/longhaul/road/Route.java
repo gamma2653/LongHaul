@@ -34,7 +34,7 @@ public record Route(List<BlockPos> path, int distance, int climb, int steepest, 
 
         /** What the tool has to manage: the height of a cliff, the width of a canyon or the length of a rope. */
         public int size() {
-            int across = (int) Math.round(Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ()));
+            int across = (int) Math.round(flat(from, to));
             int down = Math.abs(to.getY() - from.getY());
             return switch (kind) {
                 case CLIFF -> down;
@@ -54,6 +54,11 @@ public record Route(List<BlockPos> path, int distance, int climb, int steepest, 
             Work.CODEC.listOf().optionalFieldOf("works", List.of()).forGetter(Route::works),
             Codec.INT.optionalFieldOf("water", 0).forGetter(Route::water)
     ).apply(i, Route::new));
+
+    /** How far apart two places are on the map, whatever their height. */
+    public static double flat(BlockPos a, BlockPos b) {
+        return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
+    }
 
     /** A route on dry land. */
     public Route(List<BlockPos> path, int distance, int climb, int steepest, int effort) {

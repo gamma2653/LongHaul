@@ -361,7 +361,7 @@ public final class Deliveries {
     // Orders
 
     static int distance(Outpost a, Outpost b) {
-        return (int) Math.hypot(a.pos().getX() - b.pos().getX(), a.pos().getZ() - b.pos().getZ());
+        return (int) Route.flat(a.pos(), b.pos());
     }
 
     /** Today's orders. They depend only on the outpost, the day and which other outposts are known, so they hold still. */
@@ -423,7 +423,7 @@ public final class Deliveries {
         Haul haul = new Haul(journey.runs() + 1, here.id, to.id, to.name, to.pos(), offer.cargo(), offer.reason(), offer.pay(), deadline, Route.NONE);
         journey.withOrder(haul).save(player);
         Parcel.create(player, haul, 100).forEach(parcel -> Parcel.load(player, parcel));
-        OutpostSystem.routeOrder(player, here, to, haul.run());
+        RoadPlanning.routeOrder(player, here, to, haul.run());
         sound(player, true);
         return true;
     }

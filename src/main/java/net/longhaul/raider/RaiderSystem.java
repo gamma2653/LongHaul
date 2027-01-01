@@ -201,7 +201,7 @@ public final class RaiderSystem {
         Function<BlockPos, BlockPos> settle = generated ? pos -> CampSites.raiderSite(level, pos) : pos -> pos;
         var border = level.getWorldBorder();
         return RaiderSites.find(ground, (x, z) -> border.isWithinBounds(x, z), route, settle,
-                pos -> known.stream().allMatch(k -> RaiderSites.flat(k, pos) >= RaiderSites.CLEAR)
+                pos -> known.stream().allMatch(k -> Route.flat(k, pos) >= RaiderSites.CLEAR)
                         && CampSites.around(level, pos, RaiderSites.CLEAR).isEmpty() && !CampSites.mayHaveVillage(level, pos, RaiderSites.CLEAR),
                 config.detour(), random, Settings.server().config().boats());
     }
@@ -301,7 +301,7 @@ public final class RaiderSystem {
     }
 
     private static boolean isAnybodyWithin(ServerLevel level, Camp camp, double range) {
-        return level.players().stream().anyMatch(p -> !p.isSpectator() && RaiderSites.flat(p.blockPosition(), camp.pos) < range);
+        return level.players().stream().anyMatch(p -> !p.isSpectator() && Route.flat(p.blockPosition(), camp.pos) < range);
     }
 
     /** Looks after one camp whose land is loaded. */
@@ -530,7 +530,7 @@ public final class RaiderSystem {
         if (camp.crew.isEmpty()) {
             camp.passes.clear();
             if (by instanceof ServerPlayer) {
-                level.players().stream().filter(p -> RaiderSites.flat(p.blockPosition(), camp.pos) <= SHARED && !PackSlots.isExempt(p)).forEach(p -> beaten(p, camp));
+                level.players().stream().filter(p -> Route.flat(p.blockPosition(), camp.pos) <= SHARED && !PackSlots.isExempt(p)).forEach(p -> beaten(p, camp));
             }
         }
     }
