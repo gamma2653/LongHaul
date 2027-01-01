@@ -13,7 +13,7 @@ The road has many ways to carry more: frames, attachments, animals, boats, tools
 1. **You see them first.** The keeper tells you before you set off, the map marks them, and a camp has tall smoke and a banner. No ambush out of nowhere.
 2. **There is always a way round,** and it is never much longer.
 3. **They are after the cargo.** Being robbed is a setback you can put right, not a death.
-4. **Nothing is gone for good.** What they take lies in their camp until somebody fetches it, and a delivery can always be packed again.
+4. **Nothing is gone for good.** What they take lies in their camp until somebody fetches it, and a story delivery can always be packed again.
 5. **Firelight is still safe.** They stop at a keeper's camp like any monster.
 6. **Your load decides how it goes,** and how you carry it counts for more than how big it is.
 
@@ -82,8 +82,8 @@ An empty back gets *"Nothing worth taking."* and is left alone.
 
 Raiders take parcels too, of orders and of the story.
 
-- **Stolen.** The journal says how many they have, and the map marks the camp. Parcels take a knock when they are pulled off, then wait in the stash for ever and don't wear out. Fetch them whenever you like. Opening the stash while they watch starts a chase, also if you paid.
-- **Lost.** If fetching them is not an option, go back to the sender and choose *Give up for lost*. They pack the delivery again, in worse condition. The old parcels are void from then on, and vanish from the stash.
+- **Stolen.** The journal says how many they have, and the map marks the camp. Parcels take a knock when they are pulled off, then wait in the stash for ever and don't wear out. Fetch them whenever you like. Opening or breaking the stash while they watch starts a chase, also if you paid.
+- **Lost.** If fetching them is not an option, go back to the sender of a story delivery and choose *Give up for lost*. They pack it again, in worse condition. The old parcels are void from then on, and vanish from the stash. Nobody packs an order again: that one can only be dropped, in the journal.
 
 There is no timer. The road can never get stuck, and nothing is paid twice.
 
@@ -114,7 +114,7 @@ There is no timer. The road can never get stuck, and nothing is paid twice.
 - `RaiderSites` finds the place, `RaiderStructure` and `RaiderPiece` generate the camp with the world. In land that already exists it is only built where nobody has lived, or there is none.
 - `RaiderCamps` is the saved state. What a thief carries is kept there and not on them, so it can't get lost with them.
 - `Encounter` is what goes on between a camp and one player at a time. It is forgotten when the server stops. `RaiderGoal` only moves them, and `Manner` is what clients are told: `RaiderLook` turns it into poses.
-- On Peaceful nobody mans the camps.
+- On Peaceful nobody mans the camps, so nobody warns of them and orders pay nothing extra.
 - Operators can make a camp with `/longhaul raiders place [size]`, and end the nearest with `/longhaul raiders remove`.
 
 ## Can the way round be trusted?

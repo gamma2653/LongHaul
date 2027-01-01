@@ -191,7 +191,9 @@ public class JournalScreen extends Screen {
         y = Ui.text(graphics, font, Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held), x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;
         int stolen = Stolen.count(minecraft.player, haul.run());
         if (stolen > 0) {
-            y = Ui.text(graphics, font, Component.translatable("screen.longhaul.stolen", stolen), x, y, inner, Ui.BAD) + 3;
+            // Only the story's keepers pack a delivery again.
+            String advice = selected == ORDER ? "screen.longhaul.stolen_order" : "screen.longhaul.stolen";
+            y = Ui.text(graphics, font, Component.translatable(advice, stolen), x, y, inner, Ui.BAD) + 3;
         }
         if (!haul.route().path().isEmpty()) {
             Ui.route(graphics, font, haul.route(), haul.cargo(), x, y, inner);

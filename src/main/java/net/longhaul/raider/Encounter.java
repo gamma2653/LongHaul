@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -80,12 +81,16 @@ public final class Encounter {
     private static final int LINE_TICKS = 70;
     private static final int LEAVE_ALONE_TICKS = 300;
     private static final int DAZED_TICKS = 40;
+    /** From one try to the next: as long as a hit shields somebody from another. Shields wear with every try. */
+    private static final int HIT_TICKS = 10;
     private static final int PRICE_TICKS = 300;
     /** Somebody with nothing to take keeps them busy, and they pay less heed to others. */
     private static final float DISTRACTED = 0.5F;
     private static final int KNOCKED = 12;
     /** Nobody is killed for their cargo: with less health than this left, they only shove. */
     private static final float MERCY = 2;
+    /** What the game makes of a monster's hit on Hard. */
+    private static final float HARD = 1.5F;
 
     final Camp camp;
     private Phase phase = Phase.CALM;
@@ -103,10 +108,16 @@ public final class Encounter {
     private boolean picky;
     private int wanted;
     private int taken;
+    /** Whether the chase is done but for those still running with something. */
+    private boolean over;
     private final Map<UUID, Long> dazed = new HashMap<>();
     private final Map<UUID, Long> hush = new HashMap<>();
     private final Map<UUID, Long> leaveAlone = new HashMap<>();
     private final Map<UUID, Long> priced = new HashMap<>();
+    /** The price each was told. */
+    private final Map<UUID, Integer> named = new HashMap<>();
+    /** When each raider may try to hit again. */
+    private final Map<UUID, Long> nextHit = new HashMap<>();
     private final Map<UUID, Passing> passing = new HashMap<>();
 
     Encounter(Camp camp) {
@@ -197,6 +208,7 @@ public final class Encounter {
     /** One tick. {@code crew} is everybody of the camp who is there. */
     void tick(ServerLevel level, RaiderCamps camps, List<AbstractIllager> crew, List<ServerPlayer> players, long now) {
         if (crew.isEmpty()) {
+            passing.clear();
             if (phase != Phase.CALM) {
                 calm(now);
             }
@@ -204,6 +216,8 @@ public final class Encounter {
         }
         boolean looks = now % LOOK_INTERVAL == 0;
         if (looks) {
+            // Whoever left the game or the Overworld didn't get past.
+            passing.keySet().removeIf(id -> find(players, id) == null);
             players.forEach(p -> pass(p, now));
         }
         ServerPlayer player = mark == null ? null : find(players, mark);
@@ -346,6 +360,7 @@ public final class Encounter {
         mark = player.getUUID();
         notice(player);
         enter(Phase.CHASING, now);
+        over = false;
         wanted = (int) crew.stream().filter(r -> isSnatcher(r, crew)).count();
         AbstractIllager blows = crew.stream().filter(r -> !(r instanceof Vindicator)).findFirst().orElse(crew.getFirst());
         level.playSound(null, blows, ModSounds.HORN, SoundSource.HOSTILE, 3, 1);
@@ -355,7 +370,7 @@ public final class Encounter {
     private void chase(ServerLevel level, RaiderCamps camps, List<AbstractIllager> crew, ServerPlayer player, long now) {
         boolean carrying = crew.stream().anyMatch(r -> camp.carried.containsKey(r.getUUID()));
         boolean gone = player == null || !isFair(player) || away(player) > REACH || now - since > CHASE_TICKS;
-        boolean over = gone || taken >= wanted || !fought && prey(player, picky).isEmpty();
+        over = gone || taken >= wanted || !fought && prey(player, picky).isEmpty();
         if (over && !carrying) {
             if (taken > 0) {
                 camp.passes.put(mark, now + Settings.server().config().raiders().passTicks());
@@ -376,19 +391,22 @@ public final class Encounter {
         for (AbstractIllager raider : crew) {
             boolean free = !over && !camp.carried.containsKey(raider.getUUID()) && dazed.getOrDefault(raider.getUUID(), 0L) <= now;
             LivingEntity target = free && isSnatcher(raider, crew) ? target(raider, player) : null;
-            if (target != null && raider.isWithinMeleeAttackRange(target)) {
-                snatch(level, camps, raider, player, target, now);
+            if (target != null && nextHit.getOrDefault(raider.getUUID(), 0L) <= now && raider.isWithinMeleeAttackRange(target)
+                    && !snatch(level, camps, raider, player, target, now)) {
+                nextHit.put(raider.getUUID(), now + HIT_TICKS);
             }
-            boolean shoots = fought && !over && !(raider instanceof Vindicator);
-            if (shoots != (raider.getTarget() != null)) {
-                raider.setTarget(shoots ? player : null);
+            // Whoever has something runs with it instead. Somebody else may have joined the fight since the last shot.
+            boolean shoots = fought && !over && !(raider instanceof Vindicator) && !camp.carried.containsKey(raider.getUUID());
+            ServerPlayer aim = shoots ? player : null;
+            if (raider.getTarget() != aim) {
+                raider.setTarget(aim);
             }
         }
     }
 
     /** Whom a snatcher goes for: whatever is nearest of what there is to take, or the player themselves in a fight. */
     LivingEntity target(AbstractIllager raider, ServerPlayer player) {
-        if (taken >= wanted) {
+        if (over || taken >= wanted) {
             return null;
         }
         return prey(player, picky).stream().min(Comparator.comparingDouble(raider::distanceToSqr)).orElse(fought ? player : null);
@@ -435,7 +453,8 @@ public final class Encounter {
     }
 
     private static boolean strike(ServerLevel level, AbstractIllager raider, ServerPlayer player, float damage) {
-        if (damage <= 0 || player.getHealth() - damage < MERCY) {
+        float felt = level.getDifficulty() == Difficulty.HARD ? damage * HARD : damage;
+        if (damage <= 0 || player.getHealth() - felt < MERCY) {
             float shove = Settings.server().config().balance().hit() * 0.5F;
             BalanceSystem.push(player, player.getRandom().nextBoolean() ? shove : -shove);
             return true;
@@ -487,14 +506,15 @@ public final class Encounter {
         if (phase != Phase.CALM && phase != Phase.WATCHING && !asked) {
             return;
         }
-        if (!asked && priced.getOrDefault(player.getUUID(), 0L) <= now) {
-            int price = price(player);
+        int price = asked ? toll : price(player);
+        // Nobody pays more than they were told: with more on their back by now, they hear the new price first.
+        if (!asked && (priced.getOrDefault(player.getUUID(), 0L) <= now || price > named.getOrDefault(player.getUUID(), 0))) {
             say(raider, Line.PRICE, now, price);
             tell(player, Component.translatable("message.longhaul.raiders_toll", price));
             priced.put(player.getUUID(), now + PRICE_TICKS);
+            named.put(player.getUUID(), price);
             return;
         }
-        int price = asked ? toll : price(player);
         if (Loot.emeralds(player) < price) {
             say(raider, Line.BROKE, now, price);
             return;
@@ -527,6 +547,10 @@ public final class Encounter {
 
     /** Keeps an eye on who gets by without being noticed at all. */
     private void pass(ServerPlayer player, long now) {
+        if (!player.isAlive()) {
+            passing.remove(player.getUUID());
+            return;
+        }
         Passing past = passing.get(player.getUUID());
         double away = away(player);
         int stacks = PackLoad.of(player).height();
@@ -537,7 +561,7 @@ public final class Encounter {
         } else if (away > REACH) {
             passing.remove(player.getUUID());
             // Out again somewhere else than where they came in.
-            if (past.unnoticed && past.close && past.from.distanceTo(player.position()) >= REACH) {
+            if (past.unnoticed && past.close && stacks >= PROUD && past.from.distanceTo(player.position()) >= REACH) {
                 Deliveries.award(player, "unnoticed");
             }
         } else if (stacks < PROUD || PackSlots.isExempt(player)) {

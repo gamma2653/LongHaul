@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -116,9 +117,10 @@ public final class RaiderCamps extends SavedData {
             return passes.getOrDefault(player, Long.MIN_VALUE) > now;
         }
 
-        /** Whether somebody going this way has to reckon with raiders. */
-        public boolean isManned() {
-            return Settings.server().config().raiders().enabled() && (!opened || !crew.isEmpty());
+        /** Whether somebody going this way has to reckon with raiders. Nobody has to on Peaceful. */
+        public boolean isManned(MinecraftServer server) {
+            return Settings.server().config().raiders().enabled() && server.overworld().getDifficulty() != Difficulty.PEACEFUL
+                    && (!opened || !crew.isEmpty());
         }
 
         public int parcels(UUID owner, int run) {
@@ -178,8 +180,8 @@ public final class RaiderCamps extends SavedData {
     }
 
     /** Whether somebody walking straight from one place to the other comes past a manned camp. */
-    public boolean areBetween(BlockPos from, BlockPos to) {
-        return all.stream().anyMatch(c -> c.isManned() && RaiderSites.distance(from, to, c.pos) <= RaiderSites.BERTH);
+    public boolean areBetween(MinecraftServer server, BlockPos from, BlockPos to) {
+        return all.stream().anyMatch(c -> c.isManned(server) && RaiderSites.distance(from, to, c.pos) <= RaiderSites.BERTH);
     }
 
     public Camp add(BlockPos pos, int from, int to, int size, List<BlockPos> detour, int extra) {
