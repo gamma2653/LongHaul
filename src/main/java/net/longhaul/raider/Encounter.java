@@ -351,7 +351,8 @@ public final class Encounter {
         enter(Phase.STILL, now);
     }
 
-    private static boolean isSnatcher(AbstractIllager raider, List<AbstractIllager> crew) {
+    /** Whether this one does the taking: those with their hands free, or anybody if there are none. */
+    static boolean isSnatcher(AbstractIllager raider, List<AbstractIllager> crew) {
         return raider instanceof Vindicator || crew.stream().noneMatch(Vindicator.class::isInstance);
     }
 

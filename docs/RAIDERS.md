@@ -70,7 +70,7 @@ An empty back gets *"Nothing worth taking."* and is left alone.
 
 ## Being robbed
 
-- They wait 8 seconds for an answer. Then a horn sounds, and those with free hands run at you. A hit does half a heart, shoves your balance, and takes the **top slot**. A shield stops it. With almost no health left they only shove.
+- They wait 8 seconds for an answer. Then a horn sounds, and those with free hands run at you. If there are none left, those with crossbows do it. A hit does half a heart, shoves your balance, and takes the **top slot**. A shield stops it. With almost no health left they only shove.
 - The thief runs for the stash, slower the heavier it is. Hit them and they drop it.
 - **Junk works once.** With dirt or cobblestone on top, the first one throws it away and is annoyed. After that they look for the topmost thing worth having.
 - Each takes one slot. Once they have as many as there are hands, the camp is content and leaves you alone for 20 minutes.
