@@ -3,9 +3,9 @@
   <img src="docs/images/banner.png" alt="Long Haul, written in the smoke of a campfire on a hilltop. A porter climbs up to the camp while the load on their back goes over">
 </picture>
 
-# Long Haul (Minecraft mod, early prototype)
+# Long Haul
 
-Long Haul is a Fabric mod about carrying things across hard country. Your inventory is a load strapped to your back: you can see it, it has weight, and if you lose your balance it falls off.
+Long Haul is a Minecraft mod about carrying things across hard country. Your inventory is a load strapped to your back: you can see it, it has weight, and if you lose your balance it falls off.
 
 It's inspired by *Death Stranding*, and the way that game makes a journey out of every delivery. Long Haul is a fan's own take on the idea, and is not associated with *Death Stranding* or its makers.
 
@@ -18,9 +18,40 @@ It's inspired by *Death Stranding*, and the way that game makes a journey out of
 | ![Hay and wool go over the side of a hill, away from a player who lost their balance](docs/images/stumble.jpg) | ![A loaded porter talks to Tobin the Shepherd beside a campfire at dusk](docs/images/camp.jpg) |
 | **Mind the slope.** Lose your balance and the top of the stack goes without you. | **Someone is waiting.** Every delivery ends at a fire, with a reason it mattered. |
 
-The design is in [docs/DESIGN.md](docs/DESIGN.md).
+**Start:** [Install](#install) · [Controls](#controls) · [Settings](#settings)
+<br>**Carrying:** [Your load](#your-load) · [Attachments](#attachments) · [Boats](#boats) · [Pack animals](#pack-animals)
+<br>**The world:** [The road](#the-road) · [Camps](#camps) · [Raiders](#raiders) · [The map](#the-map) · [Outposts](#outposts)
+<br>**Building:** [Road tools](#road-tools) · [Building blocks](#building-blocks) · [Camp kit](#camp-kit)
+<br>**The project:** [Not yet](#not-yet) · [Developing](#developing) · [License](#license)
 
-## What works
+## Install
+
+Long Haul is an early prototype, for Fabric on Minecraft 26.4.1.
+
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.4.1.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `longhaul-<version>.jar` from the [latest release](https://github.com/gamma2653/LongHaul/releases/latest) in the `mods` folder. For multiplayer, the server and every player need both.
+
+You can add it to an existing world:
+
+- **Your items** stay where they are. You can take out what is beyond your frame's height but not put more in, and it counts toward weight and balance.
+- **Camps** generate in land nobody has explored yet. In explored land, the story road's camps are set up in empty space. Camps from older versions get a bedroll and the workstations they have grown into, wherever there's free space.
+
+If you remove the mod, you lose its own items and blocks, anything in lockers or left with keepers, and your progress on the road. The rest of your inventory is safe.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| Q / E | lean left / right **while you carry a load**. They don't drop items or open the inventory until the pack is empty |
+| J | open the journal |
+| M | open the map |
+| G | thank the builder of what you're standing on or riding |
+| B | open the pack. Its *Inventory* button leads to armour and crafting, and a crafting board or small furnace has its own |
+| V | use the wind charge vent |
+
+All of them can be rebound. If you move leaning to other keys, Q and E go back to normal.
+
+## Your load
 
 - **Pack.** Apart from the hotbar and offhand, everything you carry is stacked on your back. The frame you wear sets how many stacks fit. Chests and other screens show the same slots, with the ones you can't use shaded.
 - **Visible load.** The stack is drawn on your back for you and other players, and tilts as you lose balance. In first person a small tower in the corner shows it instead.
@@ -192,38 +223,18 @@ A camp you carry: craft it from six canvas, a bedroll, a campfire and a crafting
 - **It isn't safe.** Monsters still come, unlike at a keeper's camp.
 - **It isn't a building.** It never counts toward your blocks on an outpost's land. It can't be pitched inside a keeper's camp or within 4 blocks of what another player built with road tools or on an outpost's land.
 
-## Controls
-
-| Key | Action |
-|---|---|
-| Q / E | lean left / right **while you carry a load**. They don't drop items or open the inventory until the pack is empty |
-| J | open the journal |
-| M | open the map |
-| G | thank the builder of what you're standing on or riding |
-| B | open the pack. Its *Inventory* button leads to armour and crafting, and a crafting board or small furnace has its own |
-| V | use the wind charge vent |
-
-All of them can be rebound. If you move leaning to other keys, Q and E go back to normal.
-
-## Install
-
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.4.1.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `longhaul-<version>.jar` from the [latest release](https://github.com/gamma2653/LongHaul/releases/latest) in the `mods` folder. For multiplayer, the server and every player need both.
-
-You can add it to an existing world. Items beyond your frame's height stay where they are: you can take them out, but not put more in, and they count toward weight and balance. Camps generate in land nobody has explored yet. In land that has been explored, the story road's camps are set up in empty space, and camps from older versions get a bedroll and the workstations they have grown into, wherever there's free space. If you remove the mod you lose its own items and blocks, anything in lockers or left with keepers, and your progress on the road. The rest of your inventory is safe.
-
 ## Settings
 
 - `config/longhaul.json` is written on first start. It holds the load effects, balance strengths, stumbling, ranks, building limits (`territory`, which can be turned off), whether new parts of the road are laid out (`road`), how far firelight reaches, when camps grow and how much their stew feeds you (`camps`), how much keepers mind and how fast, and how many of them ask for how much (`keepers`), how far you see for the map (`map_radius_chunks`), what rain does to fragile cargo (`exposure`), where camp kits may be pitched (`camp_kit`: how far from other players' builds, and whether outside the Overworld, where the bedroll explodes in the Nether like any bed), how boats, waves and spray behave and what water costs the road (`boats`), how long animals work on a feed and how much a lopsided load matters (`animals`), how many raiders there are, how well they see and what they ask for (`raiders`, which can be turned off), and `block_main_inventory` (set it to `false` to get all 27 slots back). On a server, the server's file counts. `/reload` applies changes.
 - Item weights, frames, attachments, pack animals and their tack, the road's stops, the outposts' orders, the lands (how camps look, what things are called and what keepers sell), what keepers can grow and what they ask for are data pack files: see `weights`, `frames`, `attachments`, `animals`, `tack`, `road`, `orders`, `lands`, `growing` and `requests` under `data/longhaul` in `src/main/resources`.
 
-## Build
-
-To build it yourself, run `./gradlew build`. The jar ends up in `build/libs`. Gradle needs any Java 17 or newer to start, and downloads the Java 25 that Minecraft needs by itself.
-
 ## Not yet
 
-Sleds and carts, and hazards such as storms. See the design.
+Sleds and carts, and hazards such as storms.
+
+## Developing
+
+How to build, change and test the mod is in [docs/DEVELOPING.md](docs/DEVELOPING.md), and the ideas behind it are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## License
 
