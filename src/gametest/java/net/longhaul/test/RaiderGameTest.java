@@ -5,7 +5,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.longhaul.LongHaul;
 import net.longhaul.item.ModItems;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.raider.Encounter.Phase;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.equine.Donkey;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,6 +71,21 @@ public class RaiderGameTest {
 
         AbstractIllager snatcher() {
             return crew().stream().filter(Vindicator.class::isInstance).findFirst().orElseThrow();
+        }
+
+        AbstractIllager guard() {
+            return crew().stream().filter(Pillager.class::isInstance).findFirst().orElseThrow();
+        }
+
+        void hit(AbstractIllager raider, ServerPlayer by, float damage) {
+            raider.hurtServer(level, level.damageSources().playerAttack(by), damage);
+        }
+
+        /** Stands on the stash and breaks it, as far as the raiders can tell. */
+        void breakStash() {
+            BlockPos stash = camp.stash();
+            player.setPos(stash.getX() + 0.5, stash.getY() + 1, stash.getZ() + 0.5);
+            PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, stash, level.getBlockState(stash), level.getBlockEntity(stash));
         }
 
         Phase phase() {
@@ -260,6 +278,121 @@ public class RaiderGameTest {
     }
 
     @GameTest(maxTicks = 6000)
+    public void aThiefWithACrossbowRunsToo(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            for (int i = 0; i < 4; i++) {
+                s.load(i, Items.GOLD_INGOT, 8);
+            }
+            s.hit(s.snatcher(), s.player, 1); // Now there are two things to take, and then nobody else to take them.
+            s.crew().stream().filter(Vindicator.class::isInstance).forEach(r -> s.hit(r, s.player, 1000));
+            helper.assertValueEqual(s.crew().size(), 1, "raiders left");
+            AbstractIllager raider = s.guard();
+            raider.setPos(s.player.position().add(0.8, 0, 0));
+            s.run(1);
+            helper.assertTrue(s.camp.carriedBy(raider.getUUID()).is(Items.GOLD_INGOT), "took something");
+            s.run(1);
+            helper.assertTrue(raider.getTarget() == null, "and stops shooting, or it would never run");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void crossbowsFollowTheFight(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            ServerPlayer other = BoatGameTest.player(helper, GameType.SURVIVAL);
+            other.setPos(s.player.position().add(3, 0, 0));
+            List<ServerPlayer> both = List.of(s.player, other);
+            AbstractIllager guard = s.guard();
+            s.hit(guard, s.player, 1);
+            RaiderSystem.run(s.level, s.camp, both, s.now++);
+            helper.assertTrue(guard.getTarget() == s.player, "aims at whoever started it");
+            s.hit(guard, other, 4); // Harder, or the first hit would shield from it.
+            RaiderSystem.run(s.level, s.camp, both, s.now++);
+            helper.assertTrue(guard.getTarget() == other, "and then at whoever hit last");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void killingOneAtABlowIsAFightToo(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            s.load(0, Items.GOLD_INGOT, 8);
+            s.hit(s.snatcher(), s.player, 1000);
+            helper.assertValueEqual(s.crew().size(), 2, "raiders left");
+            helper.assertValueEqual(s.phase(), Phase.CHASING, "what they are up to");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void breakingTheStashIsNoticed(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            s.load(0, Items.GOLD_INGOT, 8);
+            s.breakStash();
+            helper.assertValueEqual(s.phase(), Phase.CHASING, "what they are up to");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void emptyingTheStashIsNotGettingAway(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            s.breakStash();
+            s.run(1);
+            helper.assertValueEqual(s.phase(), Phase.CALM, "with nothing to take");
+            s.load(0, Items.IRON_INGOT, 64);
+            s.runUntil(Phase.THREATENING, 200); // Sooner than they would look again at somebody who got away.
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void nobodyPaysMoreThanTheyWereTold(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            s.load(0, Items.IRON_INGOT, 1);
+            s.player.getInventory().setItem(0, new ItemStack(Items.EMERALD, 64));
+            AbstractIllager raider = s.crew().getFirst();
+            RaiderSystem.talk(raider, s.player);
+            for (int i = 1; i < 20; i++) {
+                s.load(i, Items.IRON_INGOT, 64);
+            }
+            RaiderSystem.talk(raider, s.player);
+            helper.assertValueEqual(s.player.getInventory().countItem(Items.EMERALD), 64, "emeralds while the price goes up");
+            RaiderSystem.talk(raider, s.player);
+            helper.assertTrue(s.player.getInventory().countItem(Items.EMERALD) < 64, "paid the new price");
+            helper.assertValueEqual(s.phase(), Phase.LETTING_BY, "what they are up to");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void leavingIsNotGettingPast(GameTestHelper helper) {
+        comeBackElsewhere(helper, s -> {
+            for (int i = 0; i < 20; i++) {
+                RaiderSystem.run(s.level, s.camp, List.of(), s.now++); // Out of the game, or in the Nether.
+            }
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void leavingTheLandUnloadedIsNotEither(GameTestHelper helper) {
+        // With nobody else near, the camp's land goes when they do.
+        comeBackElsewhere(helper, s -> RaiderSystem.encounter(s.camp).lookAway(List.of(), s.now));
+    }
+
+    /** Somebody comes close to a camp, is gone for a while, and then turns up on the other side of it. */
+    private static void comeBackElsewhere(GameTestHelper helper, Consumer<Scene> leave) {
+        atCamp(helper, 3, s -> {
+            for (int i = 0; i < 9; i++) {
+                s.load(i, Items.WOOL.white(), 1);
+            }
+            BlockPos at = s.camp.pos();
+            s.player.setPos(at.getX() + 50.5, at.getY(), at.getZ() + 0.5); // Close enough to count, too far to be seen.
+            s.run(20);
+            helper.assertValueEqual(s.phase(), Phase.CALM, "what they are up to");
+            leave.accept(s);
+            s.player.setPos(at.getX() - 80, at.getY(), at.getZ() + 0.5);
+            s.run(20);
+            var unnoticed = s.level.getServer().getAdvancements().get(LongHaul.id("road/unnoticed"));
+            helper.assertFalse(s.player.getAdvancements().getOrStartProgress(unnoticed).isDone(), "an advancement for coming back somewhere else");
+        });
+    }
+
+    @GameTest(maxTicks = 6000)
     public void nothingIsLostWithARaider(GameTestHelper helper) {
         atCamp(helper, 3, s -> {
             s.load(0, Items.DIAMOND_BLOCK, 2);
@@ -280,7 +413,7 @@ public class RaiderGameTest {
             for (AbstractIllager raider : s.crew()) {
                 raider.hurtServer(s.level, s.level.damageSources().playerAttack(s.player), 1000);
             }
-            helper.assertTrue(s.camp.crew().isEmpty() && !s.camp.isManned(), "nobody left");
+            helper.assertTrue(s.camp.crew().isEmpty() && !s.camp.isManned(s.level.getServer()), "nobody left");
             RaiderSystem.tend(s.level, s.camps, s.camp, s.level.getGameTime() + 6 * 24000);
             helper.assertTrue(s.camp.crew().isEmpty(), "nor after six days");
             RaiderSystem.tend(s.level, s.camps, s.camp, s.level.getGameTime() + 7 * 24000 + 1);

@@ -75,7 +75,7 @@ final class RaiderGoal extends Goal {
                     approach(mark, encounter.isSpokesman(raider) ? IN_YOUR_FACE : BEHIND);
                 }
             }
-            case CHASING -> chase(encounter, mark, camp, level.getGameTime());
+            case CHASING -> chase(level, encounter, mark, camp);
             default -> raider.getNavigation().stop();
         }
     }
@@ -122,16 +122,18 @@ final class RaiderGoal extends Goal {
         }
     }
 
-    private void chase(Encounter encounter, ServerPlayer mark, Camp camp, long now) {
+    /** Those who do the taking go all the way. The others stay behind them. */
+    private void chase(ServerLevel level, Encounter encounter, ServerPlayer mark, Camp camp) {
         LivingEntity target = mark == null ? null : encounter.target(raider, mark);
+        boolean snatches = Encounter.isSnatcher(raider, RaiderSystem.crew(level, camp));
         if (target == null) {
             go(seat(camp), STEP_UP);
-        } else if (!encounter.isFree(raider, now)) {
+        } else if (!encounter.isFree(raider, level.getGameTime())) {
             raider.getNavigation().stop();
-        } else if (raider instanceof Vindicator || raider.distanceTo(target) > BEHIND) {
+        } else if (snatches || raider.distanceTo(target) > BEHIND) {
             raider.getLookControl().setLookAt(target, 30, 30);
             if (raider.tickCount % REPATH == 0) {
-                raider.getNavigation().moveTo(target, raider instanceof Vindicator ? CHASE : STEP_UP);
+                raider.getNavigation().moveTo(target, snatches ? CHASE : STEP_UP);
             }
         } else {
             raider.getNavigation().stop();

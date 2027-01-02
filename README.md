@@ -166,7 +166,7 @@ From the fifth delivery on, some legs lead past a raiders' camp: smoke, a banner
 - **Slip by.** How far they notice you depends on how you carry more than on how much. Sneak, keep the load still, go by night and without a lantern. A creaking load gives you away.
 - **Pay.** If they see you, one of them steps in your way and names a price. Right-click to pay, and they leave you alone for a day. You can also turn back.
 - **Or don't.** Then a horn sounds and they grab what's on top, one stack each, off you or your animals. Hit whoever has it and they drop it. Rubbish on top fools them once.
-- **Get it back.** What they take waits in their stash for ever, parcels too. If you'd rather not go, the sender can give a delivery up for lost and pack it again, in worse shape.
+- **Get it back.** What they take waits in their stash for ever, parcels too. If you'd rather not go, the sender of a story delivery can give it up for lost and pack it again, in worse shape. An order you can only fetch or drop.
 - **Beat them** and the camp stays empty for a week. The outposts on both sides are grateful, and orders that lead past raiders pay a quarter more.
 
 There are none on Peaceful.

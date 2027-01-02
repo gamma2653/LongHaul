@@ -152,8 +152,16 @@ public class RaiderClientGameTest implements FabricClientGameTest {
             check(game.getServer().computeOnServer(s -> player(s).getAdvancements()
                     .getOrStartProgress(s.getAdvancements().get(net.longhaul.LongHaul.id("road/unnoticed"))).isDone()), "getting by unnoticed is remembered");
 
-            // Leaving with a thief on the run.
+            // Somebody alone with a crossbow has to come and take it themselves.
             command("time set noon");
+            command("clear @a");
+            stand(40);
+            startOver(1);
+            load();
+            stand(15);
+            see(Mood.RUNNING, "");
+
+            // Leaving with a thief on the run.
             command("clear @a");
             stand(40);
             startOver();
@@ -182,10 +190,14 @@ public class RaiderClientGameTest implements FabricClientGameTest {
 
     /** A new camp in the place of the old one, with nobody in it who knows the player. */
     private void startOver() {
+        startOver(4);
+    }
+
+    private void startOver(int size) {
         game.getServer().runOnServer(s -> RaiderSystem.remove(s.overworld(), camp(s)));
         command("fill -9 %d -9 9 %d 9 minecraft:air".formatted(Y, Y + 6));
         command("kill @e[type=item]");
-        command("execute positioned 0 %d 0 run longhaul raiders place 4".formatted(Y));
+        command("execute positioned 0 %d 0 run longhaul raiders place %d".formatted(Y, size));
         context.waitTicks(10);
     }
 

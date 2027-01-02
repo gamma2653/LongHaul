@@ -153,7 +153,7 @@ public final class Deliveries {
             Outpost to = outposts.stations().get(journey.done().size() + 1);
             route = to.route;
             RaiderCamps.Camp camp = RaiderCamps.get(player.level().getServer()).onLegTo(to.id);
-            if (camp != null && camp.isManned()) {
+            if (camp != null && camp.isManned(player.level().getServer())) {
                 raiders = Math.max(1, RaiderSites.along(route.path(), camp.pos()));
                 detour = camp.extra;
             }
@@ -386,7 +386,7 @@ public final class Deliveries {
             List<Cargo> cargo = List.of(template.cargo().withCount(count));
             int distance = distance(here, to);
             float work = distance + 8 * Math.abs(to.pos().getY() - here.pos().getY());
-            boolean raiders = camps.areBetween(here.pos(), to.pos());
+            boolean raiders = camps.areBetween(player.level().getServer(), here.pos(), to.pos());
             float bonus = raiders ? 1 + Settings.server().config().raiders().orderBonus() : 1;
             int pay = Math.clamp(Math.round(template.pay() * work / 100 * Cargo.loadFactor(cargo) * bonus), 1, 64);
             int minutes = template.minutesPerKm() == 0 ? 0 : Math.max(3, Math.round(template.minutesPerKm() * distance / 1000));
