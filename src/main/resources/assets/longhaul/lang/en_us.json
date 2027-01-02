@@ -436,6 +436,7 @@
   "message.longhaul.land": "Land of %s. Your blocks here: %s of %s",
   "message.longhaul.land_free": "Land of %s. Build as much as you like",
   "message.longhaul.land_full": "You may only place %2$s blocks on the land of %1$s. More at %3$s standing: do deliveries here.",
+  "message.longhaul.land_full_top": "You may only place %2$s blocks on the land of %1$s.",
   "message.longhaul.built_by": "%s built this. Press %s to say thanks",
   "message.longhaul.thanked": "You thanked %s",
   "message.longhaul.thanks_heard": "Travellers thanked you %s times for what you built. That's %s in all.",

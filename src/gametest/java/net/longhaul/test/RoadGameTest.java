@@ -37,10 +37,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.phys.BlockHitResult;
@@ -459,6 +462,61 @@ public class RoadGameTest {
         for (int i = 1; i <= 3; i++) {
             helper.assertTrue(helper.getLevel().getBlockState(bank.relative(ahead, i)).is(ModBlocks.BRIDGE_DECK), "deck " + i);
         }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void worksAreForgottenHoweverTheyGo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer builder = player(helper);
+        BuiltBlocks built = BuiltBlocks.get(level.getServer());
+        BlockPos at = helper.absolutePos(new BlockPos(4, 4, 4));
+        for (Block work : List.of(ModBlocks.ROAD, ModBlocks.ROAD_PAVER, ModBlocks.BRIDGE_DECK, ModBlocks.ZIPLINE_ANCHOR, ModBlocks.CAIRN)) {
+            level.setBlockAndUpdate(at, work.defaultBlockState());
+            built.add(builder, at, true);
+            level.removeBlock(at, false);
+            helper.assertTrue(built.at(at) == null, "nobody built a " + work + " that is gone");
+        }
+
+        level.setBlockAndUpdate(at, ModBlocks.BRIDGE_DECK.defaultBlockState());
+        built.add(builder, at, true);
+        Vec3 beside = Vec3.atCenterOf(at.above());
+        level.explode(null, beside.x, beside.y, beside.z, 2, Level.ExplosionInteraction.TNT);
+        helper.assertFalse(level.getBlockState(at).is(ModBlocks.BRIDGE_DECK), "the deck is blown up");
+        helper.assertTrue(built.at(at) == null, "and off the record");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void placedBlocksThatAreGoneAreForgotten(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer builder = player(helper);
+        BuiltBlocks built = BuiltBlocks.get(level.getServer());
+        BlockPos at = helper.absolutePos(new BlockPos(4, 4, 4));
+        level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+        built.add(builder, at, false);
+        built.prune(builder);
+        helper.assertTrue(built.at(at) != null, "a block that stands is remembered");
+        for (Block instead : List.of(Blocks.WATER, Blocks.AIR)) {
+            built.add(builder, at, false);
+            level.setBlockAndUpdate(at, instead.defaultBlockState());
+            built.prune(builder);
+            helper.assertTrue(built.at(at) == null, "forgotten with " + instead + " in its place");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void lockersCloseOutOfReach(GameTestHelper helper) {
+        ServerPlayer player = BoatGameTest.player(helper, GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new Vec3(4.5, 2, 4.5)));
+        Outpost here = village(helper, 4, 4);
+        Journey.of(player).addStanding(here.id, 1).save(player);
+        Deliveries.act(player, new OutpostActionPayload(here.id, OutpostActionPayload.Action.OPEN_LOCKER, 0));
+        helper.assertTrue(player.containerMenu instanceof ChestMenu, "the locker is open");
+        helper.assertTrue(player.containerMenu.stillValid(player), "and stays open");
+        player.setPos(player.position().add(20, 0, 0));
+        helper.assertFalse(player.containerMenu.stillValid(player), "until its owner goes away");
         helper.succeed();
     }
 

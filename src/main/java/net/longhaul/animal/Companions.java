@@ -1,11 +1,14 @@
 package net.longhaul.animal;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.longhaul.data.AnimalStats;
 import net.longhaul.data.Settings;
+import net.longhaul.road.Parcel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -63,6 +66,19 @@ public final class Companions {
             room += load != null && isWith(player, animal, load.owner()) ? load.free() : 0;
         }
         return room;
+    }
+
+    /** This player's parcels of a run that their animals carry, going by what clients are told of the loads. */
+    public static List<Parcel> parcels(Player player, int run) {
+        List<Parcel> out = new ArrayList<>();
+        for (AbstractHorse animal : near(player)) {
+            AnimalLoad load = animal.getAttached(AnimalSystem.LOAD);
+            if (load != null && isWith(player, animal, load.owner())) {
+                Stream.of(load.left(), load.top(), load.right()).flatMap(List::stream).map(Parcel::of)
+                        .filter(p -> p != null && p.run() == run && p.owner().equals(player.getUUID())).forEach(out::add);
+            }
+        }
+        return out;
     }
 
     /** Ties something onto the nearest animal with room, on its lighter side. False if there is none. */

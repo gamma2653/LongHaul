@@ -72,6 +72,11 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
                 Allowance.CODEC.listOf().optionalFieldOf("tiers", DEFAULT.tiers).forGetter(Territory::tiers)
         ).apply(i, Territory::new));
 
+        public Territory {
+            // A standing is a place in this list, as a rank is.
+            tiers = tiers.stream().sorted(Comparator.comparingInt(Allowance::standing)).toList();
+        }
+
         /** Index of the best tier this standing reaches. */
         public int tier(int standing) {
             int best = 0;

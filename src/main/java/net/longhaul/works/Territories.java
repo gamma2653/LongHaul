@@ -52,7 +52,10 @@ public final class Territories {
             return true;
         }
         if (player.connection != null) {
-            player.sendOverlayMessage(Component.translatable("message.longhaul.land_full", Component.translatable(land.name), here.limit(), here.next()));
+            // The top tier can have a limit too, and then there is nothing more to earn.
+            player.sendOverlayMessage(here.next() < 0
+                    ? Component.translatable("message.longhaul.land_full_top", Component.translatable(land.name), here.limit())
+                    : Component.translatable("message.longhaul.land_full", Component.translatable(land.name), here.limit(), here.next()));
         }
         return false;
     }

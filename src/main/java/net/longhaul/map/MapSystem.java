@@ -47,11 +47,15 @@ public final class MapSystem {
     private static final int FRESH = 1;
     private static final int TILES_AT_ONCE = 48;
     private static final int MOST_WORKS = 20_000;
+    /** Ticks between two answers to the same player. An open map asks half as often. */
+    private static final int PAUSE = 10;
 
     /** What only matters while a player is online. */
     private static final class Session {
         long chunk = Long.MIN_VALUE;
         long region = Long.MIN_VALUE;
+        /** The server tick of the last answer. */
+        int answered = -PAUSE;
         final Deque<ChunkPos> toDraw = new ArrayDeque<>();
         /** Tile versions the client has, plus one. */
         final Long2IntOpenHashMap sent = new Long2IntOpenHashMap();
@@ -178,7 +182,21 @@ public final class MapSystem {
 
     // Sending
 
-    public static void send(ServerPlayer player, boolean all) {
+    /** Asked for by the client. It keeps what it has, so a request that comes too soon can wait for the next one. */
+    public static void request(ServerPlayer player, boolean all) {
+        MinecraftServer server = player.level().getServer();
+        Session session = session(player);
+        if (server.getTickCount() - session.answered < PAUSE) {
+            return;
+        }
+        session.answered = server.getTickCount();
+        if (all) {
+            BuiltBlocks.get(server).prune(player);
+        }
+        send(player, all);
+    }
+
+    private static void send(ServerPlayer player, boolean all) {
         MinecraftServer server = player.level().getServer();
         Atlas atlas = Atlas.get(server, player.getUUID());
         Session session = session(player);
@@ -193,7 +211,10 @@ public final class MapSystem {
                 changed.add(key);
             }
         }
-        changed.sort(Comparator.comparingDouble(key -> Math.hypot((Atlas.tileX(key) + 0.5) * Atlas.SPAN - player.getX(), (Atlas.tileZ(key) + 0.5) * Atlas.SPAN - player.getZ())));
+        // The land in the middle of the screen first.
+        double x = player.getX() * Atlas.scale(player.level());
+        double z = player.getZ() * Atlas.scale(player.level());
+        changed.sort(Comparator.comparingDouble(key -> Math.hypot((Atlas.tileX(key) + 0.5) * Atlas.SPAN - x, (Atlas.tileZ(key) + 0.5) * Atlas.SPAN - z)));
         for (long key : changed.subList(0, Math.min(TILES_AT_ONCE, changed.size()))) {
             session.sent.put(key, atlas.version(key) + 1);
             ServerPlayNetworking.send(player, new MapTilePayload(key, atlas.tile(key).clone()));

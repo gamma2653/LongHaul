@@ -56,9 +56,7 @@ public class RopeLadderBlock extends LadderBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        if (level.dimension() == Level.OVERWORLD) {
-            BuiltBlocks.get(level.getServer()).remove(pos);
-        }
+        WorkBlock.forget(level, pos);
     }
 
     /** Lets the rest of the ladder down from its top rung. Returns its length. */

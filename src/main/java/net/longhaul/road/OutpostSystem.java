@@ -25,6 +25,7 @@ import net.longhaul.data.Settings;
 import net.longhaul.pack.PackSlots;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Outposts.Shipment;
+import net.longhaul.works.BuiltBlocks;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -234,6 +235,7 @@ public final class OutpostSystem {
         if (land == null || last != null && last == id || !Settings.server().config().territory().enabled() || PackSlots.isExempt(player)) {
             return;
         }
+        BuiltBlocks.get(player.level().getServer()).prune(player);
         OutpostView.Land here = Deliveries.land(player, land);
         player.sendOverlayMessage(here.limit() < 0
                 ? Component.translatable("message.longhaul.land_free", Component.translatable(land.name))
