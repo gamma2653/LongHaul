@@ -116,6 +116,8 @@ Most content needs no code. Settings are in `config/longhaul.json`, which the se
 | `growing` | something keepers can grow |
 | `requests` | something keepers ask for |
 
+Recipes, loot tables, tags and advancements are Minecraft's own kinds of file. A new `recipe` also needs a file in `advancement/recipes`, or the recipe book never shows it. Only the road tools go without: ranks teach those (`Deliveries.RANK_RECIPES`). A new block needs a file in `loot_table/blocks`. `DataFilesGameTest` checks all of this in `./gradlew build`, and that these files name only things that exist.
+
 Everything players read is in `assets/longhaul/lang/en_us.json`. A stop's text is `road.longhaul.<id>.*`, a request's is `request.longhaul.<id>.*`, and what raiders say is `raider.longhaul.<line>.<n>`, with as many versions as `Manner.Line` says.
 
 Then run `python tools/check_resources.py`. It finds missing or unused text, missing frame, block and road files, and deliveries that are out of order of difficulty.

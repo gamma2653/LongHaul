@@ -1,4 +1,4 @@
-"""Draws the textures, and writes the matching model and block state files, plus recipes and drops for canvas.
+"""Draws the textures, and writes the matching model and block state files, plus recipes, their unlocks and drops for canvas.
 
     python tools/gen_assets.py            write the files
     python tools/gen_assets.py --check    fail if any file is missing or out of date
@@ -609,6 +609,16 @@ def shaped(pattern, key, result, count=1):
             "result": {"id": result, "count": count}}
 
 
+def unlocks(recipe, ingredient):
+    """Shows a recipe in the recipe book once a player holds the ingredient."""
+    return {"parent": "minecraft:recipes/root",
+            "criteria": {
+                "has_ingredient": {"conditions": {"items": [{"items": ingredient}]}, "trigger": "minecraft:inventory_changed"},
+                "has_the_recipe": {"conditions": {"recipes": recipe}, "trigger": "minecraft:recipe_unlocked"}},
+            "requirements": [["has_the_recipe", "has_ingredient"]],
+            "rewards": {"recipes": [recipe]}}
+
+
 def camp_gear(add_json, add_data):
     """Canvas in its colours and shapes, the bedroll, the crate and the cairn."""
     def tex(name):
@@ -633,15 +643,20 @@ def camp_gear(add_json, add_data):
             {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": this + "_slab", "state": {"type": "double"}}, "count": 2}]))
         add_data(f"recipe/{cloth}_stairs.json", shaped(["#  ", "## ", "###"], {"#": this}, this + "_stairs", 4))
         add_data(f"recipe/{cloth}_slab.json", shaped(["###"], {"#": this}, this + "_slab", 6))
+        for part in ("_stairs", "_slab"):
+            add_data(f"advancement/recipes/{cloth}{part}.json", unlocks(this + part, this))
         if cloth != "canvas":
             add_data(f"recipe/{cloth}.json", shaped(["###", "#D#", "###"], {"#": "longhaul:canvas", "D": f"minecraft:{cloth.split('_')[0]}_dye"}, this, 8))
+            add_data(f"advancement/recipes/{cloth}.json", unlocks(this, "longhaul:canvas"))
     add_data("recipe/canvas.json", shaped(["WS", "SW"], {"W": "#minecraft:wool", "S": "minecraft:string"}, "longhaul:canvas", 4))
+    add_data("advancement/recipes/canvas.json", unlocks("longhaul:canvas", "#minecraft:wool"))
 
     add_json("models/block/crate.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tex("crate")}})
     add_json("blockstates/crate.json", {"variants": {"": {"model": tex("crate")}}})
     add_json("items/crate.json", {"model": {"type": "minecraft:model", "model": tex("crate")}})
     add_data("loot_table/blocks/crate.json", drops("longhaul:crate"))
     add_data("recipe/crate.json", shaped(["SPS", "P P", "SPS"], {"P": "#minecraft:planks", "S": "minecraft:stick"}, "longhaul:crate", 2))
+    add_data("advancement/recipes/crate.json", unlocks("longhaul:crate", "#minecraft:planks"))
 
     add_json("models/block/cairn.json", {"parent": "minecraft:block/block", "textures": {
         "stone": tex("cairn"), "particle": tex("cairn")}, "elements": [
@@ -651,6 +666,7 @@ def camp_gear(add_json, add_data):
     add_json("items/cairn.json", {"model": {"type": "minecraft:model", "model": tex("cairn")}})
     add_data("loot_table/blocks/cairn.json", drops("longhaul:cairn"))
     add_data("recipe/cairn.json", shaped([" C ", "CCC"], {"C": "#minecraft:stone_crafting_materials"}, "longhaul:cairn"))
+    add_data("advancement/recipes/cairn.json", unlocks("longhaul:cairn", "#minecraft:stone_crafting_materials"))
 
     # A round-bellied pot on short legs, with a ladle in it.
     wood = tex("crate")
@@ -679,6 +695,7 @@ def camp_gear(add_json, add_data):
     add_data("loot_table/blocks/bedroll.json", drops("longhaul:bedroll", condition={
         "type": "minecraft:match_block", "blocks": "longhaul:bedroll", "state": {"part": "head"}}))
     add_data("recipe/bedroll.json", shaped(["CCC", "SWS"], {"C": "longhaul:canvas", "S": "minecraft:string", "W": "#minecraft:wool"}, "longhaul:bedroll"))
+    add_data("advancement/recipes/bedroll.json", unlocks("longhaul:bedroll", "longhaul:canvas"))
 
 
 def camp_kit(add_json, add_data):

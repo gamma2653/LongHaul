@@ -212,7 +212,7 @@ Press G on something another player built to thank them, once a day for each bui
 
 ## Building blocks
 
-Canvas (plain, red and blue, with stairs and slabs), crates, bedrolls and cairns can be crafted, so you can build camps of your own. Only keepers' camps keep monsters away.
+Canvas (plain, red and blue, with stairs and slabs), crates, bedrolls and cairns can be crafted, so you can build camps of your own. The recipe book shows each once you hold something it's made of. Only keepers' camps keep monsters away.
 
 ### Camp kit
 
