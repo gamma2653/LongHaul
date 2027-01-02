@@ -1,7 +1,7 @@
 """Draws the textures, and writes the matching model and block state files, plus recipes and drops for canvas.
 
     python tools/gen_assets.py            write the files
-    python tools/gen_assets.py --check    fail if any file is missing or out of date
+    python tools/gen_assets.py --check    fail if any file is missing or out of date, or left over
 
 Standard library only. Edit the pixel art below, not the PNGs.
 """
@@ -770,14 +770,26 @@ def build():
     return files
 
 
+def leftovers(files):
+    """Files in the folders that are all ours, but that nothing here makes: after a new name, for one. They would go into the jar."""
+    return sorted(path for folder in ("blockstates", "items", "models", "textures") for path in (ASSETS / folder).rglob("*")
+                  if path.suffix in (".json", ".png") and path not in files)
+
+
 def main():
     files = build()
+    extra = leftovers(files)
+    for path in extra:
+        print(f"Not made by this script: {path.relative_to(RESOURCES)}")
     if "--check" in sys.argv[1:]:
         stale = [p for p, data in files.items() if not p.exists() or content(p, p.read_bytes()) != content(p, data)]
         for path in stale:
             print(f"Out of date: {path.relative_to(RESOURCES)}")
-        if stale:
-            sys.exit("Run: python tools/gen_assets.py")
+        todo = ["Run: python tools/gen_assets.py"] if stale else []
+        if extra:
+            todo.append("Delete the files that this script doesn't make, or add them to it")
+        if todo:
+            sys.exit("\n".join(todo))
         print(f"{len(files)} generated files are up to date")
         return
     for path, data in files.items():

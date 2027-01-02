@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.longhaul.LongHaul;
@@ -147,14 +148,15 @@ public final class RaiderSystem {
             return InteractionResult.SUCCESS;
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-            if (player instanceof ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND && !PackSlots.isExempt(player)
-                    && level.dimension() == Level.OVERWORLD) {
-                Camp camp = RaiderCamps.get(serverPlayer.level().getServer()).nearest(hit.getBlockPos(), CAMP_RADIUS);
-                if (camp != null && hit.getBlockPos().equals(camp.stash)) {
-                    rummage(serverPlayer.level(), camp, serverPlayer);
-                }
+            if (player instanceof ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
+                touch(serverPlayer, hit.getBlockPos());
             }
             return InteractionResult.PASS;
+        });
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (player instanceof ServerPlayer serverPlayer) {
+                touch(serverPlayer, pos);
+            }
         });
     }
 
@@ -259,6 +261,12 @@ public final class RaiderSystem {
         boolean due = server.getTickCount() % INTERVAL == 0;
         for (Camp camp : all) {
             if (!level.isPositionEntityTicking(camp.pos) || !level.areEntitiesLoaded(ChunkPos.pack(camp.pos))) {
+                // Nobody is missing from land that isn't there. Without this, the time away would count.
+                camp.crew.forEach(MISSING::remove);
+                Encounter encounter = ENCOUNTERS.get(camp.id);
+                if (encounter != null) {
+                    encounter.lookAway(level.players(), level.getGameTime());
+                }
                 continue;
             }
             if (due) {
@@ -306,7 +314,8 @@ public final class RaiderSystem {
 
     /** Looks after one camp whose land is loaded. */
     public static void tend(ServerLevel level, RaiderCamps camps, Camp camp, long now) {
-        if (!camp.opened) {
+        boolean first = !camp.opened;
+        if (first) {
             if (!config().enabled() || !isAnybodyWithin(level, camp, OPEN_RANGE) || !isLoaded(level, camp.pos)) {
                 return;
             }
@@ -336,7 +345,7 @@ public final class RaiderSystem {
         }
         camp.passes.values().removeIf(until -> until <= now);
         if (camp.crew.size() < camp.size && now >= camp.quietUntil && config().enabled() && level.getDifficulty() != Difficulty.PEACEFUL
-                && (camp.quietUntil == 0 && camp.crew.isEmpty() || !isAnybodyWithin(level, camp, UNSEEN))) {
+                && (first || !isAnybodyWithin(level, camp, UNSEEN))) {
             if (camp.crew.isEmpty() && camp.quietUntil > 0) {
                 stock(level, camp);
             }
@@ -527,6 +536,10 @@ public final class RaiderSystem {
         camp.crew.remove(raider.getUUID());
         camp.quietUntil = level.getGameTime() + config().quietTicks();
         camps.setDirty();
+        // A blow that kills doesn't count as damage, but the others saw it all the same.
+        if (by instanceof ServerPlayer player && config().enabled()) {
+            encounter(camp).provoke(level, camps, crew(level, camp), player, true);
+        }
         if (camp.crew.isEmpty()) {
             camp.passes.clear();
             if (by instanceof ServerPlayer) {
@@ -544,6 +557,17 @@ public final class RaiderSystem {
         }
         journey.save(player);
         Deliveries.tell(player, Component.translatable(ends.isEmpty() ? "message.longhaul.raiders_beaten" : "message.longhaul.raiders_beaten_thanks"));
+    }
+
+    /** Somebody opened or broke a block. If it was a stash, whoever sees it minds. */
+    private static void touch(ServerPlayer player, BlockPos pos) {
+        if (PackSlots.isExempt(player) || player.level().dimension() != Level.OVERWORLD) {
+            return;
+        }
+        Camp camp = RaiderCamps.get(player.level().getServer()).nearest(pos, CAMP_RADIUS);
+        if (camp != null && pos.equals(camp.stash)) {
+            rummage(player.level(), camp, player);
+        }
     }
 
     private static void rummage(ServerLevel level, Camp camp, ServerPlayer player) {

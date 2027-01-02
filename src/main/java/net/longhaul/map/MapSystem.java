@@ -258,7 +258,7 @@ public final class MapSystem {
         boolean ahead = journey.story().filter(h -> h.to() == camp.to).isPresent();
         boolean near = journey.order().filter(h -> RaiderSites.distance(h.route().path(), camp.pos()) <= RaiderSites.BERTH).isPresent();
         int parcels = Stream.of(journey.story(), journey.order()).flatMap(Optional::stream).mapToInt(h -> camp.parcels(player.getUUID(), h.run())).sum();
-        boolean manned = camp.isManned();
+        boolean manned = camp.isManned(player.level().getServer());
         if (parcels == 0 && !(manned && (ahead || near)) && !(camp.isOpened() && atlas.hasSeen(camp.pos()))) {
             return;
         }

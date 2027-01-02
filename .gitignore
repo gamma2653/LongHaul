@@ -16,5 +16,6 @@ bin/
 .project
 .settings/
 
-# Release tooling
+# Release tooling and scripts
 node_modules/
+__pycache__/
