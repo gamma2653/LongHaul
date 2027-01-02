@@ -21,13 +21,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param asks  whether the keeper is waiting for something the player could bring
  * @param raiders how many blocks along the offered way raiders wait, or 0
  * @param detour  how much more effort it takes to go round them
+ * @param coming  what is on its way to any of the player's lockers, soonest first
  */
 public record OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
                           List<Offer> offers, List<Target> targets, int lockerStacks, Route route, boolean asks,
-                          int raiders, int detour) implements CustomPacketPayload {
+                          int raiders, int detour, List<Coming> coming) implements CustomPacketPayload {
     public OutpostView(int outpost, String name, String other, Talk talk, String stop, int value, Land land,
                        List<Offer> offers, List<Target> targets, int lockerStacks, Route route) {
-        this(outpost, name, other, talk, stop, value, land, offers, targets, lockerStacks, route, false, 0, 0);
+        this(outpost, name, other, talk, stop, value, land, offers, targets, lockerStacks, route, false, 0, 0, List.of());
     }
 
     public enum Talk {
@@ -83,6 +84,19 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
         ).apply(i, Target::new));
     }
 
+    /**
+     * A shipment on its way to a locker.
+     *
+     * @param minutes until it arrives, or 0 if it is there and the locker has no room
+     */
+    public record Coming(String toName, int stacks, int minutes) {
+        static final Codec<Coming> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("to_name").forGetter(Coming::toName),
+                Codec.INT.fieldOf("stacks").forGetter(Coming::stacks),
+                Codec.INT.fieldOf("minutes").forGetter(Coming::minutes)
+        ).apply(i, Coming::new));
+    }
+
     /** Where the player stands with the people here. */
     public record Land(boolean linked, int standing, int tier, int used, int limit, int next) {
         static final Codec<Land> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -109,7 +123,8 @@ public record OutpostView(int outpost, String name, String other, Talk talk, Str
             Route.CODEC.fieldOf("route").forGetter(OutpostView::route),
             Codec.BOOL.optionalFieldOf("asks", false).forGetter(OutpostView::asks),
             Codec.INT.optionalFieldOf("raiders", 0).forGetter(OutpostView::raiders),
-            Codec.INT.optionalFieldOf("detour", 0).forGetter(OutpostView::detour)
+            Codec.INT.optionalFieldOf("detour", 0).forGetter(OutpostView::detour),
+            Coming.CODEC.listOf().optionalFieldOf("coming", List.of()).forGetter(OutpostView::coming)
     ).apply(i, OutpostView::new));
 
     public static final Type<OutpostView> TYPE = new Type<>(LongHaul.id("outpost"));

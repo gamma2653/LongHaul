@@ -282,6 +282,13 @@ public class RoadClientGameTest implements FabricClientGameTest {
     }
 
     private static void ordersAndLocker(ClientGameTestContext context, TestSingleplayerContext game) {
+        game.getServer().runOnServer(s -> {
+            // Something on its way, for the locker's list.
+            Outposts outposts = Outposts.get(s);
+            int from = outposts.stations().get(1).id;
+            outposts.setLocker(from, player(s).getUUID(), List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 64)));
+            outposts.ship(player(s).getUUID(), from, outposts.stations().get(0).id, s.overworld().getGameTime() + 6000);
+        });
         talk(context);
         context.clickScreenButton("button.longhaul.orders");
         context.waitTicks(3);

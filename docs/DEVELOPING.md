@@ -92,7 +92,7 @@ Three rules hold everywhere:
 
 - Players build with vanilla blocks around outposts, up to a limit that rises with standing and ends at the top tier (`Territories`). Long Haul's own structures don't count.
 - `BuiltBlocks` remembers who built what. Long Haul's structures take themselves off it however they go (`WorkBlock`). Blocks placed by hand can burn or blow up unnoticed, so `prune` looks them over when a player talks at an outpost, enters its land, has no room left there or opens the map.
-- Lockers ship, they don't share: sending things between outposts takes time, so carrying still matters.
+- Lockers ship, they don't share: sending things between outposts takes time, so carrying still matters. A shipment is only put in the locker while its owner is in the game, so that they can be told.
 - The camp kit is one item that unfolds into the `kit_*` blocks, which have no items and no drops. `CampKits` is saved per level and knows which piece belongs to whose kit. It is the only thing that gives the item back, once. On purpose, the kit isn't safe from monsters and isn't in `BuiltBlocks`.
 
 ### Animals, boats, raiders and the map

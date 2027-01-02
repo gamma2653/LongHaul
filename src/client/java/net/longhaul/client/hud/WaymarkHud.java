@@ -67,8 +67,9 @@ public final class WaymarkHud {
             int distance = (int) Math.hypot(mark.pos.getX() + 0.5 - player.getX(), mark.pos.getZ() + 0.5 - player.getZ());
             Component line = Component.translatable("screen.longhaul.waymark", Component.translatable(mark.name), distance);
             if (mark.haul != null && mark.haul.deadline() >= 0) {
-                long left = Math.max(0, mark.haul.deadline() - player.level().getGameTime()) / 20;
-                line = Component.translatable("screen.longhaul.waymark_timed", line, "%d:%02d".formatted(left / 60, left % 60));
+                long now = player.level().getGameTime();
+                line = mark.haul.isLate(now) ? Component.translatable("screen.longhaul.waymark_late", line)
+                        : Component.translatable("screen.longhaul.waymark_timed", line, mark.haul.timeLeft(now));
             }
             graphics.centeredText(client.font, line, cx, textY, mark.color);
             textY += 10;

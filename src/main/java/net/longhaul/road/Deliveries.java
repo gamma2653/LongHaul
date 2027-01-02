@@ -1,6 +1,7 @@
 package net.longhaul.road;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -163,7 +164,7 @@ public final class Deliveries {
         int stacks = (int) outposts.locker(here.id, player.getUUID()).stream().filter(s -> !s.isEmpty()).count();
         ServerPlayNetworking.send(player, new OutpostView(here.id, here.name, here.isStation() ? here.place() : here.person, talk, stop, value, land(player, here),
                 journey.order().isPresent() ? List.of() : offers(player, here), targets, stacks, route,
-                Requests.progress(player, here).open().isPresent(), raiders, detour));
+                Requests.progress(player, here).open().isPresent(), raiders, detour, coming(player)));
     }
 
     public static OutpostView.Land land(ServerPlayer player, Outpost here) {
@@ -340,7 +341,7 @@ public final class Deliveries {
 
     private static int finishOrder(ServerPlayer player, Outpost here, Haul haul, List<Parcel.Place> parcels) {
         int condition = unload(parcels);
-        boolean late = haul.deadline() >= 0 && player.level().getGameTime() > haul.deadline();
+        boolean late = haul.isLate(player.level().getGameTime());
         float worth = (0.5F + condition / 200F) * (late ? 0.5F : 1);
         int pay = Math.max(1, Math.round(haul.pay() * worth));
         Journey after = Journey.of(player).finishOrder()
@@ -495,6 +496,20 @@ public final class Deliveries {
         }
         tell(player, Component.translatable("message.longhaul.shipped", Component.translatable(to.name), ticks / 1200));
         return true;
+    }
+
+    /** What is on its way to any of a player's lockers, soonest first. */
+    public static List<OutpostView.Coming> coming(ServerPlayer player) {
+        Outposts outposts = Outposts.get(player.level().getServer());
+        long now = player.level().getGameTime();
+        List<OutpostView.Coming> out = new ArrayList<>();
+        for (Outposts.Shipment shipment : outposts.shipments.stream().filter(s -> s.owner().equals(player.getUUID()))
+                .sorted(Comparator.comparingLong(Outposts.Shipment::arrives)).toList()) {
+            long left = shipment.arrives() - now;
+            boolean waits = left <= 0 && outposts.locker(shipment.to(), shipment.owner()).stream().noneMatch(ItemStack::isEmpty);
+            out.add(new OutpostView.Coming(outposts.byId(shipment.to()).name, shipment.items().size(), waits ? 0 : (int) Math.max(1, Math.round(left / 1200.0))));
+        }
+        return out;
     }
 
     // Helpers

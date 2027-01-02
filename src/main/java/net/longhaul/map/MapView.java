@@ -41,15 +41,17 @@ public record MapView(List<Region> regions, List<Place> places, List<List<BlockP
      * @param name   of the place
      * @param keeper who keeps it, or empty
      * @param tier   of the player's standing, or -1 if they aren't linked
+     * @param minutes how long raiders still leave the player alone, or 0
      */
-    public record Place(String name, String keeper, Kind kind, BlockPos pos, int standing, int tier) {
+    public record Place(String name, String keeper, Kind kind, BlockPos pos, int standing, int tier, int minutes) {
         static final Codec<Place> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Place::name),
                 Codec.STRING.fieldOf("keeper").forGetter(Place::keeper),
                 Kind.CODEC.fieldOf("kind").forGetter(Place::kind),
                 BlockPos.CODEC.fieldOf("pos").forGetter(Place::pos),
                 Codec.INT.fieldOf("standing").forGetter(Place::standing),
-                Codec.INT.fieldOf("tier").forGetter(Place::tier)
+                Codec.INT.fieldOf("tier").forGetter(Place::tier),
+                Codec.INT.optionalFieldOf("minutes", 0).forGetter(Place::minutes)
         ).apply(i, Place::new));
     }
 

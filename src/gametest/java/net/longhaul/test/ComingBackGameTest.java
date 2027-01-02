@@ -2,6 +2,7 @@ package net.longhaul.test;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -18,6 +19,8 @@ import net.longhaul.works.Ziplines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +37,12 @@ import net.minecraft.world.phys.Vec3;
 public class ComingBackGameTest {
     /** Somebody new every time: the test world is kept between runs, and so are its players. */
     private static ServerPlayer join(GameTestHelper helper, String name, Vec3 at) {
-        ServerPlayer player = create(helper, new GameProfile(UUID.randomUUID(), name));
+        return join(helper, name, at, new ArrayList<>());
+    }
+
+    /** @param told gets every message in this player's chat */
+    static ServerPlayer join(GameTestHelper helper, String name, Vec3 at, List<Component> told) {
+        ServerPlayer player = create(helper, new GameProfile(UUID.randomUUID(), name), told);
         player.setPos(at);
         enter(player);
         return player;
@@ -43,16 +51,31 @@ public class ComingBackGameTest {
     /** Leaves the game and joins it again, as a new player object with what was saved. */
     private static ServerPlayer comeBack(GameTestHelper helper, ServerPlayer player) {
         leave(player);
-        ServerPlayer back = create(helper, player.getGameProfile());
+        return rejoin(helper, player, new ArrayList<>());
+    }
+
+    /** Joins again after {@link #leave}. */
+    private static ServerPlayer rejoin(GameTestHelper helper, ServerPlayer player, List<Component> told) {
+        ServerPlayer back = create(helper, player.getGameProfile(), told);
         var saved = players(back).loadPlayerData(back.nameAndId()).orElseThrow();
         back.load(TagValueInput.create(ProblemReporter.DISCARDING, back.registryAccess(), saved));
         enter(back);
         return back;
     }
 
-    private static ServerPlayer create(GameTestHelper helper, GameProfile who) {
+    private static ServerPlayer create(GameTestHelper helper, GameProfile who, List<Component> told) {
         ServerLevel level = helper.getLevel();
-        return new ServerPlayer(level.getServer(), level, who, CommonListenerCookie.createInitial(who, false).clientInformation());
+        return new ServerPlayer(level.getServer(), level, who, CommonListenerCookie.createInitial(who, false).clientInformation()) {
+            @Override
+            public void sendSystemMessage(Component message) {
+                told.add(message);
+            }
+        };
+    }
+
+    /** How often somebody was told this. */
+    static int count(List<Component> told, String key) {
+        return (int) told.stream().filter(m -> m.getContents() instanceof TranslatableContents text && text.getKey().equals(key)).count();
     }
 
     private static void enter(ServerPlayer player) {
@@ -61,7 +84,7 @@ public class ComingBackGameTest {
         players(player).placeNewPlayer(connection, player, CommonListenerCookie.createInitial(player.getGameProfile(), false));
     }
 
-    private static void leave(ServerPlayer player) {
+    static void leave(ServerPlayer player) {
         players(player).remove(player);
     }
 
@@ -115,6 +138,34 @@ public class ComingBackGameTest {
         // A restart forgets everything else, so it has to be in the file.
         helper.assertTrue(players(back).loadPlayerData(back.nameAndId()).orElseThrow().toString().contains("longhaul:thanks_given"), "saved with the player");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 400)
+    public void aShipmentThatCameWhileAwayIsToldOfOnComingBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Outposts outposts = Outposts.get(level.getServer());
+        BlockPos at = new BlockPos(27000, 100, 12000);
+        Outpost from = outposts.add("", "village.longhaul.0", at, Route.NONE);
+        Outpost to = outposts.add("", "village.longhaul.0", at.east(300), Route.NONE);
+        // The world goes on while somebody is there.
+        ServerPlayer other = join(helper, "Bystander", Vec3.atBottomCenterOf(at));
+        ServerPlayer player = join(helper, "Sender", Vec3.atBottomCenterOf(at));
+        outposts.setLocker(from.id, player.getUUID(), List.of(new ItemStack(Items.STONE, 64)));
+        helper.assertTrue(outposts.ship(player.getUUID(), from.id, to.id, level.getGameTime() + 5), "sent");
+        leave(player);
+
+        List<Component> told = new ArrayList<>();
+        ServerPlayer[] back = new ServerPlayer[1];
+        helper.startSequence()
+                .thenIdle(45)
+                .thenExecute(() -> back[0] = rejoin(helper, player, told))
+                .thenWaitUntil(() -> helper.assertValueEqual(count(told, "message.longhaul.shipment_in"), 1, "times told that it arrived"))
+                .thenExecute(() -> {
+                    leave(back[0]);
+                    leave(other);
+                    helper.assertValueEqual(outposts.locker(to.id, player.getUUID()).stream().mapToInt(ItemStack::getCount).sum(), 64, "stone in the locker");
+                })
+                .thenSucceed();
     }
 
     @GameTest(maxTicks = 1200)

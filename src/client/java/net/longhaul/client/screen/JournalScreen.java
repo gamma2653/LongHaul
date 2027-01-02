@@ -175,7 +175,16 @@ public class JournalScreen extends Screen {
 
     private void haul(GuiGraphicsExtractor graphics, Haul haul, Component name, int x, int y, int inner) {
         graphics.text(font, name, x, y, Ui.GOLD, false);
-        y = Ui.text(graphics, font, Component.translatable("screen.longhaul.bound_for", Component.translatable(haul.toName())), x, y + 11, inner, Ui.TEXT) + 2;
+        if (haul.deadline() >= 0) {
+            // Beside the name, because there is no line to spare below when raiders have some of it.
+            long now = minecraft.player.level().getGameTime();
+            boolean late = haul.isLate(now);
+            Component time = late ? Component.translatable("screen.longhaul.order_late") : Component.translatable("screen.longhaul.time_left", haul.timeLeft(now));
+            graphics.text(font, time, x + inner - font.width(time), y, late ? Ui.BAD : Ui.TEXT, false);
+        }
+        Component to = Component.translatable(haul.toName());
+        Component bound = haul.pay() > 0 ? Component.translatable("screen.longhaul.order_for", to, haul.pay()) : Component.translatable("screen.longhaul.bound_for", to);
+        y = Ui.text(graphics, font, bound, x, y + 11, inner, Ui.TEXT) + 2;
         y = Ui.text(graphics, font, Component.translatable(haul.reason()), x, y, inner, Ui.DIM) + 4;
 
         int held = 0;

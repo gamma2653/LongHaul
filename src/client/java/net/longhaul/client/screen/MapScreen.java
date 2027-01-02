@@ -333,7 +333,7 @@ public class MapScreen extends Screen {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(place.name()).withColor(Ui.GOLD));
         if (place.kind() == MapView.Kind.RAIDERS) {
-            lines.add(Component.translatable(place.keeper()));
+            lines.add(Component.translatable(place.keeper(), place.minutes()));
             if (place.standing() > 0) {
                 lines.add(Component.translatable("screen.longhaul.raiders_parcels", place.standing()).withColor(Ui.BAD));
             }
