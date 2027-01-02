@@ -34,7 +34,7 @@ The mod is for Fabric and uses Mojang's official names. The versions of Minecraf
 | `src/main/resources/assets/longhaul` | textures, models, sounds and text |
 | `src/test` | unit tests |
 | `src/gametest` | tests in a running game, and the builders for the README's pictures and the showcase world |
-| `tools` | scripts that make or check files |
+| `tools` | scripts that make or check files, and their tests in `tools/tests` |
 | `docs` | the design, this page and the README's pictures |
 
 Each feature has a package under `net.longhaul`. `LongHaul.onInitialize` starts them all, so it's a good place to begin reading.
@@ -118,7 +118,7 @@ Most content needs no code. Settings are in `config/longhaul.json`, which the se
 
 Everything players read is in `assets/longhaul/lang/en_us.json`. A stop's text is `road.longhaul.<id>.*`, a request's is `request.longhaul.<id>.*`, and what raiders say is `raider.longhaul.<line>.<n>`, with as many versions as `Manner.Line` says.
 
-Then run `python tools/check_resources.py`. It finds missing or unused text, missing frame, block and road files, and deliveries that are out of order of difficulty.
+Then run `python tools/check_resources.py`. It finds missing or unused text, gaps in numbered text, missing files of items and blocks, items of the mod that don't exist, and deliveries that are out of order of difficulty.
 
 ## Generated files
 
@@ -126,10 +126,10 @@ Edit the script, not what it makes.
 
 | Command | Makes | Needs | Compared by CI |
 |---|---|---|---|
-| `python tools/gen_assets.py` | textures, and their models and block states | | yes |
+| `python tools/gen_assets.py` | textures with their models, item files and block states, and the recipes and drops of camp gear. If it no longer makes a file, delete that yourself | | yes |
 | `python tools/gen_sounds.py` | the sounds | ffmpeg | no |
 | `python tools/gen_logo.py` | the logo, the mod's icon and the README's banners, at dusk and at night | Pillow | no |
-| `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | the README's pictures. `-Pshots=bridge,camp` takes only some | Pillow | no |
+| `./gradlew runReadmeScreenshots`, then `python tools/readme_images.py` | the README's pictures. `-Pshots=bridge,camp` takes only some, and `screens` stands for the offer, the map and the pack | Pillow | no |
 
 Look at pictures before you commit them.
 
@@ -150,6 +150,13 @@ Look at pictures before you commit them.
 The four that CI runs can go in one command, together with `build`.
 
 A server game test must wait for every chunk it uses, not only the one it starts in. Otherwise it fails now and then.
+
+The scripts in `tools` have tests of their own, which CI runs too. They need nothing installed besides Python, Node and git:
+
+```
+python -m unittest discover -s tools/tests
+node --test tools/tests/*.test.mjs
+```
 
 ### The showcase world
 
@@ -175,5 +182,7 @@ Merging to `main` opens or updates the pull request *Version Long Haul*. It rais
 
 - Never change `mod_version` or push a version tag by hand. `node tools/sync_version.mjs --check` checks that the two versions agree.
 - The version pull request starts no CI by itself. Close and reopen it, or run the *Build* workflow by hand on `changeset-release/main`.
-- If publishing fails, the next push to `main` tries again. You can also run the *Release* workflow by hand.
-- It can only be opened while *Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests* is on.
+- If publishing fails, the next push to `main` tries again. You can also run the *Release* workflow by hand. Either way it releases the commit that raised the version, so nothing gets in that the changelog doesn't mention.
+- If that commit can't be released, because it doesn't build or because GitHub refuses to tag it after a later change to a workflow, run *Release* by hand with *newest* ticked. That releases `main` as it is.
+- *Release* fails if the two versions differ, or if a version without a tag has no entry in `CHANGELOG.md`.
+- The version pull request can only be opened while *Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests* is on.

@@ -23,6 +23,8 @@ jobs:
       - run: python3 tools/gen_assets.py --check
       - run: python3 tools/check_resources.py
       - run: node tools/sync_version.mjs --check
+      - run: python3 -m unittest discover -s tools/tests
+      - run: node --test tools/tests/*.test.mjs
 
   changeset:
     name: Changeset
@@ -76,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One for the pack, one for the road.
+        # The pack and most features, the start of the road, the rest of it, and raiders.
         run: [clientGameTest, roadClientGameTest, roadEndClientGameTest, raidersClientGameTest]
     steps:
       - uses: actions/checkout@v7

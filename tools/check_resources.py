@@ -2,8 +2,8 @@
 
     python tools/check_resources.py
 
-Checks that every JSON file parses, every translation key in the code exists and is used, every frame, attachment, piece of tack and block has its
-files and name, every land can make all its names and has goods to sell, every request has its text and pay, and every delivery on the road has its text, a possible load, and is harder than the one before.
+Checks that every JSON file parses and has no key twice, every translation key in the code exists and is used, numbered text has no gaps, every item
+and block has its files and name, data files only name items of ours that exist, every land can make all its names and has goods to sell, every request has its text and pay, and every delivery on the road has its text, a possible load, and is harder than the one before.
 Standard library only.
 """
 import json
@@ -19,7 +19,18 @@ DATA = RESOURCES / "data/longhaul"
 # Keys the game builds itself, from registry names.
 IMPLICIT = re.compile(r"^((item|block|village|road|cargo|order|advancement|request|subtitles|raider)\.longhaul\.|key\.category\.longhaul\.)")
 # Any quoted string that looks like one of our keys. One ending in a dot is a prefix completed at run time.
-KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message|standing|rank|chapter)\.longhaul(?:\.[a-z_]*)*)"')
+KEY = re.compile(r'"((?:key|item|itemGroup|container|button|screen|tooltip|message|standing|rank|chapter)\.longhaul(?:\.[a-z0-9_]*)*)"')
+# Helpers of the client that put the start of the key before a name.
+NAMED = {"button": re.compile(r'\bbutton\("(\w+)"'), "key": re.compile(r'= key\("(\w+)"')}
+
+
+def no_key_twice(pairs):
+    """For json.loads, which otherwise keeps the last one without a word."""
+    keys = [key for key, _ in pairs]
+    twice = sorted({key for key in keys if keys.count(key) > 1})
+    if twice:
+        raise ValueError(f"{', '.join(twice)} is there twice")
+    return dict(pairs)
 
 
 def main():
@@ -27,7 +38,7 @@ def main():
 
     for path in sorted((ROOT / "src").rglob("*.json")):
         try:
-            json.loads(path.read_text(encoding="utf-8"))
+            json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_key_twice)
         except ValueError as e:
             problems.append(f"{path.relative_to(ROOT)}: {e}")
     if problems:
@@ -36,8 +47,11 @@ def main():
     lang = json.loads((ASSETS / "lang/en_us.json").read_text(encoding="utf-8"))
     used, prefixes = set(), set()
     for path in (ROOT / "src").rglob("*.java"):
-        for key in KEY.findall(path.read_text(encoding="utf-8")):
+        text = path.read_text(encoding="utf-8")
+        for key in KEY.findall(text):
             (prefixes if key.endswith(".") else used).add(key)
+        if path.is_relative_to(ROOT / "src/client"):
+            used |= {f"{kind}.longhaul.{name}" for kind, pattern in NAMED.items() for name in pattern.findall(text)}
     problems += [f"No translation for {key}" for key in sorted(used - lang.keys())]
     problems += [f"No translation starts with {p}" for p in sorted(prefixes) if not any(k.startswith(p) for k in lang)]
     problems += [f"Unused translation {key}" for key in sorted(lang.keys() - used)
@@ -79,6 +93,15 @@ def main():
         if f"item.longhaul.{item}" not in lang:
             problems.append(f"{item} has no name in en_us.json")
 
+    others = re.findall(r'\b(?:item|block)\("(\w+)"', code)
+    if not others:
+        problems.append("Found no other items in ModItems.java; has the registration code changed?")
+    for item in others:
+        if not (ASSETS / f"items/{item}.json").exists():
+            problems.append(f"{item} has no items/{item}.json")
+        if f"item.longhaul.{item}" not in lang and f"block.longhaul.{item}" not in lang:
+            problems.append(f"{item} has no name in en_us.json")
+
     blocks = re.findall(r'= block\("(\w+)"', (ROOT / "src/main/java/net/longhaul/works/ModBlocks.java").read_text(encoding="utf-8"))
     if not blocks:
         problems.append("Found no blocks in ModBlocks.java; has the registration code changed?")
@@ -87,7 +110,53 @@ def main():
             problems.append(f"{block} has no block state file")
         if f"block.longhaul.{block}" not in lang:
             problems.append(f"{block} has no name in en_us.json")
+    known = {*frames, *attachments, *tack, *others}
+    problems += check_numbers(lang) + check_unused(lang, known, blocks) + check_items(known)
     return problems + check_lands() + check_growing() + check_requests(lang) + check_road(lang) + check_translate(lang) + check_sounds(lang) + check_raiders(lang)
+
+
+def check_numbers(lang):
+    """Numbered text is read up to the first number that is missing, so nobody sees what comes after a gap."""
+    numbers = {}
+    for key in lang:
+        name, _, number = key.rpartition(".")
+        if number.isdigit():
+            numbers.setdefault(name, set()).add(int(number))
+    return [f"No translation for {name}.{i}, but there is one for {name}.{max(found)}"
+            for name, found in sorted(numbers.items()) for i in range(1, max(found)) if i not in found]
+
+
+def check_unused(lang, items, blocks):
+    """Text for things that are gone, where the key is in the data files or made by the game."""
+    data = "\n".join(p.read_text(encoding="utf-8") for p in sorted(DATA.rglob("*.json")))
+    named = set(re.findall(r'"((?:advancement|cargo|order)\.longhaul\.[\w.]+)"', data))
+    subtitles = {sound.get("subtitle") for sound in json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8")).values()}
+    stops = {p.stem for p in (DATA / "road").glob("*.json")}
+    problems = []
+    for key in sorted(lang):
+        kind, _, name = key.partition(".longhaul.")
+        if (kind in ("advancement", "cargo", "order") and key not in named
+                or kind == "subtitles" and key not in subtitles
+                or kind == "road" and name.split(".")[0] not in stops
+                or kind == "item" and name not in items
+                or kind == "block" and name not in blocks):
+            problems.append(f"Unused translation {key}")
+    return problems
+
+
+def check_items(known):
+    """Items of ours in data files. The game turns an unknown one into nothing, or skips the file."""
+    named = []
+    for folder in ("frames", "attachments", "tack", "orders", "requests", "growing", "weights", "recipe"):
+        for path in sorted((DATA / folder).glob("*.json")):
+            named += [(path, item) for item in re.findall(r'"longhaul:(\w+)"', path.read_text(encoding="utf-8"))]
+    # These name blocks too, so only look where an item belongs.
+    for folder, parts in (("road", ("cargo", "gifts", "rewards", "bonus")), ("lands", ("goods",))):
+        for path in sorted((DATA / folder).glob("*.json")):
+            value = json.loads(path.read_text(encoding="utf-8"))
+            items = [entry["item"] for part in parts for entry in value.get(part, [])]
+            named += [(path, item.removeprefix("longhaul:")) for item in items if item.startswith("longhaul:")]
+    return [f"{path.relative_to(DATA).as_posix()}: there is no item longhaul:{item}" for path, item in named if item not in known]
 
 
 def check_translate(lang):
@@ -134,7 +203,7 @@ def check_lands():
         for text in [p for ps in patterns.values() for p in ps] + [w for ws in words.values() for w in ws]:
             problems += [f"{name}: no words for {{{word}}}" for word in re.findall(r"\{(\w+)}", text) if word != "person" and not words.get(word)]
         look = land.get("look", {})
-        if look and look["cloth"] not in ("canvas", "red_canvas", "blue_canvas"):
+        if look.get("cloth", "canvas") not in ("canvas", "red_canvas", "blue_canvas"):
             problems.append(f"{name}: there is no cloth called {look['cloth']}")
         problems += [f"{name}: there is no shelter called {s}" for s in look.get("shelters", []) if s not in ("tent", "lean_to", "hut")]
         # A keeper offers up to four of them.
@@ -181,10 +250,6 @@ def check_road(lang):
         problems += [f"No translation for road.longhaul.{name}.{part}" for part in needed if f"road.longhaul.{name}.{part}" not in lang]
         if stop.get("crossing", "cliff") not in ("cliff", "canyon", "drop"):
             problems.append(f"{name}: there is no crossing called {stop['crossing']}")
-        for gift in stop.get("gifts", []):
-            item = gift["item"].removeprefix("longhaul:")
-            if item != gift["item"] and not (ASSETS / f"items/{item}.json").exists():
-                problems.append(f"{name}: there is no {gift['item']} to give")
         if not stop["order"]:
             continue
         parcels = sum(c.get("count", 1) for c in stop["cargo"])

@@ -1,5 +1,6 @@
 // Where the version is written down, shared by the release tools.
 // package.json is the source of truth, because changesets writes it. gradle.properties mirrors it for the build.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +23,20 @@ export function modVersion() {
     throw new Error("gradle.properties has no mod_version line");
   }
   return line[1].trim();
+}
+
+/** The commit that brought this mod_version to the current branch, a merge if it came with one. Null if it isn't committed. */
+export function versionCommit(version) {
+  const git = (...args) => execFileSync("git", args, { cwd: fromRoot(""), encoding: "utf8" });
+  let found = null;
+  // From the newest change of the file back to the oldest that has the version.
+  for (const commit of git("log", "--first-parent", "--format=%H", "--", "gradle.properties").split("\n").filter(Boolean)) {
+    if (git("show", `${commit}:gradle.properties`).match(MOD_VERSION_LINE)?.[1].trim() !== version) {
+      break;
+    }
+    found = commit;
+  }
+  return found;
 }
 
 /** The changelog's text for one version without its heading, or null if it has no such heading. */
