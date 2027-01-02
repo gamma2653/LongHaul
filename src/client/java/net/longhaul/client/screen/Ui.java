@@ -22,6 +22,8 @@ final class Ui {
     static final int WARN = 0xFFF0924A;
     static final int BAD = 0xFFE0705A;
     private static final int LINE = 10;
+    /** Height of a route's profile with the gap below it. */
+    private static final int PROFILE = 29;
     /** How many tabs fit above a panel. */
     static final int TABS = 5;
     static final int TAB_HEIGHT = 20;
@@ -130,14 +132,36 @@ final class Ui {
         }
     }
 
+    /** The lie of the land with the route in words below. Returns the y below. */
     static int route(GuiGraphicsExtractor graphics, Font font, Route route, List<Cargo> cargo, int x, int y, int width) {
-        profile(graphics, route, x, y, width, 26);
-        y += 29;
-        y = text(graphics, font, Component.translatable("screen.longhaul.route", route.distance(), route.climb(), route.grade(), route.steepest()), x, y, width, TEXT);
+        profile(graphics, route, x, y, width, PROFILE - 3);
+        return routeText(graphics, font, route, cargo, x, y + PROFILE, width);
+    }
+
+    /** As much of {@link #route} as there is room for: all of it, only the words, or nothing. */
+    static void routeWithin(GuiGraphicsExtractor graphics, Font font, Route route, List<Cargo> cargo, int x, int y, int width, int height) {
+        // Letters are 2 lower than a line.
+        int words = (font.split(way(route), width).size() + font.split(difficulty(route, cargo), width).size()) * LINE - 2;
+        if (PROFILE + words <= height) {
+            route(graphics, font, route, cargo, x, y, width);
+        } else if (words <= height) {
+            routeText(graphics, font, route, cargo, x, y, width);
+        }
+    }
+
+    private static int routeText(GuiGraphicsExtractor graphics, Font font, Route route, List<Cargo> cargo, int x, int y, int width) {
+        y = text(graphics, font, way(route), x, y, width, TEXT);
+        return text(graphics, font, difficulty(route, cargo), x, y, width, GOLD);
+    }
+
+    private static Component way(Route route) {
+        return Component.translatable("screen.longhaul.route", route.distance(), route.climb(), route.grade(), route.steepest());
+    }
+
+    /** On one line, because the offer has none to spare. */
+    private static Component difficulty(Route route, List<Cargo> cargo) {
         int difficulty = Math.round(route.effort() * Cargo.loadFactor(cargo));
-        // On one line, because the offer has none to spare.
-        Component summary = route.water() == 0 ? Component.translatable("screen.longhaul.difficulty", difficulty)
+        return route.water() == 0 ? Component.translatable("screen.longhaul.difficulty", difficulty)
                 : Component.translatable("screen.longhaul.difficulty_water", difficulty, route.water());
-        return text(graphics, font, summary, x, y, width, GOLD);
     }
 }

@@ -25,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 public class JournalScreen extends Screen {
     private static final int WIDEST = 370;
     private static final int HEIGHT = 214;
+    /** Where the buttons at the bottom begin. */
+    private static final int BUTTONS = HEIGHT - 24;
     private static final int LIST = 142;
     private static final int PAD = 8;
     private static final int ROW = 10;
@@ -88,14 +90,14 @@ public class JournalScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable(WaymarkHud.shown ? "button.longhaul.hide_way" : "button.longhaul.show_way"), b -> {
             WaymarkHud.shown = !WaymarkHud.shown;
             rebuildWidgets();
-        }).bounds(right - 90, top + HEIGHT - 24, 90, 18).build());
+        }).bounds(right - 90, top + BUTTONS, 90, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("button.longhaul.map"), b -> minecraft.gui.setScreen(new MapScreen()))
                 .bounds(right - 50, top + 6, 50, 18).build());
         if (selected == ORDER && journey.order().isPresent()) {
             addRenderableWidget(Button.builder(Component.translatable("button.longhaul.drop_order"), b -> {
                 ClientPlayNetworking.send(new OutpostActionPayload(-1, OutpostActionPayload.Action.DROP_ORDER, 0));
                 onClose();
-            }).bounds(right - 170, top + HEIGHT - 24, 76, 18).build());
+            }).bounds(right - 170, top + BUTTONS, 76, 18).build());
         }
     }
 
@@ -210,7 +212,8 @@ public class JournalScreen extends Screen {
             y = Ui.text(graphics, font, Component.translatable(advice, stolen), x, y, inner, Ui.BAD) + 3;
         }
         if (!haul.route().path().isEmpty()) {
-            Ui.route(graphics, font, haul.route(), haul.cargo(), x, y, inner);
+            // A long reason and what raiders have of it can take the room.
+            Ui.routeWithin(graphics, font, haul.route(), haul.cargo(), x, y, inner, top + BUTTONS - y);
         }
     }
 }
