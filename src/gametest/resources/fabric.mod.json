@@ -8,6 +8,7 @@
   "entrypoints": {
     "fabric-gametest": ["net.longhaul.test.LongHaulGameTest",
       "net.longhaul.test.RoadGameTest",
+      "net.longhaul.test.ComingBackGameTest",
       "net.longhaul.test.CampWorksGameTest",
       "net.longhaul.test.AttachmentGameTest",
       "net.longhaul.test.StoryToolsGameTest",
