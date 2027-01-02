@@ -312,7 +312,7 @@ public final class Deliveries {
     }
 
     /** Names of the recipes that come with a rank. */
-    static List<String> learned(int rank) {
+    public static List<String> learned(int rank) {
         return rank >= 1 && rank <= RANK_RECIPES.size() ? RANK_RECIPES.get(rank - 1) : List.of();
     }
 
