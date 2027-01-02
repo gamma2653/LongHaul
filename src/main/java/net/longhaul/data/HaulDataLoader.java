@@ -1,7 +1,9 @@
 package net.longhaul.data;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.io.IOException;
@@ -124,13 +126,18 @@ public final class HaulDataLoader extends SimpleReloadListener<Settings> {
         Map<Identifier, T> out = new java.util.TreeMap<>();
         for (Map.Entry<Identifier, Resource> entry : converter.listMatchingResources(manager).entrySet()) {
             try (Reader reader = entry.getValue().openAsReader()) {
-                codec.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
-                        .resultOrPartial(error -> LongHaul.LOGGER.error("Skipping {}: {}", entry.getKey(), error))
-                        .ifPresent(value -> out.put(entry.getKey(), value));
+                parse(entry.getKey(), JsonParser.parseReader(reader), codec).ifPresent(value -> out.put(entry.getKey(), value));
             } catch (IOException | RuntimeException e) {
                 LongHaul.LOGGER.error("Could not read {}", entry.getKey(), e);
             }
         }
         return out;
+    }
+
+    /** All of a file or nothing: half a file could mean anything. */
+    static <T> Optional<T> parse(Identifier file, JsonElement json, Codec<T> codec) {
+        DataResult<T> read = codec.parse(JsonOps.INSTANCE, json);
+        read.error().ifPresent(error -> LongHaul.LOGGER.error("Skipping {}: {}", file, error.message()));
+        return read.result();
     }
 }

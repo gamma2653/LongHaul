@@ -21,10 +21,11 @@ public final class FramePower {
      */
     public static float steadying(ServerPlayer player, PackLoad load, boolean working) {
         float strength = load.frame().autoSteady();
-        if (strength == 0 || !working) {
+        ItemStack frame = player.getItemBySlot(EquipmentSlot.CHEST);
+        // The charge is kept on the frame. Without one, whatever the config says, dust would burn every tick.
+        if (strength == 0 || !working || !Settings.of(player).isFrame(frame)) {
             return 0;
         }
-        ItemStack frame = player.getItemBySlot(EquipmentSlot.CHEST);
         int charge = frame.getOrDefault(ModItems.CHARGE, 0);
         if (charge <= 0) {
             if (!take(player.getInventory(), Items.REDSTONE)) {

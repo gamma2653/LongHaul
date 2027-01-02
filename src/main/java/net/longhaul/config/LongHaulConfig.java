@@ -2,6 +2,7 @@ package net.longhaul.config;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -10,6 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.longhaul.LongHaul;
@@ -25,6 +27,11 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
                              boolean road, List<Rank> ranks, Territory territory, Camps camps, int mapRadius,
                              ExposureConfig exposure, CampKitRules campKit, Keepers keepers, BoatsConfig boats, AnimalsConfig animals,
                              RaidersConfig raiders) {
+
+    public LongHaulConfig {
+        // A carrier's rank is a place in this list, so it has to rise whatever order the file has.
+        ranks = ranks.stream().sorted(Comparator.comparingInt(Rank::deliveries)).toList();
+    }
 
     public LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, List<LoadTier> loadTiers,
                           BalanceModel.Params balance, Stumble stumble, int secondsPerRedstone,
@@ -188,7 +195,10 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
         return load(FabricLoader.getInstance().getConfigDir().resolve("longhaul.json"));
     }
 
-    /** Reads the file, writing the defaults first if there is none. A broken file is left alone and defaults are used. */
+    /**
+     * Reads the file, writing the defaults first if there is none. A setting that can't be read gets its default and the
+     * others still count. The file is never changed, and one that isn't JSON at all gives the defaults.
+     */
     public static LongHaulConfig load(Path path) {
         try {
             if (Files.notExists(path)) {
@@ -197,11 +207,26 @@ public record LongHaulConfig(boolean blockMainInventory, FrameStats noFrame, Lis
                 Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json) + "\n");
                 return DEFAULT;
             }
-            return CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Files.readString(path)))
-                    .getOrThrow(IllegalArgumentException::new);
+            JsonElement json = JsonParser.parseString(Files.readString(path));
+            if (json instanceof JsonObject settings) {
+                dropUnreadable(settings, path);
+            }
+            return CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(IllegalArgumentException::new);
         } catch (IOException | RuntimeException e) {
             LongHaul.LOGGER.error("Could not read {}, using default settings", path, e);
             return DEFAULT;
+        }
+    }
+
+    /** Takes out each top-level setting that can't be read, so that one mistake doesn't undo all the rest. */
+    private static void dropUnreadable(JsonObject settings, Path path) {
+        for (String name : List.copyOf(settings.keySet())) {
+            JsonObject alone = new JsonObject();
+            alone.add(name, settings.get(name));
+            CODEC.parse(JsonOps.INSTANCE, alone).error().ifPresent(error -> {
+                LongHaul.LOGGER.error("Could not read \"{}\" in {}, using its default: {}", name, path, error.message());
+                settings.remove(name);
+            });
         }
     }
 }
