@@ -2,6 +2,7 @@ package net.longhaul.test;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -21,6 +22,8 @@ import net.longhaul.road.Parcel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -42,7 +45,7 @@ public class BoatGameTest {
     private static final BoatsConfig.Hull HULL = BoatsConfig.Hull.DEFAULT;
 
     /** A floor of stone with something on it, two deep if it's water, inside a wall. */
-    private static void floor(GameTestHelper helper, Block block) {
+    static void floor(GameTestHelper helper, Block block) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 boolean edge = x == 0 || z == 0 || x == 7 || z == 7;
@@ -53,7 +56,7 @@ public class BoatGameTest {
         }
     }
 
-    private static <T extends AbstractBoat> T boat(GameTestHelper helper, EntityType<T> type, double y) {
+    static <T extends AbstractBoat> T boat(GameTestHelper helper, EntityType<T> type, double y) {
         T boat = helper.spawn(type, new Vec3(4, y, 4));
         boat.setYRot(0);
         return boat;
@@ -61,6 +64,11 @@ public class BoatGameTest {
 
     /** Like the game's mock player, but with a connection to nowhere: sitting down sends a packet. */
     static ServerPlayer player(GameTestHelper helper, GameType mode) {
+        return player(helper, mode, new ArrayList<>());
+    }
+
+    /** @param told gets every message shown above this player's hotbar */
+    static ServerPlayer player(GameTestHelper helper, GameType mode, List<Component> told) {
         var server = helper.getLevel().getServer();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-rower"), false);
         ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
@@ -73,6 +81,11 @@ public class BoatGameTest {
             public boolean isClientAuthoritative() {
                 return false; // So the server moves the boat.
             }
+
+            @Override
+            public void sendOverlayMessage(Component message) {
+                told.add(message);
+            }
         };
         mode.updatePlayerAbilities(player.getAbilities());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -81,9 +94,18 @@ public class BoatGameTest {
         return player;
     }
 
+    /** How often a player was told this. */
+    static int count(List<Component> told, String key) {
+        return (int) told.stream().filter(m -> m.getContents() instanceof TranslatableContents text && text.getKey().equals(key)).count();
+    }
+
     /** Someone at the oars whose load is this share of what a wooden frame is rated for. */
     private static ServerPlayer rower(GameTestHelper helper, AbstractBoat boat, GameType mode, float ratio) {
-        ServerPlayer player = player(helper, mode);
+        return rower(helper, boat, mode, ratio, new ArrayList<>());
+    }
+
+    static ServerPlayer rower(GameTestHelper helper, AbstractBoat boat, GameType mode, float ratio, List<Component> told) {
+        ServerPlayer player = player(helper, mode, told);
         player.setPos(boat.position());
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.WOODEN_FRAME));
         if (ratio > 0) {
@@ -104,7 +126,7 @@ public class BoatGameTest {
     }
 
     /** Runs something with other boat settings. Tests share a server, so this must not span ticks. */
-    private static void with(BoatsConfig boats, Runnable test) {
+    static void with(BoatsConfig boats, Runnable test) {
         Settings old = Settings.server();
         LongHaulConfig c = old.config();
         Settings.setServer(new Settings(new LongHaulConfig(c.blockMainInventory(), c.noFrame(), c.loadTiers(), c.balance(), c.stumble(),
@@ -119,7 +141,7 @@ public class BoatGameTest {
     }
 
     /** Waves in a test's small pool. */
-    private static BoatsConfig rough() {
+    static BoatsConfig rough() {
         return new BoatsConfig(HULL, new BoatsConfig.Sea(0, 2, 1, 0, 0, 0.1F, 0.5F, 1, 2), 30, BoatsConfig.Crossing.DEFAULT);
     }
 
@@ -363,6 +385,103 @@ public class BoatGameTest {
             }
             helper.assertValueEqual(condition(player, 0), worn, "under a rain cover");
         });
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyoneOnBoardIsWarnedOfSpray(GameTestHelper helper) {
+        floor(helper, Blocks.WATER);
+        AbstractBoat boat = boat(helper, EntityTypes.OAK_BOAT, 2.5);
+        List<Component> first = new ArrayList<>();
+        List<Component> second = new ArrayList<>();
+        ServerPlayer player = rower(helper, boat, GameType.SURVIVAL, 0, first);
+        ServerPlayer passenger = rower(helper, boat, GameType.SURVIVAL, 0, second);
+        parcel(player, 0, 10, true);
+        parcel(passenger, 0, 10, true);
+        with(rough(), () -> {
+            for (int i = 0; i < 100; i++) {
+                BoatSystem.tick(player);
+            }
+        });
+        helper.assertValueEqual(count(first, "message.longhaul.spray"), 1, "warnings for the rower");
+        helper.assertValueEqual(count(second, "message.longhaul.spray"), 1, "warnings for the passenger");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void wavesGoByWhatTheBoatCarries(GameTestHelper helper) {
+        floor(helper, Blocks.WATER);
+        AbstractChestBoat chest = boat(helper, EntityTypes.OAK_CHEST_BOAT, 2.5);
+        ServerPlayer trader = rower(helper, chest, GameType.SURVIVAL, 0);
+        chest.setItem(0, new ItemStack(Items.STONE, 64));
+        with(rough(), () -> BoatSystem.tick(trader));
+        helper.assertTrue(BoatSystem.roughness(chest) == 1, "waves for a hold with something in it");
+        chest.discard();
+
+        AbstractBoat boat = boat(helper, EntityTypes.OAK_BOAT, 2.5);
+        ServerPlayer creative = rower(helper, boat, GameType.CREATIVE, 0);
+        rower(helper, boat, GameType.SURVIVAL, 0.5F);
+        with(rough(), () -> BoatSystem.tick(creative));
+        helper.assertTrue(BoatSystem.roughness(boat) == 0, "none for a boat rowed in creative");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aBoatOnLandIsNotFilling(GameTestHelper helper) {
+        floor(helper, Blocks.WATER);
+        AbstractBoat boat = boat(helper, EntityTypes.OAK_BOAT, 2.5);
+        ServerPlayer player = rower(helper, boat, GameType.SURVIVAL, 2);
+        for (int i = 0; i < 100; i++) {
+            BoatSystem.tick(player);
+        }
+        player.stopRiding();
+        BoatSystem.tick(player);
+
+        floor(helper, Blocks.STONE);
+        List<Component> told = new ArrayList<>();
+        ServerPlayer next = rower(helper, boat, GameType.SURVIVAL, 2, told);
+        BoatSystem.tick(next);
+        helper.assertTrue(BoatSystem.water(boat) > 0, "still wet inside");
+        helper.assertValueEqual(count(told, "message.longhaul.boat_filling"), 0, "warnings on land");
+
+        floor(helper, Blocks.WATER);
+        BoatSystem.tick(next);
+        helper.assertValueEqual(count(told, "message.longhaul.boat_filling"), 1, "warnings back in the water");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void whatFallsFromABoatOnIceIsNotOverboard(GameTestHelper helper) {
+        floor(helper, Blocks.BLUE_ICE);
+        AbstractBoat boat = boat(helper, EntityTypes.OAK_BOAT, 2);
+        ServerPlayer player = rower(helper, boat, GameType.SURVIVAL, 0);
+        player.getInventory().setItem(PackLoad.FIRST_SLOT, new ItemStack(Items.STONE, 5));
+        Stumble.spill(player, 1);
+        ItemEntity item = helper.getEntities(EntityTypes.ITEM).getFirst();
+        helper.assertFalse(Flotsam.isAfloat(item), "not marked");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void beingPutBesideABankIsNoBump(GameTestHelper helper) {
+        floor(helper, Blocks.WATER);
+        AbstractBoat boat = boat(helper, EntityTypes.OAK_BOAT, 2.5);
+        ServerPlayer player = rower(helper, boat, GameType.SURVIVAL, 0);
+        for (int i = 0; i < 6; i++) {
+            parcel(player, i, 30, false);
+        }
+        // The same bank as in hittingTheBankThrowsTheLoad.
+        Vec3 bank = helper.absoluteVec(new Vec3(1 + 1.375 / 2 + 0.01, 2.5, 4));
+        Vec3 out = helper.absoluteVec(new Vec3(5.5, 2.5, 4)).subtract(bank).normalize();
+        boat.setPos(bank.add(out.scale(6)));
+        for (int i = 0; i < 12; i++) {
+            BalanceSystem.tick(player);
+        }
+        boat.setPos(bank);
+        for (int i = 0; i < 12; i++) {
+            BalanceSystem.tick(player);
+            helper.assertTrue(BalanceSystem.balance(player) == 0, "steady after " + i + ": " + BalanceSystem.balance(player));
+        }
         helper.succeed();
     }
 

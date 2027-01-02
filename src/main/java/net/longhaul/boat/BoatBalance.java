@@ -16,6 +16,8 @@ public final class BoatBalance {
     private static final float KNOCK = 0.1F;
     /** Coasting without oars keeps 0.59 of the speed over the span, so this is a real stop. */
     private static final float STOPPED = 0.35F;
+    /** Further than this in one tick, in blocks, a boat was put somewhere else and didn't row there. */
+    private static final double TELEPORT = 2;
 
     private final Vec3[] trail = new Vec3[2 * SPAN + 1];
     private int boatId = -1;
@@ -29,7 +31,7 @@ public final class BoatBalance {
             boatId = -1;
             return;
         }
-        if (boat.getId() != boatId) {
+        if (boat.getId() != boatId || boat.position().distanceToSqr(trail[0]) > TELEPORT * TELEPORT) {
             boatId = boat.getId();
             length = 0;
             yaw = boat.getYRot();

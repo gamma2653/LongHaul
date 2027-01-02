@@ -34,7 +34,8 @@ public final class Tack {
                 return InteractionResult.PASS;
             }
             ItemStack held = player.getItemInHand(hand);
-            if (Settings.of(player).isTack(held) && animal.isTamed() && !animal.isBaby() && AnimalSystem.stats(animal) != null) {
+            Settings settings = Settings.of(player);
+            if (settings.isTack(held) && animal.isTamed() && !animal.isBaby() && settings.animal(animal.getType()) != null) {
                 if (player instanceof ServerPlayer serverPlayer) {
                     ItemStack one = held.copyWithCount(1);
                     held.consume(1, player);
