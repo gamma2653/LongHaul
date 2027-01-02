@@ -1,6 +1,5 @@
 package net.longhaul.road;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -152,8 +151,8 @@ public final class OutpostSystem {
         for (Outpost outpost : List.copyOf(outposts.all())) {
             CampKeeping.tend(level, outposts, outpost);
         }
-        deliverShipments(server, level, outposts);
         for (ServerPlayer player : players) {
+            deliverShipments(player, outposts);
             Parcel.tidy(player);
             showWay(player, outposts);
             announceLand(player, outposts);
@@ -188,16 +187,24 @@ public final class OutpostSystem {
 
     // Shipments and players
 
-    public static void deliverShipments(MinecraftServer server, ServerLevel level, Outposts outposts) {
-        for (Shipment shipment : new ArrayList<>(outposts.shipments)) {
-            ServerPlayer owner = server.getPlayerList().getPlayer(shipment.owner());
-            // Wait for an open locker to be closed: closing it writes its contents back.
-            boolean busy = owner != null && owner.containerMenu != owner.inventoryMenu;
-            if (!busy && level.getGameTime() >= shipment.arrives() && outposts.unload(shipment)) {
-                if (owner != null) {
-                    Deliveries.tell(owner, Component.translatable("message.longhaul.shipment_in",
-                            Component.translatable(outposts.byId(shipment.to()).name)));
-                }
+    /**
+     * Puts what has arrived for a player in their lockers, and says so, or says once that there is no room for it. What is due while
+     * they are away waits until they are back to hear of it.
+     */
+    public static void deliverShipments(ServerPlayer owner, Outposts outposts) {
+        // Wait for an open locker to be closed: closing it writes its contents back.
+        if (owner.containerMenu != owner.inventoryMenu) {
+            return;
+        }
+        long now = owner.level().getGameTime();
+        for (Shipment shipment : outposts.shipments.stream().filter(s -> s.owner().equals(owner.getUUID()) && now >= s.arrives()).toList()) {
+            Component place = Component.translatable(outposts.byId(shipment.to()).name);
+            Shipment left = outposts.unload(shipment);
+            if (left == null) {
+                Deliveries.tell(owner, Component.translatable("message.longhaul.shipment_in", place));
+            } else if (!left.told()) {
+                outposts.markTold(left);
+                Deliveries.tell(owner, Component.translatable("message.longhaul.shipment_full", place, left.items().size()));
             }
         }
     }

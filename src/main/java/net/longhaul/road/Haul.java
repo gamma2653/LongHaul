@@ -30,6 +30,17 @@ public record Haul(int run, int from, int to, String toName, BlockPos toPos, Lis
             Route.CODEC.fieldOf("route").forGetter(Haul::route)
     ).apply(i, Haul::new));
 
+    /** Whether it was due before now. */
+    public boolean isLate(long now) {
+        return deadline >= 0 && now > deadline;
+    }
+
+    /** Minutes and seconds until it is due, for one with a deadline. */
+    public String timeLeft(long now) {
+        long seconds = Math.max(0, deadline - now) / 20;
+        return "%d:%02d".formatted(seconds / 60, seconds % 60);
+    }
+
     public Haul withRun(int newRun) {
         return new Haul(newRun, from, to, toName, toPos, cargo, reason, pay, deadline, route);
     }

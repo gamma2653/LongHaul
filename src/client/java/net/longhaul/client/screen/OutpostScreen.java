@@ -36,6 +36,8 @@ public class OutpostScreen extends Screen {
     /** Where the list of outposts to send to starts. */
     private static final int COLUMN = 112;
     private static final int TARGETS_SHOWN = 4;
+    /** Shipments listed below the button that opens the locker. */
+    private static final int COMING_SHOWN = 4;
 
     /** A button that takes a load on, and what it says when the load fits. */
     private record Loader(Button button, List<Cargo> cargo, List<Stop.Reward> gifts, Tooltip tip) {
@@ -315,8 +317,30 @@ public class OutpostScreen extends Screen {
         }
     }
 
+    /** What is on its way to any of the player's lockers. */
+    private void coming(GuiGraphicsExtractor graphics, int x, int y, int width) {
+        List<OutpostView.Coming> coming = view.coming();
+        if (coming.isEmpty()) {
+            return;
+        }
+        graphics.text(font, Component.translatable("screen.longhaul.coming"), x, y, Ui.DIM, false);
+        y += 12;
+        for (OutpostView.Coming shipment : coming.subList(0, Math.min(COMING_SHOWN, coming.size()))) {
+            boolean waits = shipment.minutes() == 0;
+            Ui.line(graphics, font, Component.translatable(shipment.toName()), x, y, width, Ui.TEXT);
+            Component when = waits ? Component.translatable("screen.longhaul.coming_waits", shipment.stacks())
+                    : Component.translatable("screen.longhaul.coming_in", shipment.stacks(), shipment.minutes());
+            Ui.line(graphics, font, when, x, y + 10, width, waits ? Ui.WARN : Ui.DIM);
+            y += 20;
+        }
+        if (coming.size() > COMING_SHOWN) {
+            graphics.text(font, Component.translatable("screen.longhaul.coming_more", coming.size() - COMING_SHOWN), x, y, Ui.DIM, false);
+        }
+    }
+
     private void locker(GuiGraphicsExtractor graphics, int x, int y, int inner) {
         Ui.text(graphics, font, Component.translatable("screen.longhaul.locker", view.lockerStacks()), x, y, COLUMN - 8, Ui.TEXT);
+        coming(graphics, x, y + 46, COLUMN - 8);
         int column = x + COLUMN;
         if (view.targets().isEmpty()) {
             Ui.text(graphics, font, Component.translatable("screen.longhaul.no_targets"), column, y, inner - COLUMN, Ui.DIM);

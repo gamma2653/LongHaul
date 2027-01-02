@@ -1,5 +1,6 @@
 package net.longhaul.test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -8,16 +9,21 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.longhaul.LongHaul;
+import net.longhaul.data.Settings;
 import net.longhaul.item.ModItems;
+import net.longhaul.map.MapSystem;
 import net.longhaul.pack.PackLoad;
 import net.longhaul.raider.Encounter.Phase;
 import net.longhaul.raider.RaiderCamps;
 import net.longhaul.raider.RaiderCamps.Camp;
 import net.longhaul.raider.RaiderSystem;
+import net.longhaul.road.Haul;
 import net.longhaul.road.Journey;
 import net.longhaul.road.Parcel;
+import net.longhaul.road.Route;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -36,6 +42,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** Raiders and what they want. Each test has a camp to itself far from the others, and goes through it all in one tick. */
 public class RaiderGameTest {
@@ -210,6 +217,46 @@ public class RaiderGameTest {
             helper.assertValueEqual(PackLoad.of(s.player).height(), 5, "load");
             RaiderSystem.tend(s.level, s.camps, s.camp, s.now);
             helper.assertTrue(s.chest(Items.EMERALD) >= toll, "the toll is in the stash");
+
+            long now = s.level.getGameTime();
+            long pass = Settings.server().config().raiders().passTicks();
+            helper.assertValueEqual(s.camp.passLeft(s.player.getUUID(), now), pass, "ticks they let them by");
+            helper.assertValueEqual(s.camp.passLeft(s.player.getUUID(), now + pass), 0L, "ticks left at the end");
+            // On a delivery that leads past them, so that they are on the map.
+            Journey.START.withStory(haul(1, s.camp.to)).save(s.player);
+            int minutes = MapSystem.view(s.player).places().stream().filter(p -> p.pos().equals(s.camp.pos())).findFirst().orElseThrow().minutes();
+            helper.assertValueEqual(minutes, Settings.server().config().raiders().passMinutes(), "minutes on the map");
+        });
+    }
+
+    private static Haul haul(int run, int to) {
+        return new Haul(run, -1, to, "Somewhere", BlockPos.ZERO, List.of(), "order.longhaul.bread", 0, -1, Route.NONE);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void ownersHearOfTheirParcelsInABeatenCamp(GameTestHelper helper) {
+        atCamp(helper, 3, s -> {
+            List<Component> told = new ArrayList<>();
+            ServerPlayer owner = ComingBackGameTest.join(helper, "Owner", Vec3.atBottomCenterOf(s.camp.pos().south(60)), told);
+            try {
+                Journey.START.withOrder(haul(7, -1)).save(owner);
+                ItemStack parcel = new ItemStack(ModItems.PARCEL);
+                parcel.set(ModItems.PARCEL_DATA, new Parcel(owner.getUUID(), 7, 20, true, 100));
+                helper.assertTrue(s.level.getBlockEntity(s.camp.stash()) instanceof ChestBlockEntity, "there is a stash");
+                ((ChestBlockEntity) s.level.getBlockEntity(s.camp.stash())).setItem(26, parcel);
+                RaiderSystem.tend(s.level, s.camps, s.camp, s.now);
+                RaiderSystem.tell(owner, List.of(s.camp));
+                helper.assertValueEqual(ComingBackGameTest.count(told, "message.longhaul.raiders_stash"), 0, "times told while raiders are there");
+
+                s.crew().forEach(raider -> s.hit(raider, s.player, 1000));
+                helper.assertTrue(s.camp.crew().isEmpty(), "beaten");
+                RaiderSystem.tell(owner, List.of(s.camp));
+                helper.assertValueEqual(ComingBackGameTest.count(told, "message.longhaul.raiders_stash"), 1, "times told once they are beaten");
+                RaiderSystem.tell(owner, List.of(s.camp));
+                helper.assertValueEqual(ComingBackGameTest.count(told, "message.longhaul.raiders_stash"), 1, "times told after that");
+            } finally {
+                ComingBackGameTest.leave(owner);
+            }
         });
     }
 

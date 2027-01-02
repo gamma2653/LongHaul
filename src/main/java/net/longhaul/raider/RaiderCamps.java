@@ -47,7 +47,8 @@ public final class RaiderCamps extends SavedData {
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, ItemStack.CODEC).optionalFieldOf("carried", Map.of()).forGetter(c -> c.carried),
                 Taken.CODEC.listOf().optionalFieldOf("parcels", List.of()).forGetter(c -> c.parcels),
                 BlockPos.CODEC.listOf().optionalFieldOf("detour", List.of()).forGetter(c -> c.detour),
-                Codec.INT.optionalFieldOf("extra", 0).forGetter(c -> c.extra)
+                Codec.INT.optionalFieldOf("extra", 0).forGetter(c -> c.extra),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("untold", List.of()).forGetter(c -> c.untold)
         ).apply(i, Camp::new));
 
         public final int id;
@@ -73,9 +74,12 @@ public final class RaiderCamps extends SavedData {
         public final List<BlockPos> detour;
         /** How much more effort the way round takes. */
         public final int extra;
+        /** Who had parcels here when the camp was beaten, and hasn't heard of it yet. */
+        final List<UUID> untold;
 
         private Camp(int id, BlockPos pos, int from, int to, int size, boolean opened, Optional<BlockPos> stash, List<UUID> crew, long quietUntil,
-                     Map<UUID, Long> passes, List<ItemStack> held, Map<UUID, ItemStack> carried, List<Taken> parcels, List<BlockPos> detour, int extra) {
+                     Map<UUID, Long> passes, List<ItemStack> held, Map<UUID, ItemStack> carried, List<Taken> parcels, List<BlockPos> detour, int extra,
+                     List<UUID> untold) {
             this.id = id;
             this.pos = pos;
             this.from = from;
@@ -91,6 +95,7 @@ public final class RaiderCamps extends SavedData {
             this.parcels = parcels;
             this.detour = detour;
             this.extra = extra;
+            this.untold = new ArrayList<>(untold);
         }
 
         public BlockPos pos() {
@@ -114,7 +119,12 @@ public final class RaiderCamps extends SavedData {
         }
 
         public boolean lets(UUID player, long now) {
-            return passes.getOrDefault(player, Long.MIN_VALUE) > now;
+            return passLeft(player, now) > 0;
+        }
+
+        /** How many ticks they still leave somebody alone, or 0. */
+        public long passLeft(UUID player, long now) {
+            return Math.max(0, passes.getOrDefault(player, now) - now);
         }
 
         /**
@@ -188,7 +198,7 @@ public final class RaiderCamps extends SavedData {
     }
 
     public Camp add(BlockPos pos, int from, int to, int size, List<BlockPos> detour, int extra) {
-        Camp camp = new Camp(next++, pos, from, to, size, false, Optional.empty(), List.of(), 0, Map.of(), List.of(), Map.of(), List.of(), detour, extra);
+        Camp camp = new Camp(next++, pos, from, to, size, false, Optional.empty(), List.of(), 0, Map.of(), List.of(), Map.of(), List.of(), detour, extra, List.of());
         all.add(camp);
         setDirty();
         return camp;

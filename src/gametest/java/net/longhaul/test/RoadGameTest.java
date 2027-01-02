@@ -297,6 +297,7 @@ public class RoadGameTest {
         helper.assertTrue(outposts.locker(from.id, player.getUUID()).stream().allMatch(ItemStack::isEmpty), "gone from here");
         helper.assertTrue(outposts.locker(to.id, player.getUUID()).stream().allMatch(ItemStack::isEmpty), "not there yet");
         helper.assertFalse(Deliveries.sendLocker(player, from, to.id), "nothing left to send");
+        helper.assertValueEqual(Deliveries.coming(player), List.of(new OutpostView.Coming(to.name, 1, 1)), "what is on its way");
         helper.succeed();
     }
 
@@ -310,13 +311,36 @@ public class RoadGameTest {
         items.set(4, new ItemStack(Items.STONE, 64));
         outposts.setLocker(from.id, player.getUUID(), items);
         helper.assertTrue(outposts.ship(player.getUUID(), from.id, to.id, helper.getLevel().getGameTime() + 5), "sent");
-        OutpostSystem.deliverShipments(helper.getLevel().getServer(), helper.getLevel(), outposts);
+        OutpostSystem.deliverShipments(player, outposts);
         helper.assertTrue(outposts.locker(to.id, player.getUUID()).stream().allMatch(ItemStack::isEmpty), "still on its way");
         helper.runAfterDelay(6, () -> {
-            OutpostSystem.deliverShipments(helper.getLevel().getServer(), helper.getLevel(), outposts);
+            OutpostSystem.deliverShipments(player, outposts);
             helper.assertValueEqual(outposts.locker(to.id, player.getUUID()).stream().mapToInt(ItemStack::getCount).sum(), 64, "stone arrived");
+            helper.assertTrue(Deliveries.coming(player).isEmpty(), "nothing on its way any more");
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void aFullLockerKeepsAShipmentWaiting(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Outposts outposts = outposts(helper);
+        Outpost from = village(helper, 1, 1);
+        Outpost to = village(helper, 6, 6);
+        outposts.setLocker(from.id, player.getUUID(), List.of(new ItemStack(Items.STONE, 64)));
+        var full = outposts.locker(to.id, player.getUUID());
+        full.replaceAll(stack -> new ItemStack(Items.DIRT));
+        outposts.setLocker(to.id, player.getUUID(), full);
+        helper.assertTrue(outposts.ship(player.getUUID(), from.id, to.id, helper.getLevel().getGameTime()), "sent");
+
+        OutpostSystem.deliverShipments(player, outposts);
+        helper.assertValueEqual(Deliveries.coming(player), List.of(new OutpostView.Coming(to.name, 1, 0)), "what waits for room");
+        full.set(3, ItemStack.EMPTY);
+        outposts.setLocker(to.id, player.getUUID(), full);
+        OutpostSystem.deliverShipments(player, outposts);
+        helper.assertTrue(Deliveries.coming(player).isEmpty(), "nothing waits any more");
+        helper.assertTrue(outposts.locker(to.id, player.getUUID()).get(3).is(Items.STONE), "and it is in the locker");
+        helper.succeed();
     }
 
     @GameTest

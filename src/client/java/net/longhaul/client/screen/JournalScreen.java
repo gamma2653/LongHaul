@@ -25,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 public class JournalScreen extends Screen {
     private static final int WIDEST = 370;
     private static final int HEIGHT = 214;
+    /** Where the buttons at the bottom begin. */
+    private static final int BUTTONS = HEIGHT - 24;
     private static final int LIST = 142;
     private static final int PAD = 8;
     private static final int ROW = 10;
@@ -88,14 +90,14 @@ public class JournalScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable(WaymarkHud.shown ? "button.longhaul.hide_way" : "button.longhaul.show_way"), b -> {
             WaymarkHud.shown = !WaymarkHud.shown;
             rebuildWidgets();
-        }).bounds(right - 90, top + HEIGHT - 24, 90, 18).build());
+        }).bounds(right - 90, top + BUTTONS, 90, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("button.longhaul.map"), b -> minecraft.gui.setScreen(new MapScreen()))
                 .bounds(right - 50, top + 6, 50, 18).build());
         if (selected == ORDER && journey.order().isPresent()) {
             addRenderableWidget(Button.builder(Component.translatable("button.longhaul.drop_order"), b -> {
                 ClientPlayNetworking.send(new OutpostActionPayload(-1, OutpostActionPayload.Action.DROP_ORDER, 0));
                 onClose();
-            }).bounds(right - 170, top + HEIGHT - 24, 76, 18).build());
+            }).bounds(right - 170, top + BUTTONS, 76, 18).build());
         }
     }
 
@@ -161,8 +163,9 @@ public class JournalScreen extends Screen {
         if (selected <= at) {
             graphics.text(font, Component.translatable(stop.key("title")), x, y, Ui.GOLD, false);
             y = Ui.text(graphics, font, Component.translatable("screen.longhaul.delivered_to", Component.translatable(stop.key("name")), journey.done().get(selected - 1)), x, y + 11, inner, Ui.GOOD) + 4;
-            y = Ui.text(graphics, font, Component.translatable(stop.key("reason")), x, y, inner, Ui.TEXT) + 6;
-            Ui.text(graphics, font, Component.translatable(stop.key("lesson")).withStyle(s -> s.withItalic(true)), x, y, inner, Ui.GOLD);
+            Component lesson = Component.translatable(stop.key("lesson")).withStyle(s -> s.withItalic(true));
+            y = Ui.textWithin(graphics, font, Component.translatable(stop.key("reason")), x, y, inner, room(y) - 6 - Ui.height(font, lesson, inner), Ui.TEXT) + 6;
+            Ui.text(graphics, font, lesson, x, y, inner, Ui.GOLD);
         } else if (selected == at + 1 && journey.story().isPresent()) {
             haul(graphics, journey.story().get(), Component.translatable(stop.key("title")), x, y, inner);
         } else {
@@ -173,10 +176,23 @@ public class JournalScreen extends Screen {
         }
     }
 
+    /** How high text from here on can get above the buttons. Letters are 2 lower than a line. */
+    private int room(int y) {
+        return top + BUTTONS + 2 - y;
+    }
+
     private void haul(GuiGraphicsExtractor graphics, Haul haul, Component name, int x, int y, int inner) {
         graphics.text(font, name, x, y, Ui.GOLD, false);
-        y = Ui.text(graphics, font, Component.translatable("screen.longhaul.bound_for", Component.translatable(haul.toName())), x, y + 11, inner, Ui.TEXT) + 2;
-        y = Ui.text(graphics, font, Component.translatable(haul.reason()), x, y, inner, Ui.DIM) + 4;
+        if (haul.deadline() >= 0) {
+            // Beside the name, because there is no line to spare below when raiders have some of it.
+            long now = minecraft.player.level().getGameTime();
+            boolean late = haul.isLate(now);
+            Component time = late ? Component.translatable("screen.longhaul.order_late") : Component.translatable("screen.longhaul.time_left", haul.timeLeft(now));
+            graphics.text(font, time, x + inner - font.width(time), y, late ? Ui.BAD : Ui.TEXT, false);
+        }
+        Component to = Component.translatable(haul.toName());
+        Component bound = haul.pay() > 0 ? Component.translatable("screen.longhaul.order_for", to, haul.pay()) : Component.translatable("screen.longhaul.bound_for", to);
+        y = Ui.text(graphics, font, bound, x, y + 11, inner, Ui.TEXT) + 2;
 
         int held = 0;
         int condition = 0;
@@ -193,15 +209,21 @@ public class JournalScreen extends Screen {
             condition += parcel.condition();
         }
         int total = haul.cargo().stream().mapToInt(c -> c.count()).sum();
-        y = Ui.text(graphics, font, Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held), x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;
+        Component carrying = Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held);
         int stolen = Stolen.count(minecraft.player, haul.run());
+        // Only the story's keepers pack a delivery again.
+        Component advice = Component.translatable(selected == ORDER ? "screen.longhaul.stolen_order" : "screen.longhaul.stolen", stolen);
+
+        // The reason makes way for what you need to know now.
+        int below = 4 + Ui.height(font, carrying, inner) + (stolen > 0 ? 3 + Ui.height(font, advice, inner) : 0);
+        y = Ui.textWithin(graphics, font, Component.translatable(haul.reason()), x, y, inner, room(y) - below, Ui.DIM) + 4;
+        y = Ui.text(graphics, font, carrying, x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;
         if (stolen > 0) {
-            // Only the story's keepers pack a delivery again.
-            String advice = selected == ORDER ? "screen.longhaul.stolen_order" : "screen.longhaul.stolen";
-            y = Ui.text(graphics, font, Component.translatable(advice, stolen), x, y, inner, Ui.BAD) + 3;
+            y = Ui.text(graphics, font, advice, x, y, inner, Ui.BAD) + 3;
         }
         if (!haul.route().path().isEmpty()) {
-            Ui.route(graphics, font, haul.route(), haul.cargo(), x, y, inner);
+            // A long reason and what raiders have of it can take the room.
+            Ui.routeWithin(graphics, font, haul.route(), haul.cargo(), x, y, inner, top + BUTTONS - y);
         }
     }
 }

@@ -390,6 +390,7 @@ public final class RaiderSystem {
 
     /** Fills the empty places. */
     private static void muster(ServerLevel level, RaiderCamps camps, Camp camp) {
+        camp.untold.clear(); // It's too late to tell anybody that the camp is empty.
         while (camp.crew.size() < camp.size) {
             int guards = (int) crew(level, camp).stream().filter(Pillager.class::isInstance).count();
             // One to do the talking, and one more in a large camp. The rest have their hands free.
@@ -489,13 +490,23 @@ public final class RaiderSystem {
         }
     }
 
-    private static void tell(ServerPlayer player, List<Camp> camps) {
+    /** Tells a player which of their parcels are in these camps, and once of those in a camp that has been beaten. Public for tests. */
+    public static void tell(ServerPlayer player, List<Camp> camps) {
         Journey journey = Journey.of(player);
         List<Stolen> stolen = new ArrayList<>();
         for (Camp camp : camps) {
+            int here = 0;
             for (Taken taken : camp.parcels) {
                 if (taken.owner().equals(player.getUUID()) && journey.isActive(taken.run())) {
                     stolen.add(new Stolen(taken.run(), taken.count(), camp.pos));
+                    here += taken.count();
+                }
+            }
+            if (camp.untold.remove(player.getUUID())) {
+                RaiderCamps.get(player.level().getServer()).setDirty();
+                // Somebody may have fetched them in the meantime.
+                if (here > 0) {
+                    Deliveries.tell(player, Component.translatable("message.longhaul.raiders_stash", here));
                 }
             }
         }
@@ -542,6 +553,12 @@ public final class RaiderSystem {
         }
         if (camp.crew.isEmpty()) {
             camp.passes.clear();
+            // What the last of them dropped isn't in the stash, so count again.
+            if (camp.stash != null && level.isLoaded(camp.stash)) {
+                count(level, camps, camp);
+            }
+            camp.untold.clear();
+            camp.parcels.stream().map(Taken::owner).distinct().forEach(camp.untold::add);
             if (by instanceof ServerPlayer) {
                 level.players().stream().filter(p -> Route.flat(p.blockPosition(), camp.pos) <= SHARED && !PackSlots.isExempt(p)).forEach(p -> beaten(p, camp));
             }

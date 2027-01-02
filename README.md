@@ -142,7 +142,7 @@ A story in twelve deliveries, told by the people you carry for. Near spawn, Mare
 - **Each delivery is harder than the last.** Destinations are picked by working out the easiest route over the real terrain, counting distance, climbs and descents, and then the weight of the load. Water close to land counts as easier than walking, open water as harder, and getting in and out of a boat costs a little each time. Where it can, the road picks legs that a boat helps with for part of the way. The offer shows the route's profile, a difficulty number and how much of the way is best done by boat. The first is a short stroll, the last a long haul.
 
   ![Maren's offer: a bell for Tobin, with the route's profile, distance, climb and difficulty](docs/images/offer.jpg)
-- **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route.
+- **Finding the way.** The strip at the top of the screen marks the destination. The green tick below it marks the easiest way there. The journal (J) keeps the story, your current haul and its route, and what an order pays.
 - **Know the load first.** Before you take anything on, the keeper tells you how many pack slots it needs and how many you have free, and what you'd be carrying against your frame's rating. You can't take what you have no room for.
 - **Condition.** Cargo wears when you are hurt or drop it, and fragile cargo wears twice as fast. Rain slowly wears fragile cargo too, unless you have a rain cover. At 90% or better there is a bonus. If you lose some, whoever gave it to you can make it up again, in worse shape.
 - **Ranks.** Every three deliveries you get better at carrying: up to 60% more rated weight and a steadier back, plus recipes for road tools. The message says which. The road also gives you every frame you need.
@@ -167,13 +167,13 @@ From the fifth delivery on, some legs lead past a raiders' camp: smoke, a banner
 - **Pay.** If they see you, one of them steps in your way and names a price. Right-click to pay, and they leave you alone for a day. You can also turn back.
 - **Or don't.** Then a horn sounds and they grab what's on top, one stack each, off you or your animals. Hit whoever has it and they drop it. Rubbish on top fools them once.
 - **Get it back.** What they take waits in their stash for ever, parcels too. If you'd rather not go, the sender of a story delivery can give it up for lost and pack it again, in worse shape. An order you can only fetch or drop.
-- **Beat them** and the camp stays empty for a week. The outposts on both sides are grateful, and orders that lead past raiders pay a quarter more.
+- **Beat them** and the camp stays empty for a week. Everybody with parcels in the stash hears of it. The outposts on both sides are grateful, and orders that lead past raiders pay a quarter more.
 
 There are none on Peaceful.
 
 ## The map
 
-Press M for a map of everywhere you've been. It shows the regions you've entered, the camps and villages you know with their land and your standing, the routes you've delivered along, and what you've built. Cairns, which are four stones from your pocket, show up on everybody's map once they've been there.
+Press M for a map of everywhere you've been. It shows the regions you've entered, the camps and villages you know with their land and your standing, the routes you've delivered along, and what you've built. Point at raiders you've paid, or who have robbed you, to see how long they still leave you alone. Cairns, which are four stones from your pocket, show up on everybody's map once they've been there.
 
 ![The map: explored land with named regions, camps, and the road between them](docs/images/map.jpg)
 
@@ -181,7 +181,7 @@ Press M for a map of everywhere you've been. It shows the regions you've entered
 
 Every camp is an outpost. A village becomes one when you use its bell, if at least three villagers live near it. If that bell is gone, use a new one nearby. The road, outposts and land are Overworld only.
 
-- **Orders.** Outposts offer three different deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed.
+- **Orders.** Outposts offer three different deliveries a day to other outposts, paid in emeralds. You can have one at a time, next to the story. Some are timed, and pay less when they're late: the journal and the strip at the top of the screen show the time left.
 - **Land and standing.** An outpost's land is the 7 by 7 chunks around it. How many blocks you may have placed there depends on your standing, which deliveries raise. Breaking your own blocks gives the room back. Road tools below don't count.
 
 | Standing | Needed | Blocks |
@@ -192,7 +192,7 @@ Every camp is an outpost. A village becomes one when you use its bell, if at lea
 | Trusted | 60 | 2048 |
 | One of us | 100 | no limit |
 
-- **Lockers.** Once you've made a delivery to or from an outpost, or taken on a story delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance.
+- **Lockers.** Once you've made a delivery to or from an outpost, or taken on a story delivery there, you have a private locker in it. You can send its contents to your locker at another such outpost. That takes time, depending on the distance. The *Locker* tab shows what is on its way, and you're told when it arrives, or when you next join if you were away. If the locker there is full, you're told that too, and what doesn't fit waits until there is room.
 - **Minding.** Keepers you've worked with look after things while you walk. Leave up to three stacks of ore or raw food, and collect them smelted or cooked later. Once the camp has grown they cook twice as fast, and grow seeds and other crops too. It goes on however far away you are, and you can take back what isn't finished.
 - **Trade.** Every keeper, stranger or not, sells three or four things from their own land for emeralds: berries in the taiga, kelp on the coast, packed ice in the snow. Each has a small stock for you that is filled up every day.
 - **Requests.** About two in three keepers off the story road, and the story's keepers once you've brought them their delivery, ask for something you have to mine, farm or hunt for: iron, wool, string. They say so when you talk to them, and the *Asks* tab under *Keeper* shows what it is and what you get. The pay is an attachment for your frame or a step of growth for their camp, plus a few emeralds and some standing. Bring it and they ask for the next thing, about six in all. Everybody has their own requests, but a grown camp is grown for everybody. A camp that can't grow any further pays with an attachment instead.

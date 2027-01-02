@@ -236,7 +236,7 @@ public final class MapSystem {
                 MapView.Kind kind = o.isStation() ? MapView.Kind.STATION : o.isVillage() ? MapView.Kind.VILLAGE : MapView.Kind.CAMP;
                 boolean named = o.isStation() && !o.place().isEmpty();
                 places.add(new MapView.Place(named ? o.place() : o.name, o.isStation() ? o.name : o.person, kind, o.pos(),
-                        journey.standingAt(o.id), journey.isLinked(o.id) ? land.tier(journey.standingAt(o.id)) : -1));
+                        journey.standingAt(o.id), journey.isLinked(o.id) ? land.tier(journey.standingAt(o.id)) : -1, 0));
             }
         }
         List<List<BlockPos>> detours = new ArrayList<>();
@@ -262,9 +262,11 @@ public final class MapSystem {
         if (parcels == 0 && !(manned && (ahead || near)) && !(camp.isOpened() && atlas.hasSeen(camp.pos()))) {
             return;
         }
-        boolean paid = manned && camp.lets(player.getUUID(), player.level().getGameTime());
+        long left = camp.passLeft(player.getUUID(), player.level().getGameTime());
+        boolean paid = manned && left > 0; // With emeralds, or with what they took.
         String state = !manned ? "screen.longhaul.raiders_gone" : paid ? "screen.longhaul.raiders_paid" : "screen.longhaul.raiders_wait";
-        places.add(new MapView.Place("screen.longhaul.raiders", state, MapView.Kind.RAIDERS, camp.pos(), parcels, -1));
+        int minutes = paid ? (int) Math.max(1, Math.round(left / 1200.0)) : 0;
+        places.add(new MapView.Place("screen.longhaul.raiders", state, MapView.Kind.RAIDERS, camp.pos(), parcels, -1, minutes));
         if (ahead && manned && !paid && !camp.detour.isEmpty()) {
             detours.add(camp.detour);
         }
