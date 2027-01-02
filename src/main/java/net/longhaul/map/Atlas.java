@@ -13,6 +13,7 @@ import net.longhaul.LongHaul;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -73,6 +74,11 @@ public final class Atlas extends SavedData {
     public static Atlas get(MinecraftServer server, UUID player) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedDataType<>(LongHaul.id("atlas/" + player),
                 () -> new Atlas(List.of(), List.of(), List.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE));
+    }
+
+    /** Blocks of the Overworld to one of this level, going by where a portal would take you. */
+    public static int scale(Level level) {
+        return level.dimension() == Level.NETHER ? 8 : 1;
     }
 
     public static long key(int tileX, int tileZ) {

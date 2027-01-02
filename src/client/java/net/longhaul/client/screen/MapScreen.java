@@ -38,8 +38,6 @@ public class MapScreen extends Screen {
     private static final int WORKS = 0xFFFF7ACB;
     /** How often to ask for news, in ticks. A big map comes in over several answers. */
     private static final int REFRESH = 20;
-    /** Blocks of the Overworld to one of the Nether. */
-    private static final int NETHER_SCALE = 8;
     /** Kept while the game runs, so the map opens as you left it. */
     private static float zoom = 0.5F;
 
@@ -71,7 +69,7 @@ public class MapScreen extends Screen {
 
     /** On the player, or from the Nether on where a portal would take them. */
     private void centre() {
-        int scale = minecraft.player.level().dimension() == Level.NETHER ? NETHER_SCALE : 1;
+        int scale = Atlas.scale(minecraft.player.level());
         centreX = minecraft.player.getX() * scale;
         centreZ = minecraft.player.getZ() * scale;
     }

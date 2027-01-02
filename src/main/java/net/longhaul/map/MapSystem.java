@@ -211,7 +211,10 @@ public final class MapSystem {
                 changed.add(key);
             }
         }
-        changed.sort(Comparator.comparingDouble(key -> Math.hypot((Atlas.tileX(key) + 0.5) * Atlas.SPAN - player.getX(), (Atlas.tileZ(key) + 0.5) * Atlas.SPAN - player.getZ())));
+        // The land in the middle of the screen first.
+        double x = player.getX() * Atlas.scale(player.level());
+        double z = player.getZ() * Atlas.scale(player.level());
+        changed.sort(Comparator.comparingDouble(key -> Math.hypot((Atlas.tileX(key) + 0.5) * Atlas.SPAN - x, (Atlas.tileZ(key) + 0.5) * Atlas.SPAN - z)));
         for (long key : changed.subList(0, Math.min(TILES_AT_ONCE, changed.size()))) {
             session.sent.put(key, atlas.version(key) + 1);
             ServerPlayNetworking.send(player, new MapTilePayload(key, atlas.tile(key).clone()));
