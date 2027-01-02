@@ -64,10 +64,10 @@ public final class Thanks {
         BuiltBlocks built = BuiltBlocks.get(player.level().getServer());
         BuiltBlocks.Builder builder = Ziplines.builderOfRide(player, built);
         if (builder == null) {
-            builder = built.at(player.blockPosition());
+            builder = built.standing(player.level(), player.blockPosition());
         }
         if (builder == null) {
-            builder = built.at(player.getOnPos());
+            builder = built.standing(player.level(), player.getOnPos());
         }
         return builder == null || builder.id.equals(player.getUUID()) ? null : builder;
     }

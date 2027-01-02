@@ -59,6 +59,8 @@ public class KeeperScreen extends Screen {
     private Button handOver;
     /** By job. They light up when something is done. */
     private final Map<Job, Button> collect = new HashMap<>();
+    /** In the order of the goods. News of what is in your purse comes after the keeper's. */
+    private final List<Button> buy = new ArrayList<>();
 
     public KeeperScreen(KeeperView view) {
         super(view.place().isEmpty() ? Component.translatable(view.keeper())
@@ -112,6 +114,7 @@ public class KeeperScreen extends Screen {
         int y = top + HEIGHT - 24;
         int right = left + WIDTH - PAD;
         collect.clear();
+        buy.clear();
         handOver = null;
 
         for (Section s : Section.values()) {
@@ -161,8 +164,7 @@ public class KeeperScreen extends Screen {
         List<Sale> goods = view.shop().goods();
         for (int i = 0; i < goods.size(); i++) {
             int index = i;
-            button("buy", right - 40, top + GOODS + i * GOOD_ROW, 40, () -> send(Action.BUY, index)).active =
-                    goods.get(i).left() > 0 && emeralds() >= goods.get(i).price();
+            buy.add(button("buy", right - 40, top + GOODS + i * GOOD_ROW, 40, () -> send(Action.BUY, index)));
         }
     }
 
@@ -183,6 +185,10 @@ public class KeeperScreen extends Screen {
             handOver.active = view.asks().open().filter(r -> r.carried(minecraft.player) >= r.count()).isPresent();
         }
         collect.forEach((job, button) -> button.active = job.ready(now()) > 0);
+        for (int i = 0; i < buy.size(); i++) {
+            Sale sale = view.shop().goods().get(i);
+            buy.get(i).active = sale.left() > 0 && emeralds() >= sale.price();
+        }
     }
 
     @Override

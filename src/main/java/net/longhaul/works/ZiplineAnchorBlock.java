@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** One end of a zipline. A lead joins two of them, and a hand on the higher one starts the ride. */
-public class ZiplineAnchorBlock extends Block {
+public class ZiplineAnchorBlock extends WorkBlock {
     private static final VoxelShape SHAPE = Block.box(5, 0, 5, 11, 16, 11);
 
     public ZiplineAnchorBlock(Properties properties) {
