@@ -120,6 +120,14 @@ public class RaiderClientGameTest implements FabricClientGameTest {
             context.setScreen(JournalScreen::new);
             context.waitTicks(5);
             context.takeScreenshot("raiders-journal");
+            // With one of the longest reasons there are, which has to stay clear of the buttons.
+            game.getServer().runOnServer(s -> {
+                Haul h = Journey.of(player(s)).story().orElseThrow();
+                Haul wordy = new Haul(h.run(), h.from(), h.to(), h.toName(), h.toPos(), h.cargo(), "road.longhaul.halden.reason", h.pay(), h.deadline(), h.route());
+                Journey.of(player(s)).withStory(wordy).save(player(s));
+            });
+            context.waitTicks(5);
+            context.takeScreenshot("raiders-journal-long");
             context.setScreen(MapScreen::new);
             context.waitTicks(30);
             context.takeScreenshot("raiders-map");

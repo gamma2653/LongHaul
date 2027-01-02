@@ -351,7 +351,7 @@
   "screen.longhaul.waymark_timed": "%s (%s left)",
   "screen.longhaul.waymark_late": "%s (late)",
   "screen.longhaul.time_left": "%s left",
-  "screen.longhaul.order_late": "Late: pays less",
+  "screen.longhaul.order_late": "Late: less pay",
   "screen.longhaul.order_for": "For %s, pays %s emeralds",
   "screen.longhaul.slots": "Slots: %s needed, %s free.",
   "screen.longhaul.load": "Weight %s: %s of %s with it on",

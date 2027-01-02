@@ -1,9 +1,11 @@
 package net.longhaul.client.screen;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.longhaul.road.Cargo;
 import net.longhaul.road.LoadCheck;
 import net.longhaul.road.Route;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -24,6 +26,8 @@ final class Ui {
     private static final int LINE = 10;
     /** Height of a route's profile with the gap below it. */
     private static final int PROFILE = 29;
+    /** Width of a tooltip with a text that was cut short. */
+    private static final int TOOLTIP = 200;
     /** How many tabs fit above a panel. */
     static final int TABS = 5;
     static final int TAB_HEIGHT = 20;
@@ -52,6 +56,49 @@ final class Ui {
             y += LINE;
         }
         return y;
+    }
+
+    /** How high {@link #text} gets. */
+    static int height(Font font, Component text, int width) {
+        return font.split(text, width).size() * LINE;
+    }
+
+    /** Like {@link #text}, but cut short with an ellipsis if it would get higher than this. Pointing at it then shows all of it. */
+    static int textWithin(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int width, int height, int color) {
+        List<FormattedCharSequence> lines = font.split(text, width);
+        int shown = Math.max(1, height / LINE);
+        if (lines.size() <= shown) {
+            return text(graphics, font, text, x, y, width, color);
+        }
+        int top = y;
+        for (FormattedCharSequence line : lines.subList(0, shown - 1)) {
+            graphics.text(font, line, x, y, color, false);
+            y += LINE;
+        }
+        String last = font.plainSubstrByWidth(string(lines.get(shown - 1)), width - font.width("...")).stripTrailing() + "...";
+        graphics.text(font, last, x, y, color, false);
+        y += LINE;
+
+        Minecraft client = Minecraft.getInstance();
+        int mouseX = (int) client.mouseHandler.getScaledXPos(client.getWindow());
+        int mouseY = (int) client.mouseHandler.getScaledYPos(client.getWindow());
+        if (mouseX >= x && mouseX < x + width && mouseY >= top && mouseY < y) {
+            List<Component> all = new ArrayList<>();
+            for (FormattedCharSequence line : font.split(text, TOOLTIP)) {
+                all.add(Component.literal(string(line)));
+            }
+            graphics.setComponentTooltipForNextFrame(font, all, mouseX, mouseY);
+        }
+        return y;
+    }
+
+    private static String string(FormattedCharSequence line) {
+        StringBuilder out = new StringBuilder();
+        line.accept((index, style, codePoint) -> {
+            out.appendCodePoint(codePoint);
+            return true;
+        });
+        return out.toString();
     }
 
     /** One line, ending in an ellipsis if there is more. */

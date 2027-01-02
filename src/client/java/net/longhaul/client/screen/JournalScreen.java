@@ -163,8 +163,9 @@ public class JournalScreen extends Screen {
         if (selected <= at) {
             graphics.text(font, Component.translatable(stop.key("title")), x, y, Ui.GOLD, false);
             y = Ui.text(graphics, font, Component.translatable("screen.longhaul.delivered_to", Component.translatable(stop.key("name")), journey.done().get(selected - 1)), x, y + 11, inner, Ui.GOOD) + 4;
-            y = Ui.text(graphics, font, Component.translatable(stop.key("reason")), x, y, inner, Ui.TEXT) + 6;
-            Ui.text(graphics, font, Component.translatable(stop.key("lesson")).withStyle(s -> s.withItalic(true)), x, y, inner, Ui.GOLD);
+            Component lesson = Component.translatable(stop.key("lesson")).withStyle(s -> s.withItalic(true));
+            y = Ui.textWithin(graphics, font, Component.translatable(stop.key("reason")), x, y, inner, room(y) - 6 - Ui.height(font, lesson, inner), Ui.TEXT) + 6;
+            Ui.text(graphics, font, lesson, x, y, inner, Ui.GOLD);
         } else if (selected == at + 1 && journey.story().isPresent()) {
             haul(graphics, journey.story().get(), Component.translatable(stop.key("title")), x, y, inner);
         } else {
@@ -173,6 +174,11 @@ public class JournalScreen extends Screen {
                     : Component.translatable("screen.longhaul.not_yet");
             Ui.text(graphics, font, text, x, y, inner, Ui.DIM);
         }
+    }
+
+    /** How high text from here on can get above the buttons. Letters are 2 lower than a line. */
+    private int room(int y) {
+        return top + BUTTONS + 2 - y;
     }
 
     private void haul(GuiGraphicsExtractor graphics, Haul haul, Component name, int x, int y, int inner) {
@@ -187,7 +193,6 @@ public class JournalScreen extends Screen {
         Component to = Component.translatable(haul.toName());
         Component bound = haul.pay() > 0 ? Component.translatable("screen.longhaul.order_for", to, haul.pay()) : Component.translatable("screen.longhaul.bound_for", to);
         y = Ui.text(graphics, font, bound, x, y + 11, inner, Ui.TEXT) + 2;
-        y = Ui.text(graphics, font, Component.translatable(haul.reason()), x, y, inner, Ui.DIM) + 4;
 
         int held = 0;
         int condition = 0;
@@ -204,12 +209,17 @@ public class JournalScreen extends Screen {
             condition += parcel.condition();
         }
         int total = haul.cargo().stream().mapToInt(c -> c.count()).sum();
-        y = Ui.text(graphics, font, Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held), x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;
+        Component carrying = Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held);
         int stolen = Stolen.count(minecraft.player, haul.run());
+        // Only the story's keepers pack a delivery again.
+        Component advice = Component.translatable(selected == ORDER ? "screen.longhaul.stolen_order" : "screen.longhaul.stolen", stolen);
+
+        // The reason makes way for what you need to know now.
+        int below = 4 + Ui.height(font, carrying, inner) + (stolen > 0 ? 3 + Ui.height(font, advice, inner) : 0);
+        y = Ui.textWithin(graphics, font, Component.translatable(haul.reason()), x, y, inner, room(y) - below, Ui.DIM) + 4;
+        y = Ui.text(graphics, font, carrying, x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;
         if (stolen > 0) {
-            // Only the story's keepers pack a delivery again.
-            String advice = selected == ORDER ? "screen.longhaul.stolen_order" : "screen.longhaul.stolen";
-            y = Ui.text(graphics, font, Component.translatable(advice, stolen), x, y, inner, Ui.BAD) + 3;
+            y = Ui.text(graphics, font, advice, x, y, inner, Ui.BAD) + 3;
         }
         if (!haul.route().path().isEmpty()) {
             // A long reason and what raiders have of it can take the room.
