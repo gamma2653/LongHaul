@@ -1,5 +1,12 @@
 # longhaul
 
+## 0.3.4
+
+### Patch Changes
+
+- 0d610f8: Roads, bridges, cairns and other structures that are blown up no longer stay on the map or count as somebody's, and blocks you lost on an outpost's land give their room back sooner. The journal counts parcels on your animals, the map finds the right place when opened in the Nether, and building limits can be listed in any order in the settings.
+- 9967818: Canvas in all its colours and shapes, crates, bedrolls and cairns now show up in the recipe book, as soon as you hold something they are made of.
+
 ## 0.3.3
 
 ### Patch Changes
