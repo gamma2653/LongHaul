@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      newest:
+        description: Release the newest commit, if the one that raised the version can't be released
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +32,8 @@ jobs:
     outputs:
       version: ${{ steps.state.outputs.version }}
       release: ${{ steps.state.outputs.release }}
+      # After a failed try main may have moved on, and what came later belongs to the next version.
+      commit: ${{ inputs.newest && github.sha || steps.state.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,19 +57,31 @@ jobs:
           pr-title: Version Long Haul
           commit-message: Version Long Haul
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      # Last, so that the pull request is opened or updated all the same.
+      - name: Fail if this version can't be released
+        if: ${{ !cancelled() && steps.state.outputs.problem != '' }}
+        run: |
+          echo "::error::$PROBLEM"
+          exit 1
+        env:
+          PROBLEM: ${{ steps.state.outputs.problem }}
 
   release:
     name: Release
     needs: version
-    if: needs.version.outputs.release == 'true'
+    # Also when the pull request for the next version couldn't be opened, which doesn't concern this one.
+    if: ${{ !cancelled() && needs.version.outputs.release == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
+      COMMIT: ${{ needs.version.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.commit }}
       - run: node tools/sync_version.mjs --check
       - uses: gradle/actions/wrapper-validation@v6
       - uses: actions/setup-java@v6
@@ -78,7 +97,7 @@ jobs:
       # This makes the tag as well, and fails if the release exists.
       - name: Publish the release
         run: |
-          gh release create "v$VERSION" build/libs/*.jar --target "$GITHUB_SHA" \
+          gh release create "v$VERSION" build/libs/*.jar --target "$COMMIT" \
             --title "Long Haul $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
