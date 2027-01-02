@@ -36,8 +36,10 @@ public class MapScreen extends Screen {
     private static final int DETOUR = 0xFF9FDD70;
     private static final int RAIDERS = 0xFFD0453A;
     private static final int WORKS = 0xFFFF7ACB;
-    /** How often to ask for news, in ticks. Faster while tiles are still coming in. */
+    /** How often to ask for news, in ticks. A big map comes in over several answers. */
     private static final int REFRESH = 20;
+    /** Blocks of the Overworld to one of the Nether. */
+    private static final int NETHER_SCALE = 8;
     /** Kept while the game runs, so the map opens as you left it. */
     private static float zoom = 0.5F;
 
@@ -67,9 +69,11 @@ public class MapScreen extends Screen {
                 .bounds(width - EDGE - 6 - 124, y, 60, 18).build());
     }
 
+    /** On the player, or from the Nether on where a portal would take them. */
     private void centre() {
-        centreX = minecraft.player.getX();
-        centreZ = minecraft.player.getZ();
+        int scale = minecraft.player.level().dimension() == Level.NETHER ? NETHER_SCALE : 1;
+        centreX = minecraft.player.getX() * scale;
+        centreZ = minecraft.player.getZ() * scale;
     }
 
     private static void request(boolean all) {
@@ -106,6 +110,9 @@ public class MapScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (scrollY == 0) {
+            return true; // Sideways.
+        }
         float before = zoom;
         zoom = Math.clamp(zoom * (scrollY > 0 ? 1.25F : 0.8F), 0.06F, 4F);
         // Keep what is under the mouse where it is.
@@ -152,6 +159,10 @@ public class MapScreen extends Screen {
         MapView.Place hovered = null;
         if (view != null) {
             hovered = overlay(graphics, view);
+            // What is cut off at the edge isn't there to point at.
+            if (mouse(true) < left || mouse(true) >= right || mouse(false) < top || mouse(false) >= bottom) {
+                hovered = null;
+            }
         }
         if (minecraft.player.level().dimension() == Level.OVERWORLD) {
             you(graphics);
@@ -334,8 +345,10 @@ public class MapScreen extends Screen {
         if (place.kind() != MapView.Kind.RAIDERS) {
             lines.add(standing(place));
         }
-        int distance = (int) Math.hypot(place.pos().getX() - minecraft.player.getX(), place.pos().getZ() - minecraft.player.getZ());
-        lines.add(Component.translatable("screen.longhaul.map_distance", distance).withColor(Ui.DIM));
+        if (minecraft.player.level().dimension() == Level.OVERWORLD) {
+            int distance = (int) Math.hypot(place.pos().getX() - minecraft.player.getX(), place.pos().getZ() - minecraft.player.getZ());
+            lines.add(Component.translatable("screen.longhaul.map_distance", distance).withColor(Ui.DIM));
+        }
         graphics.setComponentTooltipForNextFrame(font, lines, (int) mouse(true), (int) mouse(false));
     }
 

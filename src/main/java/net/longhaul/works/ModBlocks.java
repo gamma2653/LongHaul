@@ -37,7 +37,7 @@ public final class ModBlocks {
     /** What a paver takes. */
     public static final TagKey<Item> PAVING = TagKey.create(Registries.ITEM, LongHaul.id("paving"));
 
-    public static final Block ROAD = block("road", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).requiresCorrectToolForDrops().strength(1.5F, 6));
+    public static final Block ROAD = block("road", WorkBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).requiresCorrectToolForDrops().strength(1.5F, 6));
     public static final Block ROAD_PAVER = block("road_paver", RoadPaverBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS));
     public static final Block ROPE_LADDER = block("rope_ladder", RopeLadderBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
     public static final Block BRIDGE_DECK = block("bridge_deck", BridgeDeckBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS).noOcclusion().noLootTable());

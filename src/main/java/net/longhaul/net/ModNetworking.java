@@ -43,7 +43,7 @@ public final class ModNetworking {
         ServerPlayNetworking.registerGlobalReceiver(OpenPackPayload.TYPE,
                 (payload, context) -> ModMenus.openPack(context.player()));
         ServerPlayNetworking.registerGlobalReceiver(MapRequestPayload.TYPE,
-                (payload, context) -> MapSystem.send(context.player(), payload.all()));
+                (payload, context) -> MapSystem.request(context.player(), payload.all()));
         ServerPlayNetworking.registerGlobalReceiver(OutpostActionPayload.TYPE,
                 (payload, context) -> Deliveries.act(context.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(AttachmentPayload.TYPE, (payload, context) -> {

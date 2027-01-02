@@ -79,6 +79,17 @@ class LongHaulConfigTest {
     }
 
     @Test
+    void landTiersRiseWhateverOrderTheyAreWrittenIn() throws IOException {
+        String json = "{\"territory\": {\"tiers\": [{\"standing\": 50, \"blocks\": -1}, {\"standing\": 0, \"blocks\": 10}, {\"standing\": 20, \"blocks\": 100}]}}";
+        LongHaulConfig.Territory land = LongHaulConfig.load(Files.writeString(dir.resolve("land.json"), json)).territory();
+        assertEquals(10, land.blocks(0));
+        assertEquals(100, land.blocks(20));
+        assertEquals(-1, land.blocks(50));
+        assertEquals(1, land.tier(49));
+        assertEquals(50, land.tiers().get(2).standing());
+    }
+
+    @Test
     void tiersFollowTheDesignTable() {
         LongHaulConfig c = LongHaulConfig.DEFAULT;
         assertEquals(LongHaulConfig.LoadTier.NONE, c.tierFor(0.5F));

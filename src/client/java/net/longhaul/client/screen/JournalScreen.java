@@ -3,6 +3,7 @@ package net.longhaul.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.longhaul.animal.Companions;
 import net.longhaul.client.PackKeys;
 import net.longhaul.client.hud.WaymarkHud;
 import net.longhaul.data.Settings;
@@ -186,6 +187,10 @@ public class JournalScreen extends Screen {
                 held++;
                 condition += parcel.condition();
             }
+        }
+        for (Parcel parcel : Companions.parcels(minecraft.player, haul.run())) {
+            held++;
+            condition += parcel.condition();
         }
         int total = haul.cargo().stream().mapToInt(c -> c.count()).sum();
         y = Ui.text(graphics, font, Component.translatable("screen.longhaul.carrying", held, total, held == 0 ? 0 : condition / held), x, y, inner, held == total ? Ui.GOOD : Ui.BAD) + 3;

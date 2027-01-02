@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * Anyone can feed it stone. Once full, it lays a stretch of road ahead, following the ground, and moves to the end of it.
  * Only natural ground is paved, never what somebody else built.
  */
-public class RoadPaverBlock extends Block {
+public class RoadPaverBlock extends WorkBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final int FULL = 8;
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, FULL);

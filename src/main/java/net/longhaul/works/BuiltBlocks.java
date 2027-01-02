@@ -20,6 +20,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -104,6 +106,21 @@ public final class BuiltBlocks extends SavedData {
         return byPos.get(pos.asLong());
     }
 
+    /** Who built what stands here now. Forgets them if it is gone. */
+    Builder standing(ServerLevel level, BlockPos pos) {
+        Builder builder = at(pos);
+        if (builder != null && isGone(level.getBlockState(pos))) {
+            remove(pos);
+            return null;
+        }
+        return builder;
+    }
+
+    /** Nothing is left but air, or what ran or burns in its place. */
+    private static boolean isGone(BlockState state) {
+        return state.isAir() || state.is(Blocks.FIRE) || state.getFluidState().createLegacyBlock().is(state.getBlock());
+    }
+
     public void add(ServerPlayer player, BlockPos pos, boolean work) {
         add(builder(player), pos, work);
     }
@@ -158,15 +175,15 @@ public final class BuiltBlocks extends SavedData {
     }
 
     /** Forgets blocks that were blown up, burnt or pushed away. Only looks where the world is loaded. */
-    void prune(ServerPlayer player) {
+    public void prune(ServerPlayer player) {
         Builder b = builders.get(player.getUUID());
         if (b == null) {
             return;
         }
         ServerLevel level = player.level().getServer().overworld();
-        for (long key : b.placed.toLongArray()) {
+        for (long key : LongStream.concat(LongStream.of(b.placed.toLongArray()), LongStream.of(b.works.toLongArray())).toArray()) {
             BlockPos pos = BlockPos.of(key);
-            if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) {
+            if (level.isLoaded(pos) && isGone(level.getBlockState(pos))) {
                 remove(pos);
             }
         }

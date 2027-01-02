@@ -338,6 +338,8 @@ public class AnimalGameTest {
         Parcel.create(player, haul, 100).forEach(p -> Parcel.load(player, p));
         helper.assertValueEqual(Parcel.find(player, haul.run()).size(), 4, "on the back");
         helper.assertValueEqual(donkey.getAttached(AnimalSystem.LOAD).sides(), List.of(40, 0, 40), "both sides alike");
+        helper.assertValueEqual(Companions.parcels(player, haul.run()).size(), 4, "parcels the journal counts on the donkey");
+        helper.assertValueEqual(Companions.parcels(player, haul.run() + 1).size(), 0, "parcels of another delivery");
 
         ServerPlayer stranger = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
         stranger.setPos(player.position());

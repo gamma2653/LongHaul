@@ -30,6 +30,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -139,6 +140,7 @@ public final class Deliveries {
         Outposts outposts = Outposts.get(player.level().getServer());
         Journey journey = Journey.of(player);
         boolean linked = journey.isLinked(here.id);
+        BuiltBlocks.get(player.level().getServer()).prune(player);
 
         List<OutpostView.Target> targets = new ArrayList<>();
         for (Outpost other : outposts.all()) {
@@ -448,6 +450,11 @@ public final class Deliveries {
         Outposts outposts = Outposts.get(player.level().getServer());
         NonNullList<ItemStack> items = outposts.locker(here.id, player.getUUID());
         SimpleContainer container = new SimpleContainer(items.toArray(ItemStack[]::new)) {
+            @Override
+            public boolean stillValid(Player user) {
+                return player.isAlive() && isNear(player, here);
+            }
+
             @Override
             public void setChanged() {
                 super.setChanged();
