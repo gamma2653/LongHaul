@@ -427,6 +427,7 @@
   "message.longhaul.locker_empty": "There's nothing in your locker here.",
   "message.longhaul.shipped": "Your things are on the way to %s. They'll be there in about %s min.",
   "message.longhaul.shipment_in": "Your things have arrived at %s.",
+  "message.longhaul.shipment_full": "Your things are at %s, but your locker there is full. Stacks waiting for room: %s",
   "message.longhaul.camp_grows": "Word gets round that things arrive at %s. The camp has grown.",
   "message.longhaul.camp_bed": "That bedroll is for whoever comes by next.",
   "message.longhaul.camp_gains": "New there: %s.",

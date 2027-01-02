@@ -187,7 +187,10 @@ public final class OutpostSystem {
 
     // Shipments and players
 
-    /** Puts what has arrived for a player in their lockers, and says so. What is due while they are away waits until they are back to hear of it. */
+    /**
+     * Puts what has arrived for a player in their lockers, and says so, or says once that there is no room for it. What is due while
+     * they are away waits until they are back to hear of it.
+     */
     public static void deliverShipments(ServerPlayer owner, Outposts outposts) {
         // Wait for an open locker to be closed: closing it writes its contents back.
         if (owner.containerMenu != owner.inventoryMenu) {
@@ -195,9 +198,13 @@ public final class OutpostSystem {
         }
         long now = owner.level().getGameTime();
         for (Shipment shipment : outposts.shipments.stream().filter(s -> s.owner().equals(owner.getUUID()) && now >= s.arrives()).toList()) {
-            if (outposts.unload(shipment)) {
-                Deliveries.tell(owner, Component.translatable("message.longhaul.shipment_in",
-                        Component.translatable(outposts.byId(shipment.to()).name)));
+            Component place = Component.translatable(outposts.byId(shipment.to()).name);
+            Shipment left = outposts.unload(shipment);
+            if (left == null) {
+                Deliveries.tell(owner, Component.translatable("message.longhaul.shipment_in", place));
+            } else if (!left.told()) {
+                outposts.markTold(left);
+                Deliveries.tell(owner, Component.translatable("message.longhaul.shipment_full", place, left.items().size()));
             }
         }
     }

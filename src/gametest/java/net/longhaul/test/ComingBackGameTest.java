@@ -1,6 +1,7 @@
 package net.longhaul.test;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.longhaul.road.Cargo;
 import net.longhaul.road.Haul;
 import net.longhaul.road.Journey;
+import net.longhaul.road.OutpostSystem;
 import net.longhaul.road.Outposts;
 import net.longhaul.road.Outposts.Outpost;
 import net.longhaul.road.Route;
@@ -168,6 +170,54 @@ public class ComingBackGameTest {
                     helper.assertValueEqual(outposts.locker(to.id, player.getUUID()).stream().mapToInt(ItemStack::getCount).sum(), 64, "stone in the locker");
                 })
                 .thenSucceed();
+    }
+
+    @GameTest
+    public void aShipmentWithoutRoomIsToldOfOnce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Outposts outposts = Outposts.get(level.getServer());
+        BlockPos at = new BlockPos(28000, 100, 12000);
+        Outpost from = outposts.add("", "village.longhaul.0", at, Route.NONE);
+        Outpost to = outposts.add("", "village.longhaul.0", at.east(300), Route.NONE);
+        List<Component> told = new ArrayList<>();
+        ServerPlayer player = join(helper, "Hoarder", Vec3.atBottomCenterOf(at), told);
+        try {
+            outposts.setLocker(from.id, player.getUUID(), List.of(new ItemStack(Items.STONE, 64), new ItemStack(Items.GRANITE, 64)));
+            var locker = outposts.locker(to.id, player.getUUID());
+            locker.replaceAll(stack -> new ItemStack(Items.DIRT));
+            outposts.setLocker(to.id, player.getUUID(), locker);
+            helper.assertTrue(outposts.ship(player.getUUID(), from.id, to.id, level.getGameTime()), "sent");
+
+            OutpostSystem.deliverShipments(player, outposts);
+            OutpostSystem.deliverShipments(player, outposts);
+            helper.assertValueEqual(count(told, "message.longhaul.shipment_full"), 1, "times told that there is no room");
+
+            var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+            var saved = Outposts.CODEC.encodeStart(ops, outposts).getOrThrow().getAsJsonObject();
+            OutpostSystem.deliverShipments(player, Outposts.CODEC.parse(ops, saved).getOrThrow());
+            helper.assertValueEqual(count(told, "message.longhaul.shipment_full"), 1, "times told after saving and loading");
+            // Older saves don't say whether anybody was told.
+            saved.getAsJsonArray("shipments").forEach(shipment -> shipment.getAsJsonObject().remove("told"));
+            Outposts old = Outposts.CODEC.parse(ops, saved).getOrThrow();
+            OutpostSystem.deliverShipments(player, old);
+            OutpostSystem.deliverShipments(player, old);
+            helper.assertValueEqual(count(told, "message.longhaul.shipment_full"), 2, "times told, with once more for the older save");
+
+            locker.set(3, ItemStack.EMPTY);
+            outposts.setLocker(to.id, player.getUUID(), locker);
+            OutpostSystem.deliverShipments(player, outposts);
+            helper.assertValueEqual(count(told, "message.longhaul.shipment_full"), 2, "times told with room for one stack of two");
+            helper.assertValueEqual(count(told, "message.longhaul.shipment_in"), 0, "times told that it arrived, with one stack outside");
+
+            locker = outposts.locker(to.id, player.getUUID());
+            locker.set(4, ItemStack.EMPTY);
+            outposts.setLocker(to.id, player.getUUID(), locker);
+            OutpostSystem.deliverShipments(player, outposts);
+            helper.assertValueEqual(count(told, "message.longhaul.shipment_in"), 1, "times told that it arrived, with all of it in");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
     }
 
     @GameTest(maxTicks = 1200)

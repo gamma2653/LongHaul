@@ -133,16 +133,18 @@ public final class Outposts extends SavedData {
         }
     }
 
-    record Shipment(UUID owner, int to, long arrives, List<ItemStack> items) {
+    /** @param told whether the owner has heard that it is there and doesn't fit in the locker */
+    record Shipment(UUID owner, int to, long arrives, List<ItemStack> items, boolean told) {
         static final Codec<Shipment> CODEC = RecordCodecBuilder.create(i -> i.group(
                 UUIDUtil.CODEC.fieldOf("owner").forGetter(Shipment::owner),
                 Codec.INT.fieldOf("to").forGetter(Shipment::to),
                 Codec.LONG.fieldOf("arrives").forGetter(Shipment::arrives),
-                ItemStack.CODEC.listOf().fieldOf("items").forGetter(Shipment::items)
+                ItemStack.CODEC.listOf().fieldOf("items").forGetter(Shipment::items),
+                Codec.BOOL.optionalFieldOf("told", false).forGetter(Shipment::told)
         ).apply(i, Shipment::new));
     }
 
-    private static final Codec<Outposts> CODEC = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<Outposts> CODEC = RecordCodecBuilder.create(i -> i.group(
             Outpost.CODEC.listOf().optionalFieldOf("outposts", List.of()).forGetter(o -> o.all),
             Codec.unboundedMap(Codec.STRING, ItemStack.OPTIONAL_CODEC.listOf()).optionalFieldOf("lockers", Map.of()).forGetter(o -> o.lockers),
             Shipment.CODEC.listOf().optionalFieldOf("shipments", List.of()).forGetter(o -> o.shipments)
@@ -303,13 +305,13 @@ public final class Outposts extends SavedData {
             return false;
         }
         setLocker(from, owner, List.of());
-        shipments.add(new Shipment(owner, to, arrives, items));
+        shipments.add(new Shipment(owner, to, arrives, items, false));
         setDirty();
         return true;
     }
 
-    /** Puts a due shipment in the locker it was sent to. What doesn't fit waits outside. True once all of it is in. */
-    boolean unload(Shipment shipment) {
+    /** Puts a due shipment in the locker it was sent to. Returns what doesn't fit and waits outside, or null once all of it is in. */
+    Shipment unload(Shipment shipment) {
         NonNullList<ItemStack> locker = locker(shipment.to, shipment.owner);
         List<ItemStack> left = new ArrayList<>(shipment.items);
         for (int i = 0; i < LOCKER_SIZE && !left.isEmpty(); i++) {
@@ -318,13 +320,22 @@ public final class Outposts extends SavedData {
             }
         }
         if (left.size() == shipment.items.size()) {
-            return false;
+            return shipment;
         }
         setLocker(shipment.to, shipment.owner, locker);
         shipments.remove(shipment);
-        if (!left.isEmpty()) {
-            shipments.add(new Shipment(shipment.owner, shipment.to, shipment.arrives, List.copyOf(left)));
+        if (left.isEmpty()) {
+            return null;
         }
-        return left.isEmpty();
+        Shipment rest = new Shipment(shipment.owner, shipment.to, shipment.arrives, List.copyOf(left), shipment.told);
+        shipments.add(rest);
+        return rest;
+    }
+
+    /** Remembers that the owner of a shipment without room has heard of it. */
+    void markTold(Shipment shipment) {
+        shipments.remove(shipment);
+        shipments.add(new Shipment(shipment.owner, shipment.to, shipment.arrives, shipment.items, true));
+        setDirty();
     }
 }
