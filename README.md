@@ -173,7 +173,7 @@ There are none on Peaceful.
 
 ## The map
 
-Press M for a map of everywhere you've been. It shows the regions you've entered, the camps and villages you know with their land and your standing, the routes you've delivered along, and what you've built. Point at raiders you've paid to see how long they still let you by. Cairns, which are four stones from your pocket, show up on everybody's map once they've been there.
+Press M for a map of everywhere you've been. It shows the regions you've entered, the camps and villages you know with their land and your standing, the routes you've delivered along, and what you've built. Point at raiders you've paid, or who have robbed you, to see how long they still leave you alone. Cairns, which are four stones from your pocket, show up on everybody's map once they've been there.
 
 ![The map: explored land with named regions, camps, and the road between them](docs/images/map.jpg)
 

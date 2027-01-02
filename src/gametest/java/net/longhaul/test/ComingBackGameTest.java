@@ -160,9 +160,11 @@ public class ComingBackGameTest {
                 .thenIdle(45)
                 .thenExecute(() -> back[0] = rejoin(helper, player, told))
                 .thenWaitUntil(() -> helper.assertValueEqual(count(told, "message.longhaul.shipment_in"), 1, "times told that it arrived"))
+                .thenIdle(25) // Long enough for shipments to be looked at again.
                 .thenExecute(() -> {
                     leave(back[0]);
                     leave(other);
+                    helper.assertValueEqual(count(told, "message.longhaul.shipment_in"), 1, "times told after a while");
                     helper.assertValueEqual(outposts.locker(to.id, player.getUUID()).stream().mapToInt(ItemStack::getCount).sum(), 64, "stone in the locker");
                 })
                 .thenSucceed();

@@ -657,7 +657,7 @@
   "message.longhaul.raiders_not_here": "Raiders can't camp here: it has to be loaded land in the Overworld, without chests or the like in the way",
   "screen.longhaul.raiders": "Raiders",
   "screen.longhaul.raiders_wait": "They want what you carry",
-  "screen.longhaul.raiders_paid": "Paid: they leave you alone for about %s min",
+  "screen.longhaul.raiders_paid": "They leave you alone for about %s min",
   "screen.longhaul.raiders_gone": "Nobody there for now",
   "screen.longhaul.raiders_parcels": "They have %s of your parcels",
   "screen.longhaul.raiders_ahead": "Raiders %s m along. Way round on your map: +%s",

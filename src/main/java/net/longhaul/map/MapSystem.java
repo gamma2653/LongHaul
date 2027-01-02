@@ -263,7 +263,7 @@ public final class MapSystem {
             return;
         }
         long left = camp.passLeft(player.getUUID(), player.level().getGameTime());
-        boolean paid = manned && left > 0;
+        boolean paid = manned && left > 0; // With emeralds, or with what they took.
         String state = !manned ? "screen.longhaul.raiders_gone" : paid ? "screen.longhaul.raiders_paid" : "screen.longhaul.raiders_wait";
         int minutes = paid ? (int) Math.max(1, Math.round(left / 1200.0)) : 0;
         places.add(new MapView.Place("screen.longhaul.raiders", state, MapView.Kind.RAIDERS, camp.pos(), parcels, -1, minutes));
